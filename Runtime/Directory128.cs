@@ -25,7 +25,7 @@ internal sealed partial class Models126 {
   if(!owner.metal128)owner.metal128=owner.Own(new Material(m){mainTexture=Texture2D.whiteTexture});
   Physics.SyncTransforms();
   owner.Sites128();
-  return $"P128 directory mounted={owner.placed128}/24 lenses={owner.lit128}";
+  return $"P128 directory mounted={owner.placed128}/14 lenses={owner.lit128}";
  }
  int lit128;
  void Light128(Transform sign){

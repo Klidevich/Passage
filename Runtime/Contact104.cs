@@ -9,8 +9,6 @@ internal static partial class LocalLibrary {
    case "Env47_1110":case "V37_s:32_0#19":break;
    case "V37_1:33_furn3102":case "V28_2:38_0027":
    case "V28_2:Г2_0018":case "Env47_1106":x=.65f;y=.58f;z=.62f;break;
-   case "V37_b:21_1#28":case "V37_1:Л1_0#16":case "V28_b:21_0174":
-   case "V28_s:11_0047":case "V37_b:22_1#42":case "V37_2:34_1#2":break;
    case "Env46_779":case "Env46_778":case "Env46_777":case "Env46_770":
     x=.68f;y=.64f;z=.61f;break;
    case "Env47_1095":case "Env47_1089":case "Env47_1077":case "Env47_1071":

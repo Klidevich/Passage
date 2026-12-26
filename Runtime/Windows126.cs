@@ -229,33 +229,7 @@ internal sealed partial class Windows126 : MonoBehaviour {
  }
 
  readonly List<Func<string>> checks=new List<Func<string>>();
- static bool Loading(Bay b)=>b.id==18||b.id==19||b.id==22;
- void Landing(Bay b,MeshFilter frame,float axis,int layer){
-  // The receiving rooms sit 45 cm above the apron. Three 15 cm
-  // treads give the sill the same effective height on either side.
-  var go=new GameObject("Loading steps "+b.Key){layer=layer};
-  var tr=go.transform;
-  tr.SetParent(transform,false);
-  V origin=b.p+V.Cross(V.up,b.n)*axis;origin.y=0;
-  tr.SetPositionAndRotation(origin,Quaternion.LookRotation(b.n));
-  var deck=new Sections(b,tr,false);
-  float offset=-b.p.y;
-  for(int i=0;i<3;i++){
-   float start=-1.52f-.31f*i,end=i==0?0:start+.31f;
-   float h=.45f-.15f*i;
-   deck.Bar(axis-.89f,axis+.89f,offset-.012f,offset+h,start,end,(byte)(139-5*i));
-   deck.Bar(axis-.9f,axis+.9f,offset+h-.046f,offset+h-.002f,start-.014f,start,110);
-   var c=go.AddComponent<BoxCollider>();c.center=new V(0,h*.5f,(start+end)*.5f);
-   c.size=new V(1.78f,h,end-start);
-  }
-  for(int j=0;j<9;j++){
-   float z=-1.4f+j*.14f;
-   deck.Bar(axis-.84f,axis+.84f,offset+.449f,offset+.454f,z,z+.016f,104);
-  }
-  var m=deck.Build("Loading steps "+b.Key);
-  owned.Add(m);go.AddComponent<MeshFilter>().sharedMesh=m;
-  go.AddComponent<MeshRenderer>().sharedMaterial=frame.GetComponent<MeshRenderer>().sharedMaterial;
- }
+ // The raised receiving bays use return pallets on the apron (yard.tsv).
  void Fit(Bay b,MeshFilter frame,MeshFilter original,MeshFilter template,int layer){
   bool courtyard=b.id<=16;
   if(!Ready(frame)||!Ready(original)||!Ballistic(courtyard?template:original))
@@ -320,7 +294,6 @@ internal sealed partial class Windows126 : MonoBehaviour {
   existing.transform.SetPositionAndRotation(foot,Quaternion.LookRotation(n));
   existing.center=V.zero;
   existing.size=new V(2f*half,.91f,.42f);
-  if(Loading(b))Landing(b,frame,axis,layer);
   foot.y=floor;
   checks.Add(()=>Check(b,foot,half,plateShape));
  }

@@ -8,7 +8,7 @@ PRJ = TEMP / "Unity"
 DIST = ROOT / "dist"
 SDK_COMMIT = "033b527ba28908ae962da89d72622154215090f1"
 UNITY = "2022.3.43f1"
-VERSION = "0.5.2"
+VERSION = "0.6.0"
 PREFIX = "Passazh-" + VERSION + "-alpha"
 SDK_FILES = ("Audio", "Files", "Index", "Models", "Scripts", "TypeTrees")
 PLUGIN_FILES = ("anchors63.tsv", "placement.json", "requests.txt", "scene-links.tsv",
@@ -62,7 +62,19 @@ def prepare(sdk):
         shutil.copy2(src / "Assets" / name, PRJ / "Assets" / name)
     shutil.copytree(ROOT / "Assets", PRJ / "Assets", dirs_exist_ok=True)
     shutil.copy2(ROOT / "tools/PassazhBuild.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhFeedback.cs", PRJ / "Assets/Editor")
     shutil.copy2(ROOT / "tools/PassazhContacts.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhYard.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhBoiler.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhLaundry.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhTyres.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhWorkshops.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhStorage.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhLoading.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhMarket.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhCargo.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhStreet.cs", PRJ / "Assets/Editor")
+    shutil.copy2(ROOT / "tools/PassazhGarden.cs", PRJ / "Assets/Editor")
     materialize()
     readers = TEMP / "readers"
     readers.mkdir()
@@ -80,7 +92,7 @@ def unity_build(editor):
     run(editor, "-batchmode", "-nographics", "-quit", "-projectPath", PRJ, "-buildTarget",
         "Win64", "-executeMethod", "PassazhBuild.Build", "-logFile", log)
     data = log.read_text(encoding="utf-8-sig", errors="replace")
-    require("PASSAZH 0.5.2 BUILT" in data and "Shader error in" not in data and "error CS" not in data,
+    require("PASSAZH 0.6.0 BUILT" in data and "Shader error in" not in data and "error CS" not in data,
             "Incomplete Unity build. Inspect " + str(log))
     print(next(s for s in data.splitlines() if s.startswith("PASSAZH CHECK")))
 
@@ -94,7 +106,7 @@ def package():
     require(export["MapId"] == "passazh" and len(export["SpawnPointParams"]) == 11 and
             len(export["Exits"]) == 3, "Unexpected SDK map or spawn markers")
     export["LootSpawns"] = read(ROOT / "Server/LootSpawns.json")
-    require(len({x["Id"] for x in export["LootSpawns"]}) == len(export["LootSpawns"]) == 37,
+    require(len({x["Id"] for x in export["LootSpawns"]}) == len(export["LootSpawns"]) == 47,
             "Unexpected or duplicate loot markers")
     write_json(TEMP / "sdk_export.json", export)
     files = {}

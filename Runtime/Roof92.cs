@@ -40,7 +40,7 @@ internal static class Roof92 {
   return i>=0 && j>=0 && i<W && j<W && heights[j*W+i]*.1f-5f>v.y+.12f;
  }
  internal static void Clear(){
-  heights=null;
+  heights=null;Interior108.Clear();
   Shader.SetGlobalTexture("_PassazhRoof92",Texture2D.blackTexture);
   if(texture)UnityEngine.Object.Destroy(texture);
   Shader.SetGlobalTexture("_PassazhDepth104",Texture2D.blackTexture);

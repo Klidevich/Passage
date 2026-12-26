@@ -3,23 +3,6 @@ using V=UnityEngine.Vector3;
 
 internal sealed partial class Items125 {
  sealed partial class Builder {
-  void Hatch125(){
-   Disc(0,455,14,Cast,48);Disc(14,439,9,Ink,48);
-   Tube(P(0,23,0),P(0,35,0),432,367,Steel,48);
-   Hoop(33,334,5,Cast,36);
-   for(int i=0;i<16;i++){
-    var centre=At(.39269908f*i,25,399);
-    Rod(centre,centre+V.up*6,17,Zinc,10);
-    Rod(centre+V.up*6,centre+V.up*16,12,i%5==1?Rust:Cast,6);
-   }
-   for(int i=-1;i<=1;i+=2){
-    Box(75*i,35,0,45,7,48,Cast);
-    Rod(P(75*i,42,0),P(75*i,58,0),7,Steel);
-   }
-   Rod(P(-81,58,0),P(81,58,0),7,Zinc,12);
-   Rod(P(-90,38,-401),P(90,38,-401),18,Rust,14);
-   Box(0,35,-334,77,13,134,Cast);
-  }
   void Roof125(string id){
    bool vent=id=="r:11-02"||id=="r:08-03";
    int width=id=="r:09-03"?299:300;

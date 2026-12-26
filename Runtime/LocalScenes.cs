@@ -21,13 +21,14 @@ internal static partial class LocalLibrary {
   try{linkSet.Attach(view,path,linkFile);}
   catch(Exception e){linkSet.Dispose();linkSet=null;if(Diagnostics)throw;Debug.LogWarning("Local preview "+e.Message);}
  }
- sealed class LocalSet09:IDisposable {
+ sealed partial class LocalSet09:IDisposable {
   readonly List<Object> buf=new List<Object>();
   readonly Dictionary<string,Mesh> geo=new Dictionary<string,Mesh>();
   readonly Dictionary<string,Texture2D> maps=new Dictionary<string,Texture2D>();
   readonly Dictionary<string,Material> styles=new Dictionary<string,Material>();
   readonly List<MeshRenderer> muted=new List<MeshRenderer>();
   readonly List<string> report=new List<string>();
+  int plainBins;
   readonly List<string> matList=new List<string>();
   Dictionary<string,MeshRenderer[]> byId;
   public void Dispose(){
@@ -61,6 +62,10 @@ internal static partial class LocalLibrary {
    }
    Color tint=mat.mainTexture?Color.white:new Color(.37f,.37f,.35f);
    bool leaves=tag=="under46"||((tag=="birch"||tag=="conifer"||tag=="brush")&&Regex.IsMatch(l,"leaf|leav|crown|atlas|foli|list|frond"));
+   if(tag=="yard" && l=="leaves_decal"){
+    mat.SetFloat("_Cut",.374f);
+    tint=new Color(.771f,.644f,.486f);
+   }
    var glass=Regex.IsMatch(l,"glass|steklo|window")&&!l.Contains("glass_broken");
    bool body=Regex.IsMatch(l,"2106|gazel|uaz|buhank|wagon|cab|body|hyundai|kamaz|logan|paint|car.?col|metal.?col|color")&&!Regex.IsMatch(l,"wheel|tire|disc|interior|inside|salon|inter_|light|lamp|bumper|glass|window");
    if(tag=="truck"&&l.Contains("krane"))mat.SetFloat("_Cut",2f);
@@ -169,8 +174,8 @@ internal static partial class LocalLibrary {
    byId=root.GetComponentsInChildren<MeshRenderer>().Where(m=>m.GetComponent<MeshFilter>() && m.GetComponent<MeshFilter>().sharedMesh).GroupBy(m=>m.GetComponent<MeshFilter>().sharedMesh.name.Split('|')[0]).ToDictionary(g=>g.Key,g=>g.ToArray());
    var rows=File.ReadAllLines(linkFile).Where(l=>l.Length>0).Select(l=>l.Split('\t')).ToArray();
    rows=rows.Where(r=>!IsLoot104(r[2]))
-    .Concat(anchors63.Where(r=>r[0]!="bundle")).ToArray();
-   int drawn=0;
+    .Concat(anchors63.Where(r=>r[0]!="bundle")).Concat(YardRows(root)).ToArray();
+   int drawn=0,roomsPlaced=0;
    try{
     using var files=new GameFiles(path);
     foreach(var level in rows.GroupBy(r=>int.Parse(r[0])).OrderBy(g=>g.Key)){
@@ -186,7 +191,7 @@ internal static partial class LocalLibrary {
        if(model.Parts.Count==0)throw new IOException("no parts "+model.Error);
        foreach(var r in group){
         var host=Node(r[3]+" · "+r[2],loose.transform);
-        try{Spawn(host,model,Q(up),r);drawn++;}
+        try{Spawn(host,model,Q(up),r);drawn++;if(r[3].StartsWith("R130_",StringComparison.Ordinal))roomsPlaced++;if(r[4]=="yard")yardBuilt++;}
         catch(Exception ex){host.SetActive(false);report.Add("skip\t"+r[3]+"\t"+r[2]+"\t"+ex.Message);}
        }
       }catch(Exception ex){report.Add("skip\t"+src[2]+"\t"+ex.Message);}
@@ -198,7 +203,19 @@ internal static partial class LocalLibrary {
      File.WriteAllLines(auditDir+(anchors63!=null?"/scene19-audit.tsv":"/scene-audit.tsv"),report);
      File.WriteAllLines(auditDir+(anchors63!=null?"/scene19-surfaces.tsv":"/scene-surfaces.tsv"),matList);
     }
+   PassageClimate.Log.LogInfo($"PASSAZH ROOMS placed={roomsPlaced}/{rows.Count(q=>q[3].StartsWith("R130_",StringComparison.Ordinal))} all={drawn}/{rows.Length}");
    Debug.Log("PASSAGE_REFS placed="+drawn+"/"+rows.Length+" meshes="+geo.Count+" textures="+maps.Count+" hidden="+muted.Count);
+   PassageClimate.Log.LogInfo($"PASSAZH YARD linked={yardBuilt}/{yardCount} leaves={yardLeaves} lamps={yardLamps}");
+   PassageClimate.Log.LogInfo($"PASSAZH BOILER surfaces={plantSurfaces}/7");
+   PassageClimate.Log.LogInfo($"PASSAZH LAUNDRY surfaces={laundrySurfaces}/7");
+   PassageClimate.Log.LogInfo($"PASSAZH TYRES surfaces={tyreSurfaces}/8");
+   PassageClimate.Log.LogInfo($"PASSAZH WORKSHOPS surfaces={workshopSurfaces}/8");
+   PassageClimate.Log.LogInfo($"PASSAZH STORAGE surfaces={storageSurfaces}/10");
+   PassageClimate.Log.LogInfo($"PASSAZH LOADING surfaces={loadingSurfaces}/8");
+   PassageClimate.Log.LogInfo($"PASSAZH MARKET surfaces={marketSurfaces}/10");
+   PassageClimate.Log.LogInfo($"PASSAZH CARGO surfaces={cargoSurfaces}/8");
+   PassageClimate.Log.LogInfo($"PASSAZH STREET surfaces={streetSurfaces}/29 plainBins={plainBins}");
+   if(yardBuilt!=yardCount || yardLeaves!=10)PassageClimate.Log.LogError("Passazh yard links missing: "+string.Join("; ",report.Where(s=>s.StartsWith("skip")).Take(12)));
    Debug.Log("P108_TEXTURES biased="+maps.Values.Count(x=>x&&x.mipMapBias<0)+" protected="+protect108.Count);
    }
   }
@@ -365,9 +382,21 @@ internal static partial class LocalLibrary {
    var tag=row[4];float F(int i)=>Num(row[i]);
    var centre=new Vector3(F(5),F(6),F(7));
    var sz=new Vector3(F(9),F(11),F(10));
+   if(tag=="yard"&&row[13]=="masonry"){
+    obj.transform.localPosition=centre;
+    BoilerStack(obj,model);
+    return;
+   }
+   if(tag=="under46" && WestPaving(centre.x,centre.z))return;
+   var paintTag=tag=="yard"&&row[13]=="parkTree"?"birch":tag;
+   if(tag=="yard"&&row[13]=="plant")paintTag=row[2]=="ash_bush01"?"brush":"under46";
    var local=Node("pose",obj.transform);
-   foreach(var part in model.Parts){
+   if(row[2]=="Trash_can_01"){
+    StreetBin(local.transform);
+    up=Quaternion.identity;
+   }else foreach(var part in model.Parts){
     if(part.Mesh==null||part.MeshKey=="particle cross")continue;
+    if(tag=="yard"&&!YardPart(row[13],part.Mesh.Name??""))continue;
     if(Regex.IsMatch(part.Mesh.Name??"","shadowcaster|shadow_proxy|_shdw|occluder|_collider",RegexOptions.IgnoreCase))continue;
     if(!geo.TryGetValue(part.MeshKey,out var mesh)){
      mesh=Temp(RuntimeMesh.CreateMesh(part.Mesh));
@@ -378,7 +407,12 @@ internal static partial class LocalLibrary {
     tr.localPosition=V(pos);tr.localRotation=Q(q);tr.localScale=V(sc);
     piece.AddComponent<MeshFilter>().sharedMesh=mesh;
     var rr=piece.AddComponent<MeshRenderer>();rr.shadowCastingMode=ShadowCastingMode.TwoSided;
-    rr.sharedMaterials=Enumerable.Range(0,mesh.subMeshCount).Select(m=>Paint(part.Materials.ElementAtOrDefault(m),tag,row[2])).ToArray();
+    var paint=Enumerable.Range(0,mesh.subMeshCount).Select(m=>Paint(part.Materials.ElementAtOrDefault(m),paintTag,row[2])).ToArray();
+    if(tag=="yard"&&(row[13]=="coach"||row[13]=="parked"))
+     WorkshopFinish(paint,rr,false,true);
+    else if(tag=="yard"&&(row[13]=="service"||row[13]=="overhaul"||row[13]=="bodywork"))
+     WorkshopFinish(paint,rr,row[13]!="service");
+    rr.sharedMaterials=paint;
    }
    var filters=local.GetComponentsInChildren<MeshFilter>();
    if(filters.Length==0)throw new IOException("no visible surfaces");
@@ -412,15 +446,18 @@ internal static partial class LocalLibrary {
     }
     return bound;
    }
-   var bound=tag=="birch"||tag=="conifer"?Extent():VertexBounds();
+   var bound=paintTag=="birch"||paintTag=="conifer"?Extent():VertexBounds();
    var size=bound.size;
    if(Mathf.Min(size.x,size.y,size.z)<.001f||float.IsNaN(size.x+size.y+size.z)||float.IsInfinity(size.x+size.y+size.z))throw new IOException("invalid dimensions");
    Vector3 scale=new Vector3(sz.x/size.x,sz.y/size.y,sz.z/size.z);
    // These source poses were leaning against scenery. Rest the shoe on
    // its sole and turn the fabric onto its broad side before fitting to
    // the original floor anchor. Leave draped towels on furniture alone.
-   float roll=0;
+   float roll=0, pitch=0;
    switch(row[2]){
+    // The donor tote leans on both axes. Restore the normal of its base
+    // before fitting the upright crate to its anchor.
+    case "Box_plastic_01":roll=11.32f;pitch=-7.576f;break;
     case "Bag_cement_01":roll=31;sz.y=sz.x*.25f;break;
     case "shoe_sport_Single1":roll=52;sz=new Vector3(.283f,.134f,.127f);break;
     case "Towel_02":
@@ -432,18 +469,18 @@ internal static partial class LocalLibrary {
    if(roll!=0){
     var rest=Node("floor pose",obj.transform);
     local.transform.SetParent(rest.transform,false);
-    local.transform.localScale=scale;
-    rest.transform.localRotation=Quaternion.AngleAxis(roll,Vector3.forward);
+    if(pitch==0)local.transform.localScale=scale;
+    rest.transform.localRotation=Quaternion.Euler(pitch,0,roll);
     local=rest;
     bound=VertexBounds();
     size=bound.size;
     scale=new Vector3(sz.x/size.x,sz.y/size.y,sz.z/size.z);
    }
    var centreLocal=new Vector3(bound.center.x,bound.min.y,bound.center.z);
-   if(tag=="birch"||tag=="conifer"){
+   if(paintTag=="birch"||paintTag=="conifer"){
     centreLocal=new Vector3(0,.098f/scale.y,0);
     scale.x=Mathf.Max(scale.x,scale.y*.84f);scale.z=Mathf.Max(scale.z,scale.y*.84f);
-    if(tag=="birch"){
+    if(paintTag=="birch"){
      float seed=F(5)*1.772f+F(7)*.437f;
      float height=1+.101f*Mathf.Sin(seed);
      scale=Vector3.Scale(scale,new Vector3(1+.084f*Mathf.Cos(seed),height,1+.07f*Mathf.Sin(seed*.575f)));
@@ -457,11 +494,41 @@ internal static partial class LocalLibrary {
     centre.y+=Mathf.Abs(centre.y)<.001f ? .014f : .004f;
    local.transform.localPosition=-centreLocal;
    obj.transform.localScale=scale;obj.transform.localRotation=Quaternion.Euler(0,F(8),0);obj.transform.localPosition=centre;
+   if(tag=="yard")FitYard(obj,row,sz);
    if(row[3]=="V19_b:35_0663" && row[2]=="Toilet_brush_1"){
     // Keep cleaning equipment with the adjacent bucket, away from the swing.
     obj.transform.localScale=Vector3.Scale(scale,new Vector3(.69f,.81f,.69f));
     obj.transform.localRotation=Quaternion.Euler(0,104,0)*Quaternion.Euler(11,0,0);
     obj.transform.localPosition=new Vector3(-19.455f,-2.564f,-23.105f);
+   }
+   // These piles originally sat in hollows or on other debris. Press the
+   // loose underside into the actual deck, retaining the detailed crown.
+   bool bags=row[2]=="Bag_garbage_pile_02";
+   if(bags||row[2]=="debris_rubble_pile_01_a"||row[2]=="Bricks_Rubble"){
+    float ground=Mathf.Abs(F(6))<.04f?0:4.2f;
+    float seat=sz.y*(bags ? .235f : .42f);
+    foreach(var f in filters){
+     var source=f.sharedMesh;
+     var points=source.vertices;
+     var matrix=f.transform.localToWorldMatrix;
+     var inverse=matrix.inverse;
+     for(int i=0;i<points.Length;i++){
+      var v=matrix.MultiplyPoint3x4(points[i]);
+      float above=v.y-F(6);
+      v.y=ground+Mathf.Max(-.006f,above-seat);
+      points[i]=inverse.MultiplyPoint3x4(v);
+     }
+     var fitted=Temp(Object.Instantiate(source));
+     fitted.name=source.name+"_settled";fitted.vertices=points;
+     fitted.RecalculateBounds();f.sharedMesh=fitted;
+    }
+   }
+   if(tag=="yard" && row[13]=="inbound"){
+    // The local parking_tax_03 arm points towards -X. Raise only that
+    // renderer about its pin after fitting, leaving the motor on its base.
+    var arm=filters.Single(f=>f.name.IndexOf("tax_barrier_03",StringComparison.OrdinalIgnoreCase)>=0);
+    var pin=centre+obj.transform.localRotation*new Vector3(1.745f,.83f,.28f);
+    arm.transform.RotateAround(pin,obj.transform.forward,-90f);
    }
    Crush84(filters,obj.transform,size,row[3]);
    Settle92(filters,obj.transform,size,row[3]);

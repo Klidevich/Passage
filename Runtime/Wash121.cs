@@ -278,7 +278,7 @@ internal sealed class Wash121 : MonoBehaviour {
  // The two broad triangles on the underside of the worktop sit inside
  // the closed cabinet. With two-sided drawing they cap the entire bowl
  // 17 cm above its bottom. Suppress only that hidden internal face on
- // these two scene instances. Preserve the rim, bowl, drain and all UVs.
+ // these scene instances. Preserve the rim, bowl, drain and all UVs.
  bool UncoverBowl(Transform host){
   var f=host.GetComponentsInChildren<MeshFilter>().FirstOrDefault(m=>
     Visible(m)&&m.sharedMesh.name=="Lab_sink_LOD0");
@@ -313,11 +313,11 @@ internal sealed class Wash121 : MonoBehaviour {
   var library=root.transform.Find("Локальная библиотека EFT");
   if(!library)return "P121 wash no local library";
   int sinks=0,racks=0,cartons=0,upper=0,bowls=0;
-  foreach(string id in new[]{"P105_2:03-02","P99_2:03-01"}){
+  foreach(string id in new[]{"P105_2:03-02","P99_2:03-01","P105_a:08-04"}){
    var host=library.Find(id+" · Lab_sink");
    if(!host||!host.gameObject.activeInHierarchy)continue;
    // Lab_sink_LOD0 has its tap on the negative local Z side after pose
-   // normalization. Both placements face into the wall. Keep the footprint.
+   // normalization. Turn the tap to the wall and keep the footprint.
    host.localRotation*=Quaternion.Euler(0,180,0);
    if(owner.UncoverBowl(host))bowls++;
    sinks++;

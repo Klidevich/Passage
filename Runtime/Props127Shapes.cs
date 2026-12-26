@@ -18,46 +18,6 @@ internal sealed partial class Models126 {
     Face(b+end*Side(0),b+end*s,b+end*t,b+end*u,tint);
    }
   }
-  internal void Cargo(int serial){
-   Color enamel=serial%5==1?new Color(.43f,.55f,.61f):serial%5==2?new Color(.69f,.43f,.30f):new Color(.36f,.61f,.56f);
-   var frame=Color.Lerp(enamel,Black,.28f);
-   Box(enamel,0,690,0,2480,1310,5870);
-   foreach(int s in new[]{-1,1}){
-    Box(frame,0,690,s*2940,2520,1340,30);
-    foreach(int y in new[]{58,1344}){
-     Box(frame,s*1256,y,0,86,110,6050);
-     Box(frame,0,y,s*2996,2470,110,83);
-    }
-    for(int k=-10;k<=10;k++)Box(enamel,1260*s,697,k*272,58,1180,124);
-    for(int k=-3;k<=3;k++)Box(enamel,k*304,700,s*2970,154,1180,40);
-    foreach(int z in new[]{-2965,2965}){
-     Box(frame,s*1233,700,z,120,1398,144);
-     foreach(int y in new[]{67,1333}){
-      Box(Steel,s*1234,y,z,128,134,148);
-      Box(Black,s*1234,y,z+Mathf.Sign(z)*75,66,42,6);
-      Box(Black,s*1300,y,z,6,44,74);
-     }
-    }
-    Box(Black,586*s,700,2994,1171,1190,8);
-    Box(enamel,586*s,700,3009,1146,1166,30);
-    foreach(int x in new[]{179,871}){
-     Rod(Steel,new V(s*x,77,3051),new V(s*x,1320,3051),17,17);
-     foreach(int y in new[]{147,628,1242})Box(frame,s*x,y,3054,98,62,47);
-     Box(Edge,s*(x-70),472,3068,201,23,24);
-     Box(Black,s*(x-111),470,3074,34,94,28);
-    }
-    foreach(int y in new[]{216,704,1154}){
-     Box(Steel,s*1109,y,3032,220,63,18);
-     Rod(Black,new V(s*1180,y-54,3050),new V(s*1180,y+54,3050),23,23);
-    }
-    Box(Manila,526*s,975,3028,327,208,10);
-    for(int k=0;k<4;k++)Box(Black,526*s,1030-37*k,3036,k==2?201:241,13,9);
-    Box(Black,532*s,1224,3030,492,94,9);
-    for(int k=-2;k<=2;k++)Box(Ochre,532*s+92*k,1224,3038,45,91,9,-28);
-    foreach(int z in new[]{-870,870})Box(Black,1298*s,65,z,9,65,278);
-   }
-   for(int i=-10;i<=10;i++)Box(enamel,0,1353,i*270,2400,23,118);
-  }
   internal void Tool(){
    Color red=new Color(.83f,.20f,.106f);
    // Handles follow curved forged shanks. A transverse pin joins the two halves.

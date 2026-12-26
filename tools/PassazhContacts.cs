@@ -14,7 +14,7 @@ internal static class PassazhContacts
     const string MeshFile = "Assets/Maps/passazh/ContactGeometry.asset";
     static string PathOf(Transform t) => t.parent ? PathOf(t.parent) + "/" + t.name : t.name;
 
-    static Mesh Save(Mesh mesh)
+    internal static Mesh Save(Mesh mesh)
     {
         if (AssetDatabase.LoadMainAssetAtPath(MeshFile))
             AssetDatabase.AddObjectToAsset(mesh, MeshFile);
@@ -131,7 +131,7 @@ internal static class PassazhContacts
             Bounds a = boxes[i], b = boxes[i + 1], label = boxes[i + 2];
             if (Mathf.Abs(a.size.y - .003f) > .0001f || Mathf.Abs(b.size.y - .003f) > .0001f ||
                 Mathf.Abs(label.size.y - .070f) > .0001f ||
-                Mathf.Abs(label.min.y - a.min.y + .1584f) > .0002f ||
+                a.center.y - label.center.y < .08f || a.center.y - label.center.y > .19f ||
                 (a.center - b.center).sqrMagnitude > .00001f ||
                 (label.center - a.center).sqrMagnitude > .08f) continue;
             omit.Add(i); omit.Add(i + 1); omit.Add(i + 2);
@@ -210,6 +210,70 @@ internal static class PassazhContacts
             f.sharedMesh = Save(clean);
         }
         return panels;
+    }
+
+    // The local-library renderer uses a bottom-centre pivot and normalized
+    // dimensions. Bake from the same rows so physics and AI see that footprint.
+    static void RoomFurniture130()
+    {
+        var path = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "../../../Data/anchors63.tsv"));
+        var group = new GameObject("Passazh room equipment").transform;
+        int bases = 0, props = 0;
+        var ids = new HashSet<string>();
+        foreach (var line in System.IO.File.ReadLines(path))
+        {
+            var row = line.Split('\t');
+            if (row.Length < 4 || !row[3].StartsWith("R130_", StringComparison.Ordinal)) continue;
+            if (row.Length != 16 || !ids.Add(row[3])) throw new InvalidOperationException(line);
+            if (row[14] == "wall130" || row[14] == "low130") continue;
+            if (row[14] == "surface130")
+            {
+                if (!ids.Contains(row[15])) throw new InvalidOperationException("Missing support " + row[3]);
+                props++;
+                continue;
+            }
+            float N(int index) => float.Parse(row[index], System.Globalization.CultureInfo.InvariantCulture);
+            V pivot = new V(N(5), N(6), N(7));
+            var yaw = Quaternion.Euler(0, N(8), 0);
+            float w = N(9), d = N(10), h = N(11);
+            if (w < .15f || d < .14f || h < .15f) throw new InvalidOperationException(line);
+            var obj = new GameObject(row[3]) {layer = LayerMask.NameToLayer("Terrain")};
+            obj.transform.SetParent(group, false);
+            obj.transform.SetPositionAndRotation(pivot, yaw);
+            var hit = obj.AddComponent<BallisticCollider>();
+            if (row[14] == "wood130")
+            {
+                hit._typeOfMaterial = MaterialType.WoodThin;
+                hit.SurfaceSound = BaseBallistic.ESurfaceSound.Wood;
+            }
+            else
+            {
+                hit._typeOfMaterial = MaterialType.MetalThin;
+                hit.SurfaceSound = BaseBallistic.ESurfaceSound.MetalThin;
+            }
+            void Box(float x, float y, float z, float sx, float sy, float sz)
+            {
+                var box = obj.AddComponent<BoxCollider>();
+                box.center = new V(x, y, z);
+                box.size = new V(sx, sy, sz);
+            }
+            bool table = row[2].StartsWith("Table_",StringComparison.Ordinal) || row[2]=="Office_Wood_Table_01" ||
+                row[2]=="Metal_table_01" || row[2]=="Coffee_table_02";
+            if (table)
+            {
+                Box(0, h-.04f, 0, w-.024f, .08f, d-.024f);
+                for (int i = -1; i <= 1; i+=2)
+                    for (int j = -1; j <= 1; j+=2)
+                        Box(i*(w/2-.078f), (h-.08f)/2, j*(d/2-.075f), .061f, h-.08f, .061f);
+            }
+            else
+            {
+                var trim = Mathf.Min(.035f, .055f*Mathf.Min(w,d));
+                Box(0,h/2,0,w-trim*2,h,d-trim*2);
+            }
+            bases++;
+        }
+        Debug.Log($"PASSAZH ROOMS total={ids.Count} contacts={bases} supported={props}");
     }
 
     static void Navigation()
@@ -314,16 +378,21 @@ internal static class PassazhContacts
                 ScaleBody(f, weights.Single(c => c.enabled && (c.bounds.center - center).sqrMagnitude < 1));
                 scales++;
             }
-            if (key.EndsWith("|paper08")) cartons += Paper(f);
+            // YardCargo123 replaces the ten complete dispatch cartons as a set.
+            if (key.EndsWith("|paper08") && key!="s:11|s:11|paper08") cartons += Paper(f);
             if (key == "47trim|Площадка связиста|cast") { Cable(f); cables++; }
         }
         int panels = Controls(objects);
         Debug.Log($"PASSAZH CONTROL PANELS removed={panels}");
         int slabs = decks.Count;
         Debug.Log($"PASSAZH CONTACTS slabs={slabs} covers={covers} vans={vans} scales={scales} clutter={clutter} cartons={cartons} cables={cables}");
-        if (slabs != 234 || covers != 19 || vans != 2 || scales != 3 || clutter != 2 || cartons != 86 || cables != 1 || panels != 18)
+        if (slabs != 234 || covers != 19 || vans != 2 || scales != 3 || clutter != 2 || cartons != 98 || cables != 1 || panels != 18)
             throw new InvalidOperationException("Unexpected scene geometry");
+        PassazhFeedback.Apply(objects);
+        PassazhYard.Install(scene);
+        RoomFurniture130();
         Navigation();
+        PassazhYard.Check();
         // The extra downward triangles only affect physics, not walkable surfaces.
         foreach (var slab in decks) CloseSlab(slab);
         EditorSceneManager.MarkSceneDirty(scene);

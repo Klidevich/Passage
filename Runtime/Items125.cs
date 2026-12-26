@@ -9,8 +9,7 @@ internal sealed partial class Items125 : MonoBehaviour {
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
  static readonly Dictionary<string,(int count,float yaw)> targets=new Dictionary<string,(int,float)>{
-   {"a:01-02",(180,0f)},{"a:01-04",(180,28f)},{"a:01-06",(180,62f)},
-   {"a:01-08",(180,90f)},{"a:01-12",(180,139f)},{"r:11-02",(180,0f)},
+   {"r:11-02",(180,0f)},
    {"r:08-03",(180,67.6f)},{"r:09-03",(180,119.5f)},{"r:13-03",(180,0f)},
    {"s:05-01",(36,0f)},{"b:33-01",(684,22f)},
   {"2:33-20",(252,349f)},
@@ -20,7 +19,6 @@ internal sealed partial class Items125 : MonoBehaviour {
   {"b:23-03",(36,90.0f)},
   {"r:07-27",(36,344f)},
   {"1:29-06",(252,346f)},
-  {"a:01-17",(252,0f)},
   {"a:16-03",(360,90.0f)},
   {"a:16-04",(360,0.0f)},
   {"a:16-06",(180,90.0f)},

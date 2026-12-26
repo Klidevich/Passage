@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework><LangVersion>latest</LangVersion>
-    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.5.2</Version>
+    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.6.0</Version>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <Managed>$(GameRoot)\EscapeFromTarkov_Data\Managed</Managed>
@@ -23,8 +23,10 @@
   <EmbeddedResource Include="../Data/counters106.tsv" LogicalName="Passage.Counters106"/>
  </ItemGroup>
   <ItemGroup><EmbeddedResource Include="Models126Notices.bin" LogicalName="Passage.Notices127" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="Plates128.bin" LogicalName="Passage.Plates128" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../Data/yard.tsv" LogicalName="Passage.Yard"/></ItemGroup>
+  <ItemGroup><Compile Remove="Directory128.cs;PlateSites128.cs" /></ItemGroup>
   <ItemGroup>
     <Compile Include="../.build/readers/TarkovGame*.cs" Link="SDK/%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../Data/rooms130.tsv" LogicalName="Passage.Rooms130"/></ItemGroup>
 </Project>

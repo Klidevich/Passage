@@ -19,12 +19,12 @@ internal sealed class Props127 {
   Material iron=null,pane=null;
   foreach(var f in filters){
    if(!f.sharedMesh||!f.TryGetComponent<MeshRenderer>(out var r))continue;
-   if(f.sharedMesh.name=="s:10-02|s:10|part")iron=r.sharedMaterial;
+   if(f.sharedMesh.name=="s:10-14|s:10|part")iron=r.sharedMaterial;
    if(!pane&&r.sharedMaterial&&r.sharedMaterial.shader.name=="Passage/Glazing63")pane=r.sharedMaterial;
   }
   if(!models||!iron)return "Props127 no scene materials";
   var scene=new Props127(models,iron,lib);
-  int cargo=0,tools=0,forms=0,truck=0,errors=0;
+  int tools=0,forms=0,truck=0,errors=0;
   bool sink=false,book=false;
   foreach(var f in filters){
    if(!f.sharedMesh||!f.TryGetComponent<MeshRenderer>(out var r)||!r.enabled||r.forceRenderingOff||r.isPartOfStaticBatch)continue;
@@ -34,13 +34,10 @@ internal sealed class Props127 {
     if(key=="2:39|2:39|paper08"&&src.vertexCount==2448){
      forms=scene.Floor(f);continue;
     }
-    bool crate=key.Length==17&&key.StartsWith("s:10-",StringComparison.Ordinal)&&key.EndsWith("|s:10|part",StringComparison.Ordinal)&&
-     int.TryParse(key.Substring(5,2),out var n)&&n>=2&&n<=10;
-    if(!crate&&key!="r:04-05|r:04|part"&&key!="r:04-04|r:04|part")continue;
+    if(key!="r:04-05|r:04|part"&&key!="r:04-04|r:04|part")continue;
     V p=r.bounds.center;p.y=r.bounds.min.y;
     scene.draw.Begin(f,p,Quaternion.Euler(0,90,0));
-    if(crate){scene.draw.Cargo(int.Parse(key.Substring(5,2)));cargo++;}
-    else if(key[6]=='5'){scene.draw.Tool();tools++;}
+    if(key[6]=='5'){scene.draw.Tool();tools++;}
     else{scene.draw.Supply();tools++;}
     f.sharedMesh=scene.draw.Make(models,src);
    }catch(Exception e){Debug.LogWarning("Props127 "+key+" "+e);errors++;}
@@ -50,7 +47,7 @@ internal sealed class Props127 {
    try{book=scene.Book();}catch(Exception e){Debug.LogWarning("Props127 notebook "+e);errors++;}
    try{truck=scene.Truck(pane);}catch(Exception e){Debug.LogWarning("Props127 truck "+e);errors++;}
   }
-  return $"Props127 cargo={cargo}/9 tools={tools}/2 forms={forms}/13 sink={sink} book={book} truck={truck} errors={errors}";
+  return $"Props127 tools={tools}/2 forms={forms}/13 sink={sink} book={book} truck={truck} errors={errors}";
  }
  MeshFilter Detail(Transform host,string name,V p,Quaternion q){
   var go=new GameObject(name){layer=host.gameObject.layer};go.transform.SetParent(host,false);

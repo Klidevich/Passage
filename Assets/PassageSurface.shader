@@ -698,7 +698,7 @@ Shader "Passage/Faceted"
    }
    o.Emission=0;
    o.Alpha=1;
-  
+
    // Scene-local compensation for the EFT renderer. Unity preview leaves x at zero.
    if (_PassazhResponse92.x > .5){
 
@@ -724,7 +724,16 @@ Shader "Passage/Faceted"
     o.Albedo*=1.-.33*walk98;
     o.Smoothness*=1.-.20*walk98;
     // Exterior paving is lit by the EFT sky. Keep wet tarmac rough under cloud cover.
-    if(ceiling92<=i.worldPos.y+.12 && abs(i.worldPos.y)<.075){
+    bool groundSlab = _Slab126>.5 && _Slab126<1.5;
+    if((groundSlab || ceiling92<=i.worldPos.y+.12) && abs(i.worldPos.y)<.075){
+     // Keep the point-sampled roof mask for rain. At the diagonal edges
+     // of the gallery use continuous daylight distance for the surface tone.
+     half sky94=1.;
+     if(groundSlab){
+      half depth94=tex2D(_PassazhDepth104,coverUv92).r*13.28125;
+      sky94=1.-smoothstep(.015,1.65,depth94);
+     }
+     half savedGloss94=o.Smoothness, savedMetal94=o.Metallic;
      // The courtyard as well as the road receives direct sun. Use a soft sky
      // floor for shadow detail and retain the original diffuse texture.
      float2 pavement94=i.worldPos.xz;
@@ -739,7 +748,7 @@ Shader "Passage/Faceted"
      damp94=smoothstep(.48,.65,height94)*wet94;
      }
      half yard94=1.-smoothstep(13.,20.,-pavement94.y);
-     o.Albedo*=lerp(.90,.53,yard94)*(1.-.18*damp94-.13*basin94);
+     half diffuse94=lerp(.90,.53,yard94)*(1.-.18*damp94-.13*basin94);
      // The box-projected local reflection is sharpest in standing water.
      // Filter both the fine normal and highlight as a pixel grows across the ground.
      float sample97=length(fwidth(pavement94));
@@ -755,9 +764,11 @@ Shader "Passage/Faceted"
      // Overcast exterior response. Preserve the texture as direct light
      // rises and use diffuse skylight to soften the shadowed end.
      if(_PassageTest97.x<.5){
-      o.Albedo*=.71;
+      diffuse94*=.71;
      }
-     o.Smoothness*=1.-_PassageTest97.z;
+     o.Albedo*=lerp(1.,diffuse94,sky94);
+     o.Smoothness=lerp(savedGloss94,o.Smoothness*(1.-_PassageTest97.z),sky94);
+     o.Metallic=lerp(savedMetal94,o.Metallic,sky94);
     }
     // The terrace is one tiled surface. Let water collect in its joints
     // instead of stacking translucent patches above the tiles.
@@ -811,6 +822,7 @@ Shader "Passage/Faceted"
     o.Smoothness=1.-sqrt(saturate(rough128*rough128+.115*noise128+.055*distant128));
     o.Normal=normalize(half3(o.Normal.xy*(1.-.41*distant128),o.Normal.z));
     o.Occlusion=Indoor120(coverUv92,i.worldPos.y,ceiling92);
+    o.Emission+=Indirect129(i.worldPos,o.Albedo,o.Metallic);
    }
   }
   ENDCG

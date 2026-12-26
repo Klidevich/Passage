@@ -8,13 +8,13 @@ internal sealed class District93 {
  Props122 bootDetails;
  readonly List<Lamp119> controlled119=new List<Lamp119>();
  sealed class Lamp119 {
-  const float ShadowStart=8f,ShadowEnd=14f;
-  const float LightStart=30f,LightEnd=35f,BaseStart=10f,BaseEnd=20f;
+  const float ShadowStart=10f,ShadowEnd=16f;
+  const float LightStart=30f,LightEnd=38f,BaseStart=10f,BaseEnd=20f;
   readonly Light light;
   readonly Vector3 position;
   readonly float intensity,strength,start,end;
   readonly LightShadows shadows;
-  readonly float clippedRadius,nearRadius;
+  readonly bool fill;
   float prior=-1f,priorShadow=-1f;
   public Lamp119(Light source){
    // Fixed fixtures created under this map's root. Player lights and
@@ -22,25 +22,8 @@ internal sealed class District93 {
    position=source.transform.position;
    light=source;intensity=light.intensity;strength=light.shadowStrength;shadows=light.shadows;
    bool small=source.name.EndsWith(" Base",StringComparison.Ordinal);
-   // A sphere strictly inside free space cannot illuminate the walls. Extend
-   // the reflected lobe only near the player and mask it with room geometry.
-   // Collapse to the tested free radius BEFORE masking shadows fade out.
-   if(source.type==LightType.Point&&(small||source.name.EndsWith(" GI",StringComparison.Ordinal))){
-    clippedRadius=source.range;
-    nearRadius=small?2.75f:source.transform.position.y<0f?5f:5.35f;
-    if(small){
-     // Broad uplight reaches the ceiling and housing, one shadow frustum
-     // instead of six. Keep downward light on the main cone only.
-     source.type=LightType.Spot;
-     source.transform.rotation=Quaternion.LookRotation(Vector3.up,Vector3.forward);
-     source.spotAngle=159f;source.innerSpotAngle=99f;
-    }
-    light.shadows=shadows=LightShadows.Soft;
-    light.shadowStrength=strength=1f;
-    light.shadowNearPlane=.06f;light.shadowBias=.012f;light.shadowNormalBias=.21f;
-    intensity*=small?2.25f:1.55f;
-   }
-   start=small?BaseStart:LightStart;end=small?BaseEnd:LightEnd;
+   fill=IsFill(source);
+   start=small?BaseStart:fill?18f:LightStart;end=small?BaseEnd:fill?30f:LightEnd;
   }
   static float Fade(float distance2,float a,float b){
    float t=Mathf.Clamp01((distance2-a*a)/(b*b-a*a));
@@ -50,22 +33,78 @@ internal sealed class District93 {
    float distance=(eye-position).sqrMagnitude;
    if(distance>=end*end&&prior==0f)return;
    if(!light)return;
-   if(nearRadius>0){
-    float reach=Mathf.Lerp(clippedRadius,nearRadius,Fade(distance,8f,12f));
-    if(light.range!=reach)light.range=reach;
-   }
-   float value=Fade(distance,start,end);
+   float value=fill&&Bounce129.Bypass?0f:Fade(distance,start,end);
    if(value!=prior){
     light.enabled=value>0;light.intensity=intensity*value;prior=value;
    }
    if(shadows==LightShadows.None)return;
-   float shade=nearRadius>0?Fade(distance,12f,14f):Fade(distance,ShadowStart,ShadowEnd);
+   float shade=Fade(distance,ShadowStart,ShadowEnd);
    if(shade!=priorShadow){
     light.shadows=shade>0?shadows:LightShadows.None;
     light.shadowStrength=strength*shade;priorShadow=shade;
    }
   }
  }
+ readonly Bounce129 bounce=new Bounce129();
+ public void Dispose()=>bounce.Dispose();
+
+ // The visible fixture is a shadowed spot. A separate local point returns
+ // the colour of the floor to nearby objects without a cubemap shadow.
+ const int DirectMask=(1<<11)|(1<<18)|(1<<9);
+ static float FreeRange(Vector3 p,float desired){
+  // Character and item colliders must not change the result at spawn.
+  float range=desired;
+  for(int i=0;i<8;i++){
+   float a=i*Mathf.PI*.25f;
+   if(Physics.Raycast(p,new Vector3(Mathf.Cos(a),0,Mathf.Sin(a)),out var hit,range,DirectMask,QueryTriggerInteraction.Ignore))
+    range=Mathf.Min(range,hit.distance*1.28f+.24f);
+  }
+  // Fade down to almost zero at a slab, including staircase landings.
+  foreach(var dir in new[]{Vector3.up,Vector3.down})
+   if(Physics.Raycast(p,dir,out var hit,range,DirectMask,QueryTriggerInteraction.Ignore))
+    range=Mathf.Min(range,hit.distance*1.45f+.21f);
+  return Mathf.Max(.48f,range);
+ }
+
+ static bool IsFill(Light l)=>l.name.StartsWith("Fill119 ",StringComparison.Ordinal)||
+    l.name.StartsWith("Fill120 ",StringComparison.Ordinal)||l.name.StartsWith("Bounce ",StringComparison.Ordinal);
+
+ static void ReturnLight(Light key){
+  var p=key.transform.position;
+  float drop=1.44f;
+  if(Physics.Raycast(p,Vector3.down,out var h,5,DirectMask,QueryTriggerInteraction.Ignore))
+   drop=Mathf.Clamp(h.distance*.49f,.25f,1.8f);
+  var go=new GameObject("Bounce "+key.name);
+  go.transform.SetParent(key.transform,false);
+  go.transform.position=p-Vector3.up*drop;
+  var fill=go.AddComponent<Light>();
+  fill.type=LightType.Point;
+  fill.color=Color.Lerp(key.color,new Color(1f,.875f,.742f),.34f);
+  fill.intensity=Mathf.Min(.39f,key.intensity*.103f);
+  fill.range=4.5f;
+  fill.shadows=LightShadows.None;
+  fill.cullingMask=key.cullingMask;
+ }
+
+ static void ConfigureFill(Light l){
+  l.shadows=LightShadows.None;
+  bool baseLight=l.name.EndsWith(" Base",StringComparison.Ordinal);
+  if(baseLight){
+   l.type=LightType.Spot;
+   l.transform.rotation=Quaternion.LookRotation(Vector3.up,Vector3.forward);
+   l.spotAngle=150f;l.innerSpotAngle=96f;
+   l.range=Mathf.Clamp(l.range*3.1f,1.75f,2.4f);
+   l.intensity*=2.15f;
+  }else{
+   var p=l.transform.position;
+   bool yard=l.name.StartsWith("Bounce ",StringComparison.Ordinal);
+   float desired=yard?l.range:p.y<0?3.3f:4.7f;
+   l.range=FreeRange(p,desired);
+   if(!yard)l.intensity*=1.49f;
+   l.intensity*=Mathf.Lerp(.48f,1f,Mathf.InverseLerp(.48f,2.4f,l.range));
+  }
+ }
+
  public District93(GameObject root){
   // A small box around a few cars produced a bright edge halfway across
   // a continuous surface. Feather across the perimeter of the actual lot.
@@ -77,20 +116,33 @@ internal sealed class District93 {
     probe.blendDistance=2.3f;probe.intensity=.46f;
    }
   }
-  var lights=root.GetComponentsInChildren<Light>(true);
-  for(int j=0;j<lights.Length;j++){
-   var l=lights[j];
-   // Only lamps with a real lens, their followers, and window portals.
-   // Legacy spill spheres remain off even when the camera enters the room.
-   if(l.name.StartsWith("Fill119 ",StringComparison.Ordinal)||l.name.StartsWith("Fill120 ",StringComparison.Ordinal)||
-      l.name=="Подсветка номера"||l.name=="Теплообменники • боковой отражатель"||
-      l.name.StartsWith("Window120 ",StringComparison.Ordinal)||
-      l.name.StartsWith("Passage120 ",StringComparison.Ordinal)||
-      l.name.StartsWith("Passage119 ",StringComparison.Ordinal)||
-      (l.enabled&&l.type==LightType.Spot&&l.shadows==LightShadows.Soft&&l.transform.Find("Светильник"))){
+  Physics.SyncTransforms();
+  var direct=new List<Light>();
+  int count=0,yard=0;
+  foreach(var l in root.GetComponentsInChildren<Light>(true)){
+   if(l.name.StartsWith("Passage120 Yard ",StringComparison.Ordinal)&&l.intensity>0f){ReturnLight(l);yard++;}
+  }
+  foreach(var l in root.GetComponentsInChildren<Light>(true)){
+   if(!FixturePlan130.Powered(l.name)||l.intensity<=0f){l.enabled=false;continue;}
+   if(IsFill(l)){
+    ConfigureFill(l);count++;
+    controlled119.Add(new Lamp119(l));
+   }else if(l.name=="Теплообменники • боковой отражатель"||
+     l.name.StartsWith("Window120 ",StringComparison.Ordinal)||
+     l.name.StartsWith("Passage120 ",StringComparison.Ordinal)||
+     l.name.StartsWith("Passage119 ",StringComparison.Ordinal)||
+     (l.enabled&&l.type==LightType.Spot&&l.shadows==LightShadows.Soft&&l.transform.Find("Светильник"))){
+    if(l.type==LightType.Spot)direct.Add(l);
     controlled119.Add(new Lamp119(l));
    }
    if(l.type!=LightType.Directional)l.enabled=false;
+  }
+  try{
+   string status=bounce.Build(root,direct,DirectMask);
+   PassageClimate.Log.LogInfo($"PASSAZH LIGHT fills={count} yard={yard} {status}");
+  }catch(Exception e){
+   bounce.Dispose();
+   PassageClimate.Log.LogWarning("Passazh diffuse transport unavailable "+e);
   }
   var ground=0;
   foreach(var r in root.GetComponentsInChildren<MeshRenderer>()){
@@ -114,7 +166,7 @@ internal sealed class District93 {
     r.motionVectorGenerationMode=MotionVectorGenerationMode.Camera;
   }
   bootDetails=root.GetComponent<Props122>();
-  Debug.Log("P93_LOCAL lights="+lights.Length+" props=full ground="+ground);
+  Debug.Log("P93_LOCAL lights="+controlled119.Count+" props=full ground="+ground);
  }
  public int FadedCount=>controlled119.Count;
  public void Tick(Camera eye){

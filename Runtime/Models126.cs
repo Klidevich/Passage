@@ -31,12 +31,16 @@ internal sealed partial class Models126 : MonoBehaviour {
   {"b:02-01",90},{"b:05-05",0},{"b:07-05",0},{"b:19-05",90},{"b:23-06",180},
   {"b:29-01",79.5f},{"b:30-03",31.6f},{"b:40-03",44},
   {"1:05-04",180},{"1:11-01",135},{"1:23-02",0},{"1:25-08",0},
-  {"2:01-02",0},{"2:02-01",270},{"2:07-07",0},{"2:14-05",270},
+  {"2:01-02",0},{"2:07-07",0},{"2:14-05",270},
   {"2:20-06",0},{"2:23-05",270},{"2:40-04",161},{"2:Г1-01",0},
   {"a:13-05",0},{"a:15-03",90},{"a:19-03",270}
  };
  static bool Remove(string key,string id){
-  if(key=="37 sign Post"||key=="37 sign Mall"||key=="1:26-02|1:26|top")return true;
+  if(key.StartsWith("37 sign ",StringComparison.Ordinal)||
+     key.StartsWith("48|sign-shop|",StringComparison.Ordinal)||
+     key.StartsWith("48|bar-sign|",StringComparison.Ordinal))return true;
+  // Retire lettering together with its backplate, frame and mounting parts.
+  if(id=="s:17-03"||id=="2:33-17"||id=="2:Г2-05"||id=="1:26-02"||id=="2:02-01")return true;
   if(key.EndsWith("|sign",StringComparison.Ordinal)&&id.IndexOf('-')>0)return true;
   if(!key.EndsWith("|part",StringComparison.Ordinal))return false;
   return wayfinding.Contains(id)||(id.Length==7&&id[1]==':'&&id[2]=='Л'&&id.EndsWith("-02",StringComparison.Ordinal));
@@ -209,9 +213,7 @@ internal sealed partial class Models126 : MonoBehaviour {
    try{
     if(Remove(key,id)){
      r.enabled=false;hidden++;
-     if(key.EndsWith("|part",StringComparison.Ordinal)||key=="1:26-02|1:26|top"){
-      foreach(var hit in f.GetComponents<Collider>())if(!hit.isTrigger)hit.enabled=false;
-     }
+     foreach(var hit in f.GetComponents<Collider>())if(!hit.isTrigger)hit.enabled=false;
      continue;
     }
     if(key=="Д099|1:29|door"&&src.vertexCount==2772){

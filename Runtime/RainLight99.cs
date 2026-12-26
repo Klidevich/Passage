@@ -10,6 +10,7 @@ public sealed class RainLight99:MonoBehaviour {
  Light sun;
  float lookup;
  bool oldRange=false;
+ readonly Loot130 loot=new Loot130();
  readonly Actor127 actor=new Actor127();
  bool inventoryLogged;
  readonly List<Light> neighbours=new List<Light>();
@@ -96,6 +97,7 @@ public sealed class RainLight99:MonoBehaviour {
   // EFT keeps the current weapon in its own container, separate from the hands.
   var controller=local?local.HandsController:null;
   var item=controller!=null&&!controller.Destroyed?controller.ControllerGameObject:null;
+  loot.Tick();
   actor.Update(local&&Probe!=127?local.GetComponent<Transform>():null,item?item.transform:null,cam);
  }
  void ApplyDay(){
@@ -125,6 +127,7 @@ public sealed class RainLight99:MonoBehaviour {
   sun.shadowBias=.02f;sun.shadowNormalBias=0;sun.shadowNearPlane=.2f;
   sun.shadowStrength=.97f;
   sun.intensity=Probe==2?0f:Probe==1?.226f:1.2f;
+  Bounce129.Daylight(sun.intensity);
   Shader.SetGlobalVector("_CloudLight98",-(Day*Vector3.forward));
   if(oldRange==(Probe!=3))return;
   oldRange=Probe!=3;
@@ -139,6 +142,7 @@ public sealed class RainLight99:MonoBehaviour {
  }
  void OnDisable(){
   Camera.onPreCull-=Begin;
+  loot.Restore();
   actor.Restore();
   RestorePreview();
  }

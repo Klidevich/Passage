@@ -36,8 +36,16 @@ internal static partial class LocalLibrary {
   var layout=JsonConvert.DeserializeObject<Layout10>(File.ReadAllText(Path.Combine(dir,"placement.json")));
   var start=Time.realtimeSinceStartup;
   var data=new PassageRoot{go=go,Data=layout};
-  var found=ApplyStock(data);
+  int found;
+  try { found=ApplyStock(data); }
+  finally { CloseStockArchives(); }
   Debug.Log("PASSAGE_LIVE props="+found+" localShaders="+shaders.Count+" ms="+((Time.realtimeSinceStartup-start)*1000f).ToString("F0"));
+ }
+ static void CloseStockArchives(){
+  // EFT may request the same bundle later for a bot's equipment. Retain the
+  // loaded objects and release only the archives opened by Local() itself.
+  foreach(var ab in owned)if(ab)ab.Unload(false);
+  open8.Clear();owned.Clear();
  }
  internal static void Release(){
   Returns105.Release();
@@ -49,11 +57,10 @@ internal static partial class LocalLibrary {
   if(loose)Object.Destroy(loose);loose=null;
   foreach(var m in adapt8.Values)if(m)Object.Destroy(m);
   adapt8.Clear();shaders.Clear();
-  foreach(var ab in owned)if(ab)ab.Unload(false);
-  open8.Clear();owned.Clear();
+  CloseStockArchives();
  }
 }
-[BepInPlugin("local.passage.runtime","Passage Runtime","0.5.2")]
+[BepInPlugin("local.passage.runtime","Passage Runtime","0.6.0")]
 public sealed class PassagePlugin:BaseUnityPlugin {
  readonly HarmonyLib.Harmony climate=new HarmonyLib.Harmony("local.passage.runtime.climate92");
  int attached=-1;
@@ -116,7 +123,6 @@ public sealed class PassagePlugin:BaseUnityPlugin {
    Logger.LogInfo(Props127.Install(root));
    Logger.LogInfo(Roof127.Install(root));
    Logger.LogInfo(Ground126.Install(root));
-   Logger.LogInfo(Models126.Directory128(root));
    Logger.LogInfo(Sauna121.Install(root));
    Logger.LogInfo(Fixtures119.Install(root));
    Logger.LogInfo(Practical120.Install(root));
@@ -126,6 +132,7 @@ public sealed class PassagePlugin:BaseUnityPlugin {
    Logger.LogInfo(Practical120.Windows(root));
    Logger.LogInfo(Cellar124.Install(root));
    Logger.LogInfo(Upper124.Install(root));
+   Logger.LogInfo(FixturePlan130.Install(root));
    district93=new District93(root);Logger.LogInfo("Passazh local objects loaded, faded lights "+district93.FadedCount);
    Camera.onPreCull+=BeforeDistrict98;
    try {
@@ -167,8 +174,22 @@ public sealed class PassagePlugin:BaseUnityPlugin {
  double refresh;
  readonly Gallery116 edge116=new Gallery116();
  readonly Lens116 lens116=new Lens116();
- // Visibility must be correct on the first frame after crossing a doorway
- // or switching cameras, independently of the slower weather updates.
+ // The baked visibility data predates the receiving hatch and high windows.
+ // Unity samples this setting before onPreCull. Keep Visibility97 active.
+ static readonly Bounds StorageRoom=new Bounds(new Vector3(-20.5f,2.025f,60.5f),new Vector3(23.6f,4.05f,11.6f));
+ Camera storageView;
+ void RestoreStorageView(){
+  if(storageView)storageView.useOcclusionCulling=true;
+  storageView=null;
+ }
+ void UpdateStorageView(Camera eye){
+  bool inside=eye&&eye.cameraType==CameraType.Game&&!eye.orthographic&&StorageRoom.Contains(eye.transform.position);
+  if(storageView && (eye!=storageView||!inside))RestoreStorageView();
+  if(inside&&eye.useOcclusionCulling){
+   storageView=eye;
+   eye.useOcclusionCulling=false;
+  }
+ }
  void BeforeDistrict98(Camera eye){
   if(eye)lens116.BeforeCull(eye);
   if(eye && eye.cameraType==CameraType.Game && !eye.orthographic && eye==Camera.main){
@@ -177,10 +198,12 @@ public sealed class PassagePlugin:BaseUnityPlugin {
   }
  }
  internal void Refresh92(){
-  if(attached== -1||Time.realtimeSinceStartupAsDouble<refresh)return;
+  if(attached== -1)return;
+  var cam=Camera.main;
+  UpdateStorageView(cam);
+  if(Time.realtimeSinceStartupAsDouble<refresh)return;
   refresh=Time.realtimeSinceStartupAsDouble+.26;
   Shader.SetGlobalVector(Response92,new Vector4(1f,SurfaceScale92,CellarScale92,FillScale92));
-  var cam=Camera.main;
   var status116=lens116.Apply(PassageClimate.Ready93?cam:null);
   if(status116!=null)Logger.LogInfo(status116);
 
@@ -199,6 +222,7 @@ public sealed class PassagePlugin:BaseUnityPlugin {
  void Unloaded(Scene sc){if(sc.handle==attached)Detach();}
  void Detach(){if(attached== -1)return;if(driver){driver.owner=null;Destroy(driver);}driver=null;refresh=0;
  Camera.onPreCull-=BeforeDistrict98;
+  RestoreStorageView();
   lens116.Clear();
   Volume120.Clear();
   Rect120.Clear();
@@ -213,7 +237,7 @@ public sealed class PassagePlugin:BaseUnityPlugin {
   if(Shader.GetGlobalTexture("_PassageGrain102")==grain102)Shader.SetGlobalTexture("_PassageGrain102",null);
   Destroy(grain102);grain102=null;
  }
- district93=null;Shader.SetGlobalVector("_CloudLight98",Vector4.zero);Shader.SetGlobalVector(Response92,Vector4.zero);Roof92.Clear();PassageClimate.Clear();if(wet){wet.enabled=false;Destroy(wet);}wet=null;spills=null;attached=-1;Shader.SetGlobalFloat("_PassazhRain",0);Shader.SetGlobalFloat("_PassazhSky",0);LocalLibrary.Release();Logger.LogInfo("Passazh detached");}
+ district93?.Dispose();district93=null;Shader.SetGlobalVector("_CloudLight98",Vector4.zero);Shader.SetGlobalVector(Response92,Vector4.zero);Roof92.Clear();PassageClimate.Clear();if(wet){wet.enabled=false;Destroy(wet);}wet=null;spills=null;attached=-1;Shader.SetGlobalFloat("_PassazhRain",0);Shader.SetGlobalFloat("_PassazhSky",0);LocalLibrary.Release();Logger.LogInfo("Passazh detached");}
  void OnDestroy(){climate.UnpatchSelf();SceneManager.sceneLoaded-=Loaded;SceneManager.sceneUnloaded-=Unloaded;Detach();}
 }
 public sealed class PassageWeatherDriver92:MonoBehaviour{

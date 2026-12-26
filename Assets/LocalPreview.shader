@@ -16,6 +16,7 @@ Shader "Passage/Local09" {
   _Finish104("Bare metal or moulded plastic",Float)=0
   _Foliage("Foliage",Float)=0
   _Cowl116("Samara trim",Float)=0
+  _ParkSurface("Soil, mineral edge, pavement, road paint or basket",Float)=0
  }
  SubShader{
   Tags{"RenderType"="TransparentCutout" "Queue"="AlphaTest"}
@@ -27,6 +28,7 @@ Shader "Passage/Local09" {
   #include "MaterialDetail110.cginc"
   sampler2D _MainTex,_SurfaceN,_SurfaceS;
   half _Depth27,_Channel27;
+  half _ParkSurface;
   half4 _Tint;
   half _PassazhSky;
   half _PassazhRain;
@@ -81,12 +83,87 @@ Shader "Passage/Local09" {
    float4 h=frac(sin(seed)*gain);
    return lerp(lerp(h.x,h.y,a.x),lerp(h.z,h.w,a.x),a.y);
   }
+  // Geometry carries the profile of the raised beds. Filter the grain in
+  // world space so small tufts and chips do not turn into crawling pixels.
+  float groundBand(float2 p,float span,float hz){
+   return lerp(grain78(p*hz),.5,smoothstep(.35,1.15,span*hz));
+  }
+  void gardenSurface(float3 pos,half rain,inout SurfaceOutputStandard o){
+   float2 p=pos.xz;
+   float span=max(length(ddx(p)),length(ddy(p)));
+   float broad=groundBand(p,span,1.14);
+   float clods=groundBand(p,span,6.8);
+   float fleck=groundBand(p,span,49.);
+   float grit=groundBand(p,span,128.);
+   half3 col;
+   o.Smoothness=.105+.16*rain;
+   if(_ParkSurface<2.5){
+    float plant=smoothstep(.019,.044,pos.y+.012*(clods-.5));
+    float cover=smoothstep(.24,.69,.58*broad+.27*clods+.15*fleck);
+    half3 loam=lerp(half3(.083,.057,.036),half3(.195,.146,.094),.65*clods+.35*fleck);
+    half3 dry=lerp(half3(.095,.106,.05),half3(.224,.211,.09),.68*clods+.32*fleck);
+    col=lerp(loam,dry,plant*(.27+.73*cover));
+    if(_ParkSurface>1.5)
+      col=lerp(half3(.092,.077,.061),half3(.253,.239,.201),smoothstep(.24,.74,.36*clods+.64*fleck));
+    col*=.51+.39*broad+.31*fleck+.26*grit;
+    o.Normal=normalize(half3((fleck-.5)*.51,(grit-.5)*.59,1.));
+   }else if(_ParkSurface<3.5){
+    float2 tile=frac(p*float2(.836,1.12)+float2(.51,.21));
+    float2 dist=min(tile,1.-tile);
+    float seam=1.-smoothstep(.002,.011+span*.43,min(dist.x,dist.y));
+    float variation=hash78(floor(p*float2(.836,1.12)+float2(.51,.21)));
+    float stain=.30*broad+.31*clods+.12*variation+.19*fleck+.08*grit;
+    col=lerp(half3(.111,.102,.083),half3(.326,.314,.273),stain);
+    col*=1.-.49*seam*(1.-smoothstep(.02,.13,span));
+    o.Normal=normalize(half3((fleck-.5)*.23,(grit-.5)*.35,1.));
+   }else{
+    // Car traffic runs east-west. Fade the old paint in wheel tracks and
+    // break up its edges, keeping the underlying asphalt visible in chips.
+    float road=p.y< -76.?p.y+81.:p.y+69.;
+    float offset=abs(road)-(p.y< -76.?1.98:2.79);
+    float track=1.-smoothstep(.064,.41,abs(abs(offset)-.78));
+    float edge=abs(frac(road+.5)-.5);
+    float border=smoothstep(.13,.21,edge);
+    float wear=.46*clods+.34*fleck+.20*grit-.14*track-.12*border;
+    clip(wear-.289+.025*smoothstep(.014,.09,span));
+    float strength=saturate(.31+.48*broad+.24*wear-.28*track);
+    col=lerp(half3(.124,.107,.079),half3(.488,.464,.379),strength);
+    o.Smoothness=.19+.12*rain;
+   }
+   o.Albedo=col;
+   o.Metallic=0;
+   o.Alpha=1;
+   o.Occlusion=1;
+  }
   void surf(Input i,inout SurfaceOutputStandard o){
    // World coordinates, independent of the player's room. Outside stays wet through a window.
    float2 coverUv92=(i.worldPos.xz+80.)/160.;
    float ceiling92=tex2D(_PassazhRoof92,coverUv92).r*25.5-5.;
    half localRain92=_PassazhRain*lerp(1.,step(ceiling92,i.worldPos.y+.12),saturate(_PassazhResponse92.x));
 
+   UNITY_BRANCH if(_ParkSurface>4.5){
+    float2 at=float2(i.worldPos.x+.57*i.worldPos.z,i.worldPos.y);
+    float2 finish=i.uv_MainTex;
+    float2 wood=at*float2(143.,6.5);
+    half fleck=groundBand(at,max(length(ddx(at)),length(ddy(at))),82.);
+    half streak=lerp(grain78(wood),.5,smoothstep(.35,1.15,length(fwidth(wood))));
+    half3 col=half3(.009,.011,.012);
+    if(finish.x>.5) col=half3(.046,.062,.059);
+    if(finish.x>1.5) col=lerp(half3(.11,.055,.022),half3(.366,.233,.133),streak);
+    if(finish.x>2.5) col=half3(.24,.23,.20);
+    o.Albedo=col*finish.y*(.69+.56*fleck);
+    o.Smoothness=(finish.x>1.5 && finish.x<2.5?.24:.42)+.17*localRain92;
+    o.Metallic=finish.x>2.5?.54:0;
+    o.Emission=Indirect129(i.worldPos,o.Albedo,o.Metallic);
+    o.Alpha=1;
+    o.Occlusion=1;
+    return;
+   }
+   UNITY_BRANCH if(_ParkSurface>.5){
+    gardenSurface(i.worldPos,localRain92,o);
+    o.Emission=Indirect129(i.worldPos,o.Albedo,o.Metallic);
+    return;
+   }
    half4 c=tex2D(_MainTex,i.uv_MainTex);
    half trim116=0;
    #if defined(PASSAGE_RIGID102) && !defined(UNITY_PASS_SHADOWCASTER)
@@ -338,6 +415,7 @@ Shader "Passage/Local09" {
      o.Albedo*=1.-trim116*.27;
     }
     o.Occlusion=Indoor120(coverUv92,i.worldPos.y,ceiling92);
+    o.Emission+=Indirect129(i.worldPos,o.Albedo,o.Metallic);
    }
   }
   ENDCG

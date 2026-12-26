@@ -339,7 +339,6 @@ internal sealed partial class Items125 {
   }
   internal void Create(string id){
    switch(id){
-    case "a:01-02":case "a:01-04":case "a:01-06":case "a:01-08":case "a:01-12":Hatch125();break;
     case "r:11-02":case "r:08-03":case "r:09-03":case "r:13-03":Roof125(id);break;
     case "s:05-01":Louver125();break;
     case "b:33-01":Trolley125();break;
@@ -382,14 +381,6 @@ internal sealed partial class Items125 {
      Rod(P(117,11,0),P(156,21,24),11,Steel);
      Rod(P(149,20,20),P(178,26,34),18,Zinc,6);
      Rod(P(173,25,31),P(179,27,35),12,Ink,6);break;
-    case "a:01-17":
-     Soft(-64,0,0,238,53,274,Paper);Soft(-89,42,18,145,43,196,Cast,2);
-     for(int i=0;i<5;i++){
-      float x=82+22*(i%3),z=-121+i*55;
-      Rod(P(x,11,z),P(x+47,11,z+25),7,Steel);
-      Rod(P(x-12,11,z-6),P(x+6,11,z+3),13,Zinc,6);
-     }
-     break;
     case "s:18-08":
      Jacket125();break;
     case "2:33-20":
