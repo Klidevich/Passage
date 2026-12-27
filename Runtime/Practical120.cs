@@ -12,7 +12,7 @@ internal static class Practical120 {
       ||!portal.name.EndsWith("|glass",System.StringComparison.Ordinal))continue;
    // The arcade is in the lee of the opposite wing. Leave the sun and
    // skylight in control instead of painting a blue spot at every sill.
-   if(portal.name.Contains("|1:26|"))continue;
+   if(portal.name.Contains("|1:26|")||portal.name.StartsWith("ОК083|",System.StringComparison.Ordinal))continue;
    var key="Window120 "+portal.name;
    if(portal.transform.Find(key))continue;
    var source=new GameObject(key);
@@ -73,7 +73,7 @@ internal static class Practical120 {
    float scale=l.intensity<.60f?.32f:1f; // two damaged lamps
    if(wall){
     var pos=lens.position;var rot=lens.rotation;
-    t.rotation=Quaternion.LookRotation(Vector3.down+inward*.62f,Vector3.up);
+    t.rotation=Quaternion.LookRotation(Vector3.down+inward*1.2f,Vector3.up);
     lens.SetPositionAndRotation(pos,rot);
    }
    l.range=Mathf.Clamp(reach*1.52f,3.8f,6.65f);
@@ -84,7 +84,7 @@ internal static class Practical120 {
     lens.SetPositionAndRotation(at,rot);
    }
    if(id=="b:33-10")l.color=new Color(1f,.895f,.77f);
-   l.spotAngle=Mathf.Clamp(2f*Mathf.Rad2Deg*Mathf.Atan2(span,drop)+20f,88f,114f);
+   l.spotAngle=wall?WallCone(inward):Mathf.Clamp(2f*Mathf.Rad2Deg*Mathf.Atan2(span,drop)+20f,88f,114f);
    l.innerSpotAngle=l.spotAngle*.46f;
    l.shadows=LightShadows.Soft;l.shadowStrength=1f;
    l.shadowBias=.01f;l.shadowNormalBias=.23f;l.shadowNearPlane=.085f;
@@ -125,5 +125,11 @@ internal static class Practical120 {
    Fill("GI",reflected,1.04f,.34f,new Color(.91f,.81f,.71f));
   }
   return "P120 practical lamps="+lamps+" fills="+fills+" limited="+limited;
+ }
+ // Keep the entire cone in front of the backing wall, including when
+ // distance culling disables shadow maps. Allow for both faces at corners.
+ internal static float WallCone(Vector3 n){
+  float shortSide=Mathf.Min(Mathf.Abs(n.x),Mathf.Abs(n.z));
+  return shortSide>.56f?49f:shortSide>.38f?58f:74f;
  }
 }

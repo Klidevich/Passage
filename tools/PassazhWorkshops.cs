@@ -72,8 +72,7 @@ internal sealed class PassazhWorkshops
             Strip(frame,u-.024f,u+.024f,sill+.102f,head-.065f,-.07f,.059f);
             Strip(iron,u-.01f,u+.01f,sill+.131f,head-.109f,.057f,.072f);
         }
-        pane.Quad(wall.At(a,sill+.075f,-.025f),wall.At(b,sill+.075f,-.025f),
-            wall.At(b,head-.062f,-.025f),wall.At(a,head-.062f,-.025f),wall.n);
+        wall.Pair(pane,frame,columns,a,b,sill+.084f,head-(office?.454f:.48f*(head-sill)),head-.067f,-.025f);
         if(office){
             foreach(float y in new[]{sill+.326f,head-.304f}){
                 Strip(iron,a-.075f,b+.075f,y-.019f,y+.019f,.088f,.112f);

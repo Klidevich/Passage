@@ -19,6 +19,7 @@ public static class PassazhBuild
         // Opening a scene unloads unreferenced ScriptableObjects, including the map definition.
         var scene = EditorSceneManager.OpenScene(ScenePath);
         PassazhContacts.Apply(scene);
+        PassazhVehicleExtract.Install(scene);
         var def = AssetDatabase.LoadAssetAtPath<TarkovMapDefinition>(Folder + "passazh.asset");
         if (!def || def.MapId != "passazh" || def.Scenes.Count != 1 ||
             AssetDatabase.GetAssetPath(def.Scenes[0]) != ScenePath)

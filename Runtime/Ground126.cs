@@ -5,19 +5,29 @@ using UnityEngine.Rendering;
 // Keep all material changes local to renderers in this scene. The materials
 // in the common library are also used by the inventory and other locations.
 internal sealed class Ground126 : MonoBehaviour {
- readonly Dictionary<(Material,int),Material> variants=new Dictionary<(Material,int),Material>();
+ readonly Dictionary<(Material,int,int),Material> variants=new Dictionary<(Material,int,int),Material>();
  void OnDestroy(){
   foreach(var m in variants.Values)if(m)Destroy(m);
   variants.Clear();
  }
- Material GetVariant(Material source,int kind){
-  if(variants.TryGetValue((source,kind),out var found))return found;
+ // Only the named street floors. The park, pedestrian paths, background
+ // roads and interior slabs can all share the source material.
+ static int StreetFinish(string key){
+  if(!key.EndsWith("|floor"))return 0;
+  int index=key.IndexOf("|s:",System.StringComparison.Ordinal);
+  if(index<0||index+5>=key.Length||key[index+5]!='|'||!int.TryParse(key.Substring(index+3,2),out int id))return 0;
+  return id>=9&&id<=28&&id!=12?id:0;
+ }
+ Material GetVariant(Material source,int kind,int street){
+  if(variants.TryGetValue((source,kind,street),out var found))return found;
   var m=new Material(source){name=source.name};
-  if(kind==3){
+  if(kind>=6)m.SetFloat("_StairStone",kind-5);
+  else if(kind==3){
    m.SetFloat("_Shards126",1f);
    if(m.HasProperty("_Glossiness"))m.SetFloat("_Glossiness",.16f);
   }else m.SetFloat("_Slab126",kind);
-  variants.Add((source,kind),m);
+  if(street!=0&&m.HasProperty("_YardPaving"))m.SetFloat("_YardPaving",street);
+  variants.Add((source,kind,street),m);
   return m;
  }
  public static string Install(GameObject root){
@@ -32,14 +42,23 @@ internal sealed class Ground126 : MonoBehaviour {
       (street&&key.EndsWith("|flood"))||key=="37|1:29|flood"||key=="trim|1:29|flood"||key=="1:29|1:29|stain"){
     r.enabled=false;dry++;continue;
    }
-   int kind=upperDeck&&key.EndsWith("|floor")?4:key=="1:29|1:29|floor"?2:
+   bool tower=key.Contains(":Л1|")||key.Contains(":Л2|")||key.Contains(":Л3|");
+   if(tower && !key.StartsWith("b:") && (key.EndsWith("|stairs")||key.EndsWith("|mosaic")||key.EndsWith("|floor")) &&
+      r.sharedMaterial.HasProperty("_StairStone")){
+    r.sharedMaterial=owner.GetVariant(r.sharedMaterial,key.EndsWith("|stairs")?6:7,0);
+    r.reflectionProbeUsage=ReflectionProbeUsage.Off;
+    continue;
+   }
+   // The terrace mesh stops exactly at the two stair towers. Select it
+   // directly so the angled thresholds don't cut through the roofing.
+   int kind=key=="r:07|r:07|floor"?5:upperDeck&&key.EndsWith("|floor")?4:key=="1:29|1:29|floor"?2:
     (street&&key.EndsWith("|floor"))||key.EndsWith("|back08Road")?1:
     key.StartsWith("84|Салон")&&key.EndsWith("|glass")?3:0;
    if(kind==0)continue;
    if(!r.sharedMaterial.HasProperty(kind==3?"_Shards126":"_Slab126")){missing++;continue;}
-   r.sharedMaterial=owner.GetVariant(r.sharedMaterial,kind);
+   r.sharedMaterial=owner.GetVariant(r.sharedMaterial,kind,kind==1?StreetFinish(key):0);
    r.reflectionProbeUsage=ReflectionProbeUsage.Off;
-   if(kind==3)shards++;else if(kind==1)pavement++;else if(kind==4)upper++;else garage++;
+   if(kind==3)shards++;else if(kind==1)pavement++;else if(kind>=4)upper++;else garage++;
   }
   return $"Ground126 pavement={pavement} garage={garage} dry={dry} shards={shards} upper={upper} missing={missing}";
  }

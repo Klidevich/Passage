@@ -3,43 +3,6 @@ using V=UnityEngine.Vector3;
 
 internal sealed partial class Items125 {
  sealed partial class Builder {
-  // Nine fixed rack parts, eleven bottle positions from Layout.p8mesh.
-  // Shelves have deliberately unequal spacing in the source.
-  void Glassware(){
-   foreach(int s in new[]{-1,1})foreach(int t in new[]{-1,1}){
-    Box(s*672,0,t*202,48,1640,48,Steel);
-    for(int j=0;j<20;j++)Box(s*672,52+79*j,t*226,11,24,3,Ink);
-   }
-   foreach(int h in new[]{36,435,834,1232,1631}){
-    Box(0,h-36,0,1580,36,480,Steel);
-    foreach(int s in new[]{-1,1}){
-     Box(0,h-32,s*241,1578,19,5,Zinc);
-     Box(-89,h-32,s*245,102,18,4,Paper);
-     foreach(int t in new[]{-1,1})Rod(P(t*673,h-20,s*242),P(t*673,h-20,s*246),6,Ink,6);
-    }
-   }
-   void Jar(float x,float y,float h,Color c,int type){
-    var p=P(x,y,3);
-    V A(float dy)=>p+V.up*dy;
-    float r=type==1?33:19;
-    Tube(A(.45f),A(9),49,56,c,20);
-    Rod(A(8),A(h*.66f),56,c,20);
-    Tube(A(h*.65f),A(h*.8f),56,r,c,20);
-    Rod(A(h*.79f),A(h-7),r,c,18);
-    Rod(A(h-25),A(h-19),r+3,Zinc,18);
-    Rod(A(h-14),A(h),r+5,type==1?Red:Cast,12);
-    Rod(A(h*.23f),A(h*.55f),57.5f,Paper,20);
-    foreach(int s in new[]{-1,1}){
-     Box(x,h*.3f,3+s*57,48,9,3,type==1?Rust:Blue);
-     Box(x,h*.44f,3+s*57,27,6,3,Ink);
-    }
-   }
-   Jar(143,36,274,Teal,0);Jar(429,36,144,Brass,1);
-   Jar(-429,435,230,Steel,1);Jar(143,435,312,Teal,0);Jar(429,435,311,Teal,0);
-   Jar(143,834,220,Brass,1);Jar(429,834,268,Steel,0);
-   Jar(-429,1232,244,Cast,1);Jar(-143,1232,272,Teal,0);
-   Jar(143,1232,313,Teal,0);Jar(429,1232,150,Brass,1);
-  }
   void Curtain(){
    Rod(P(-605,1874,0),P(605,1874,0),16,Steel,16);
    V Draped(int i,int j){

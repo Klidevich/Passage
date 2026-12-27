@@ -343,7 +343,6 @@ internal sealed partial class Items125 {
     case "s:05-01":Louver125();break;
     case "b:33-01":Trolley125();break;
     case "1:26-12":Fallen();break;
-    case "b:21-03":Glassware();break;
     case "b:17-07":Curtain();break;
     case "1:31-05":case "2:37-03":Keys(id=="2:37-03");break;
     case "1:35-07":case "2:29-01":case "1:20-06":Samples(id);break;

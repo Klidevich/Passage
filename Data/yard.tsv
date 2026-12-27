@@ -531,15 +531,15 @@
 16	19360	Cabel_pallet_01	Loading_08_Cabel_pallet_01	yard	31.445	0.0	25.909	7.0	2.032	2.03	1.106	-	goods
 476	34073	WoodBox_small_Update	Loading_09_WoodBox_small_Update	yard	33.121	0.0	26.509	7.0	0.976	0.943	1.076	-	goods
 476	34073	WoodBox_small_Update	Loading_10_WoodBox_small_Update	yard	33.087	0.0	25.493	-4.0	0.976	0.943	1.076	-	goods
-151	6128	Beer_barrel_01	Loading_11_Beer_barrel_01	yard	33.827	0.0	26.342	-72.0	0.851	0.519	0.579	-	visual
+233	70915	Beer_Barrel	Loading_11_Beer_barrel_01	yard	34.09	0.0	26.342	-72.0	0.81	0.52	0.52	-	solid
 54	131654	pallet_CarboardMall_12	Loading_12_pallet_CarboardMall_12	yard	24.505	1.15	32.091	0.0	3.006	1.888	1.469	-	goods
 5	72314	Pallete_wood_02	Loading_13_Pallete_wood_02	yard	23.102	1.15	34.648	4.0	1.21	0.8	0.138	-	goods
 5	72314	Pallete_wood_02	Loading_14_Pallete_wood_02	yard	23.091	1.288	34.648	1.0	1.21	0.8	0.138	-	goods
 5	72314	Pallete_wood_02	Loading_15_Pallete_wood_02	yard	23.08	1.426	34.648	-2.0	1.21	0.8	0.138	-	goods
 5	72314	Pallete_wood_02	Loading_16_Pallete_wood_02	yard	23.069	1.564	34.648	-5.0	1.21	0.8	0.138	-	goods
 43	111663	pallet_barrel_heap_update	Loading_17_pallet_barrel_heap_update	yard	27.18	1.15	31.764	-5.0	1.337	1.258	1.097	-	solid
-10	20144	Beer_barrel_01_blue	Loading_18_Beer_barrel_01_blue	yard	28.315	1.15	31.758	11.0	0.467	0.467	0.728	-	solid
-10	20144	Beer_barrel_01_blue	Loading_19_Beer_barrel_01_blue	yard	28.963	1.15	31.535	-7.0	0.467	0.467	0.728	-	solid
+10	20144	Beer_barrel_01_blue	Loading_18_Beer_barrel_01_blue	yard	28.315	1.15	31.758	11.0	0.47	0.47	0.73	-	solid
+10	20144	Beer_barrel_01_blue	Loading_19_Beer_barrel_01_blue	yard	28.963	1.15	31.535	-7.0	0.47	0.47	0.73	-	solid
 476	34073	WoodBox_small_Update	Loading_20_WoodBox_small_Update	yard	27.401	1.15	34.562	-3.0	0.976	0.943	1.076	-	goods
 476	34073	WoodBox_small_Update	Loading_21_WoodBox_small_Update	yard	26.348	1.15	34.658	2.0	0.976	0.943	1.076	-	goods
 233	81590	trolley_cargo_update	Loading_22_trolley_cargo_update	yard	30.827	1.15	31.681	2.0	1.547	0.808	1.328	-	solid
@@ -604,8 +604,8 @@
 5	63300	Pallete_wood	Market_035_Pallete_wood	yard	52.21	0.0	-13.66	0.0	1.508	1.145	0.158	-	goods
 467	36988	BMW5_E34_Engine	Market_036_BMW5_E34_Engine	yard	52.21	0.158	-13.71	0.0	1.523	0.666	0.687	-	solid
 43	92672	tool_jackscrew	Market_037_tool_jackscrew	yard	53.38	0.0	-13.71	-81.0	0.9	0.49	0.987	-	solid
-5	68048	Metal_barrel_04_closed_old_green	Market_038_Metal_barrel_04_closed_old_green	yard	52.38	0.0	-10.65	19.0	0.619	0.619	0.984	-	solid
-5	91691	Metal_barrel_04_closed_old_blue	Market_039_Metal_barrel_04_closed_old_blue	yard	53.09	0.0	-10.76	-32.0	0.621	0.622	0.986	-	solid
+5	68048	Metal_barrel_04_closed_old_green	Market_038_Metal_barrel_04_closed_old_green	yard	52.38	0.0	-10.65	19.0	0.585	0.585	0.878	-	solid
+5	91691	Metal_barrel_04_closed_old_blue	Market_039_Metal_barrel_04_closed_old_blue	yard	53.09	0.0	-10.76	-32.0	0.585	0.585	0.878	-	solid
 161	33639	Toolbox	Market_040_Toolbox	yard	52.84	0.0	-11.64	4.0	0.705	0.364	0.478	-	solid
 13	53410	VAZ_2106_frontdoor_L	Market_041_VAZ_2106_frontdoor_L	yard	54.85	0.166	-10.68	0.0	1.002	0.341	1.103	-	solid
 13	48119	VAZ_2106_backdoor_L	Market_042_VAZ_2106_backdoor_L	yard	55.94	0.166	-10.68	0.0	0.968	0.197	1.108	-	solid
@@ -656,10 +656,10 @@
 528	66777	Car_liquid_01	Market_087_Car_liquid_01	yard	51.79	0.82	-28.985	52.0	0.081	0.081	0.25	-	visual
 528	66777	Car_liquid_01	Market_088_Car_liquid_01	yard	51.925	0.82	-28.976	65.0	0.081	0.081	0.25	-	visual
 9	19346	stool_old	Market_089_stool_old	yard	51.63	0.0	-30.39	-20.0	0.405	0.405	0.496	-	goods
-5	68048	Metal_barrel_04_closed_old_green	Market_090_Metal_barrel_04_closed_old_green	yard	50.18	0.0	-29.86	3.0	0.619	0.619	0.984	-	solid
-5	91691	Metal_barrel_04_closed_old_blue	Market_091_Metal_barrel_04_closed_old_blue	yard	50.25	0.0	-30.62	3.0	0.621	0.622	0.986	-	solid
-5	91691	Metal_barrel_04_closed_old_blue	Market_092_Metal_barrel_04_closed_old_blue	yard	50.31	0.0	-31.39	3.0	0.621	0.622	0.986	-	solid
-5	68048	Metal_barrel_04_closed_old_green	Market_093_Metal_barrel_04_closed_old_green	yard	53.08	0.0	-31.87	6.0	0.619	0.619	0.984	-	solid
+5	68048	Metal_barrel_04_closed_old_green	Market_090_Metal_barrel_04_closed_old_green	yard	50.18	0.0	-29.86	3.0	0.585	0.585	0.878	-	solid
+5	91691	Metal_barrel_04_closed_old_blue	Market_091_Metal_barrel_04_closed_old_blue	yard	50.25	0.0	-30.62	3.0	0.585	0.585	0.878	-	solid
+5	91691	Metal_barrel_04_closed_old_blue	Market_092_Metal_barrel_04_closed_old_blue	yard	50.31	0.0	-31.39	3.0	0.585	0.585	0.878	-	solid
+5	68048	Metal_barrel_04_closed_old_green	Market_093_Metal_barrel_04_closed_old_green	yard	53.08	0.0	-31.87	6.0	0.585	0.585	0.878	-	solid
 5	72314	Pallete_wood_02	Market_094_Pallete_wood_02	yard	54.77	0.0	-29.36	0.0	1.21	0.8	0.138	-	goods
 264	42849	kanistra_metall_update	Market_095_kanistra_metall_update	yard	54.77	0.138	-29.669	0.0	0.348	0.148	0.474	-	solid
 264	42849	kanistra_metall_update	Market_096_kanistra_metall_update	yard	54.77	0.138	-29.511	0.0	0.348	0.148	0.474	-	solid
@@ -722,16 +722,16 @@
 5	72314	Pallete_wood_02	Cargo_004_Pallete_wood_02	yard	-57.82	0.153	34.73	0.0	1.21	0.8	0.138	-	goods
 161	33639	Toolbox	Cargo_005_Toolbox	yard	-57.91	0.291	34.8	-11.0	0.705	0.364	0.478	-	goods
 161	33279	item_tools_wrench	Cargo_006_item_tools_wrench	yard	-57.61	0.291	34.47	26.0	0.382	0.077	0.011	-	visual
-5	68048	Metal_barrel_04_closed_old_green	Cargo_007_Metal_barrel_04_closed_old_green	yard	-56.64	0.153	34.6	-18.0	0.619	0.619	0.984	-	solid
+5	68048	Metal_barrel_04_closed_old_green	Cargo_007_Metal_barrel_04_closed_old_green	yard	-56.64	0.153	34.6	-18.0	0.585	0.585	0.878	-	solid
 5	72070	Bottle_Baltika_01	Cargo_008_Bottle_Baltika_01	yard	-56.64	1.137	34.61	0.0	0.076	0.076	0.294	-	visual
-5	91691	Metal_barrel_04_closed_old_blue	Cargo_009_Metal_barrel_04_closed_old_blue	yard	-56.63	0.153	33.85	21.0	0.621	0.622	0.986	-	solid
+5	91691	Metal_barrel_04_closed_old_blue	Cargo_009_Metal_barrel_04_closed_old_blue	yard	-56.63	0.153	33.85	21.0	0.585	0.585	0.878	-	solid
 476	34073	WoodBox_small_Update	Cargo_010_WoodBox_small_Update	yard	-44.0	0.153	24.39	2.0	0.976	0.943	1.076	-	goods
 529	71148	Box_opened_07	Cargo_011_Box_opened_07	yard	-44.0	1.229	24.39	-5.0	0.691	0.634	0.335	-	goods
 43	124823	Trolley_cage	Cargo_012_Trolley_cage	yard	-44.01	0.153	25.58	0.0	0.936	0.521	0.612	-	solid
 410	49651	pallet_CarboardMall_7	Cargo_013_pallet_CarboardMall_7	yard	-45.93	0.0	32.7	-2.0	3.071	2.074	1.737	-	goods
 16	19360	Cabel_pallet_01	Cargo_014_Cabel_pallet_01	yard	-54.4	0.0	32.46	15.0	2.032	2.03	1.106	-	solid
-5	91691	Metal_barrel_04_closed_old_blue	Cargo_015_Metal_barrel_04_closed_old_blue	yard	-54.65	0.0	30.52	-17.0	0.621	0.622	0.986	-	solid
-5	68048	Metal_barrel_04_closed_old_green	Cargo_016_Metal_barrel_04_closed_old_green	yard	-53.9	0.0	30.53	41.0	0.619	0.619	0.984	-	solid
+5	91691	Metal_barrel_04_closed_old_blue	Cargo_015_Metal_barrel_04_closed_old_blue	yard	-54.65	0.0	30.52	-17.0	0.585	0.585	0.878	-	solid
+5	68048	Metal_barrel_04_closed_old_green	Cargo_016_Metal_barrel_04_closed_old_green	yard	-53.9	0.0	30.53	41.0	0.585	0.585	0.878	-	solid
 43	102747	Wire_Roll_01	Cargo_017_Wire_Roll_01	yard	-56.2	0.009	28.46	1.0	2.578	1.679	0.055	-	visual
 5	81047	Cardboard_01	Cargo_018_Cardboard_01	yard	-58.96	0.005	29.52	21.0	1.01	0.923	0.084	-	visual
 5	76071	Pallet_set_03	Cargo_019_Pallet_set_03	yard	-49.34	0.0	30.55	4.0	1.633	1.37	0.47	-	goods
@@ -749,7 +749,7 @@
 16	19360	Cabel_pallet_01	Cargo_031_Cabel_pallet_01	yard	-58.66	0.0	16.12	26.0	2.032	2.03	1.106	-	solid
 16	19360	Cabel_pallet_01	Cargo_032_Cabel_pallet_01	yard	-56.07	0.0	15.96	-8.0	2.032	2.03	1.106	-	solid
 5	72744	Pallet_set_01	Cargo_033_Pallet_set_01	yard	-54.04	0.0	16.97	-4.0	2.253	1.685	0.927	-	goods
-5	68048	Metal_barrel_04_closed_old_green	Cargo_034_Metal_barrel_04_closed_old_green	yard	-60.11	0.0	16.93	-13.0	0.619	0.619	0.984	-	solid
+5	68048	Metal_barrel_04_closed_old_green	Cargo_034_Metal_barrel_04_closed_old_green	yard	-60.11	0.0	16.93	-13.0	0.585	0.585	0.878	-	solid
 43	102747	Wire_Roll_01	Cargo_035_Wire_Roll_01	yard	-57.1	0.008	17.92	8.0	2.578	1.679	0.055	-	visual
 10	13024	carton_2	Cargo_036_carton_2	yard	-56.41	0.005	19.84	31.0	0.62	0.356	0.087	-	visual
 13	49496	Fluorescent_lamp_01_source_on	Cargo_037_Fluorescent_lamp_01_source_on	yard	-39.79	2.574	35.36	0.0	1.27	0.17	0.155	-	warm
@@ -1551,3 +1551,292 @@
 5	72314	Pallete_wood_02	Apron_019_2	yard	-23.84	0.276	28.45	91	1.21	0.8	0.138	-	goods
 16	15050	pallete_plastic_blue	Apron_022_0	yard	-6.334	0	23.34	90	1.26	0.91	0.16	-	solid
 16	15050	pallete_plastic_blue	Apron_022_1	yard	-6.32	0.16	23.37	90	1.26	0.91	0.16	-	solid
+# Inner garden. Pairs of West Square standards flanking the three radial walks.
+368	10506	streetlight_02	Garden_001_streetlight_02	yard	-26.393	-0.007	0.961	0	0.332	0.332	3.199	-	solid
+368	10506	streetlight_02	Garden_002_streetlight_02	yard	-36.963	-0.007	-0.336	0	0.332	0.332	3.199	-	solid
+368	10506	streetlight_02	Garden_003_streetlight_02	yard	-23.057	-0.007	-3.517	0	0.332	0.332	3.199	-	solid
+368	10506	streetlight_02	Garden_004_streetlight_02	yard	-24.351	-0.007	-15.456	0	0.332	0.332	3.199	-	solid
+368	10506	streetlight_02	Garden_005_streetlight_02	yard	-11.649	-0.007	-5.819	0	0.332	0.332	3.199	-	solid
+368	10506	streetlight_02	Garden_006_streetlight_02	yard	-1.241	-0.007	-13.006	0	0.332	0.332	3.199	-	solid
+# Extra canopy beyond the bridge decks. The nine established birches stay on their original scene links.
+17	62499	birch02	Garden_007_birch02	yard	-36.21	-0.045	-4.0	85	4.63	4.478	7.59	-	parkTree
+17	63514	birch01	Garden_008_birch01	yard	-30.8	-0.045	-11.5	140	3.825	3.699	6.27	-	parkTree
+17	80985	birch03	Garden_009_birch03	yard	-13.1	-0.045	-15.36	21	5.173	5.003	8.48	-	parkTree
+17	63514	birch01	Garden_010_birch01	yard	4.18	-0.045	-0.21	223	4.111	3.977	6.74	-	parkTree
+17	62499	birch02	Garden_011_birch02	yard	1.02	-0.045	-9.6	130	4.41	4.266	7.23	-	parkTree
+# Concrete planters. Soil top +0.095 m, outside radius 1.12 m.
+25	199433	ash_bush01	Garden_012_ash_bush01	yard	-27.8	0.075	-3.8	198	2.89	2.757	1.93	-	plant
+25	199433	ash_bush01	Garden_013_ash_bush01	yard	-27.61	0.078	-3.91	310	2.485	2.659	1.339	-	plant
+17	90675	fern02	Garden_014_fern02	yard	-28.319	0.086	-4.11	12	0.616	0.572	0.268	-	plant
+5	51126	grass_dry1	Garden_015_grass_dry1	yard	-28.002	0.086	-4.335	352	0.674	0.58	0.29	-	plant
+5	51126	grass_dry1	Garden_016_grass_dry1	yard	-27.265	0.086	-4.185	274	0.443	0.381	0.191	-	plant
+17	90675	fern02	Garden_017_fern02	yard	-27.222	0.086	-3.492	219	0.644	0.599	0.281	-	plant
+17	90675	fern02	Garden_018_fern02	yard	-27.829	0.086	-3.243	310	0.496	0.461	0.216	-	plant
+17	90675	fern02	Garden_019_fern02	yard	-28.294	0.086	-3.493	294	0.531	0.494	0.231	-	plant
+25	199433	ash_bush01	Garden_020_ash_bush01	yard	-13.64	0.075	-8.46	39	2.77	2.643	1.76	-	plant
+25	199433	ash_bush01	Garden_021_ash_bush01	yard	-13.74	0.078	-8.3	151	2.382	2.548	1.221	-	plant
+5	51126	grass_dry1	Garden_022_grass_dry1	yard	-13.081	0.086	-8.201	150	0.693	0.596	0.298	-	plant
+25	182519	grass02	Garden_023_grass02	yard	-13.757	0.086	-7.811	125	0.553	0.514	0.241	-	plant
+17	90675	fern02	Garden_024_fern02	yard	-14.097	0.086	-8.184	298	0.483	0.449	0.211	-	plant
+25	182519	grass02	Garden_025_grass02	yard	-14.136	0.086	-8.855	306	0.544	0.506	0.237	-	plant
+17	90675	fern02	Garden_026_fern02	yard	-13.419	0.086	-8.998	199	0.431	0.401	0.188	-	plant
+17	90675	fern02	Garden_027_fern02	yard	-13.077	0.086	-8.552	112	0.53	0.493	0.231	-	plant
+25	199433	ash_bush01	Garden_028_ash_bush01	yard	4.34	0.075	-4.69	132	3.02	2.881	2.01	-	plant
+25	199433	ash_bush01	Garden_029_ash_bush01	yard	4.18	0.078	-4.85	244	2.597	2.778	1.395	-	plant
+17	90675	fern02	Garden_030_fern02	yard	3.914	0.086	-4.29	189	0.498	0.464	0.217	-	plant
+5	51126	grass_dry1	Garden_031_grass_dry1	yard	3.777	0.086	-4.912	249	0.479	0.412	0.206	-	plant
+25	182519	grass02	Garden_032_grass02	yard	4.072	0.086	-5.155	50	0.526	0.49	0.23	-	plant
+25	182519	grass02	Garden_033_grass02	yard	4.723	0.086	-5.051	241	0.596	0.554	0.26	-	plant
+17	90675	fern02	Garden_034_fern02	yard	4.942	0.086	-4.433	275	0.66	0.614	0.288	-	plant
+17	90675	fern02	Garden_035_fern02	yard	4.562	0.086	-4.142	45	0.604	0.562	0.263	-	plant
+# Irregular shrub groups in the shade, with short grass and dry understory.
+25	199433	ash_bush01	Garden_036_ash_bush01	yard	-36.8	-0.085	-5.24	102	1.768	1.677	1.3	-	plant
+25	199433	ash_bush01	Garden_037_ash_bush01	yard	-35.55	-0.085	-6.14	337	1.142	1.084	0.84	-	plant
+25	199433	ash_bush01	Garden_038_ash_bush01	yard	-30.51	-0.085	-6.56	145	1.578	1.496	1.16	-	plant
+25	199433	ash_bush01	Garden_039_ash_bush01	yard	-31.93	-0.085	-10.51	86	1.278	1.213	0.94	-	plant
+25	199433	ash_bush01	Garden_040_ash_bush01	yard	-24.44	-0.085	-1.61	8	1.238	1.174	0.91	-	plant
+25	199433	ash_bush01	Garden_041_ash_bush01	yard	-19.42	-0.085	-14.53	169	1.51	1.432	1.11	-	plant
+25	199433	ash_bush01	Garden_042_ash_bush01	yard	-18.21	-0.085	-14.94	33	1.034	0.98	0.76	-	plant
+25	199433	ash_bush01	Garden_043_ash_bush01	yard	-11.29	-0.085	-15.73	7	1.686	1.6	1.24	-	plant
+25	199433	ash_bush01	Garden_044_ash_bush01	yard	-9.57	-0.085	-13.6	6	1.197	1.135	0.88	-	plant
+25	199433	ash_bush01	Garden_045_ash_bush01	yard	3.0	-0.085	0.73	36	1.523	1.445	1.12	-	plant
+25	199433	ash_bush01	Garden_046_ash_bush01	yard	1.6	-0.085	-8.51	29	1.17	1.109	0.86	-	plant
+25	199433	ash_bush01	Garden_047_ash_bush01	yard	2.28	-0.085	-7.76	284	1.591	1.509	1.17	-	plant
+201	13575	grass03	Garden_048_grass03	yard	-37.341	-0.022	-4.542	150	0.701	0.603	0.189	-	plant
+25	182519	grass02	Garden_049_grass02	yard	-37.18	-0.022	-5.88	299	0.587	0.545	0.256	-	plant
+25	182519	grass02	Garden_050_grass02	yard	-36.681	-0.022	-6.066	224	0.558	0.519	0.243	-	plant
+25	182519	grass02	Garden_051_grass02	yard	-34.892	-0.022	-5.224	258	0.483	0.449	0.21	-	plant
+5	51126	grass_dry1	Garden_052_grass_dry1	yard	-34.954	-0.022	-6.225	239	0.81	0.696	0.348	-	plant
+201	13524	grass01	Garden_053_grass01	yard	-31.628	-0.022	-6.96	108	0.492	0.423	0.211	-	plant
+25	182519	grass02	Garden_054_grass02	yard	-31.327	-0.022	-6.573	195	0.683	0.635	0.298	-	plant
+17	90675	fern02	Garden_055_fern02	yard	-32.231	-0.022	-9.99	69	0.755	0.703	0.329	-	plant
+201	13524	grass01	Garden_056_grass01	yard	-31.301	-0.022	-11.067	211	0.905	0.778	0.389	-	plant
+201	13575	grass03	Garden_057_grass03	yard	-31.035	-0.022	-10.312	178	0.75	0.645	0.203	-	plant
+201	13575	grass03	Garden_058_grass03	yard	-25.014	-0.022	-1.782	92	0.771	0.663	0.208	-	plant
+201	13524	grass01	Garden_059_grass01	yard	-24.532	-0.022	-2.411	189	0.844	0.726	0.363	-	plant
+17	90675	fern02	Garden_060_fern02	yard	-18.664	-0.022	-15.058	310	0.605	0.563	0.264	-	plant
+201	13524	grass01	Garden_061_grass01	yard	-19.741	-0.022	-13.842	56	0.673	0.579	0.289	-	plant
+201	13575	grass03	Garden_062_grass03	yard	-18.298	-0.022	-13.92	84	0.894	0.769	0.241	-	plant
+5	51126	grass_dry1	Garden_063_grass_dry1	yard	-18.079	-0.022	-15.663	186	0.789	0.679	0.339	-	plant
+424	8160	grass_dry3	Garden_064_grass_dry3	yard	-18.614	-0.022	-14.351	16	0.507	0.436	0.218	-	plant
+25	182519	grass02	Garden_065_grass02	yard	-11.392	-0.022	-15.095	16	0.773	0.719	0.337	-	plant
+5	51126	grass_dry1	Garden_066_grass_dry1	yard	-10.609	-0.022	-15.804	36	0.85	0.731	0.366	-	plant
+17	90675	fern02	Garden_067_fern02	yard	-8.861	-0.022	-12.96	86	0.479	0.445	0.209	-	plant
+17	90675	fern02	Garden_068_fern02	yard	-8.789	-0.022	-13.779	335	0.585	0.544	0.255	-	plant
+25	182519	grass02	Garden_069_grass02	yard	2.022	-0.022	0.011	340	0.829	0.771	0.362	-	plant
+201	13575	grass03	Garden_070_grass03	yard	3.205	-0.022	1.387	22	0.663	0.57	0.179	-	plant
+201	13524	grass01	Garden_071_grass01	yard	2.855	-0.022	-0.214	56	0.582	0.501	0.25	-	plant
+17	90675	fern02	Garden_072_fern02	yard	1.675	-0.022	-9.676	303	0.535	0.497	0.233	-	plant
+5	51126	grass_dry1	Garden_073_grass_dry1	yard	2.064	-0.022	-9.133	267	0.504	0.433	0.217	-	plant
+5	51126	grass_dry1	Garden_074_grass_dry1	yard	1.626	-0.022	-8.789	170	0.594	0.511	0.255	-	plant
+201	13575	grass03	Garden_075_grass03	yard	1.168	-0.022	-7.719	257	0.583	0.502	0.157	-	plant
+17	90675	fern02	Garden_076_fern02	yard	-36.79	-0.022	-3.244	45	0.567	0.527	0.247	-	plant
+5	51126	grass_dry1	Garden_077_grass_dry1	yard	-36.465	-0.022	-4.55	195	0.625	0.538	0.269	-	plant
+17	90675	fern02	Garden_078_fern02	yard	-37.411	-0.022	-3.921	228	0.852	0.793	0.372	-	plant
+25	182519	grass02	Garden_079_grass02	yard	-30.478	-0.022	-12.307	317	0.478	0.444	0.208	-	plant
+201	13575	grass03	Garden_080_grass03	yard	-29.691	-0.022	-11.997	23	0.695	0.598	0.188	-	plant
+424	8160	grass_dry3	Garden_081_grass_dry3	yard	-12.853	-0.022	-14.197	268	0.494	0.424	0.212	-	plant
+17	90675	fern02	Garden_082_fern02	yard	-13.078	-0.022	-14.576	348	0.792	0.736	0.345	-	plant
+424	8160	grass_dry3	Garden_083_grass_dry3	yard	4.626	-0.022	0.725	44	0.663	0.57	0.285	-	plant
+424	8160	grass_dry3	Garden_084_grass_dry3	yard	3.887	-0.022	0.517	114	0.468	0.402	0.201	-	plant
+25	182519	grass02	Garden_085_grass02	yard	3.413	-0.022	-0.928	303	0.48	0.446	0.209	-	plant
+17	90675	fern02	Garden_086_fern02	yard	0.6	-0.022	-10.665	339	0.72	0.67	0.314	-	plant
+17	90675	fern02	Garden_087_fern02	yard	-0.137	-0.022	-9.443	174	0.471	0.438	0.205	-	plant
+# Recycling receiving gate. An empty pallet, cut cartons and a box left open.
+5	72314	Pallete_wood_02	StreetLife_001_Pallete_wood_02	yard	-30.5	0.003	51.33	4	1.21	0.8	0.138	-	goods
+529	71148	Box_opened_07	StreetLife_002_Box_opened_07	yard	-29.33	0.0	51.39	17	0.691	0.634	0.335	-	goods
+175	2300	Cardboard_04	StreetLife_003_Cardboard_04	yard	-29.74	0.003	50.55	-20	1.043	0.373	0.038	-	visual
+10	13024	carton_2	StreetLife_004_carton_2	yard	-28.68	0.003	50.6	56	0.62	0.356	0.087	-	visual
+11	17223	paper_box_01	StreetLife_005_paper_box_01	yard	-28.57	0.0	51.25	-44	0.256	0.183	0.334	-	visual
+9	19173	newspaper_3	StreetLife_006_newspaper_3	yard	-29.54	0.003	49.8	-13	0.497	0.346	0.012	-	visual
+# Boiler house service wall. Discarded sack and paint buckets.
+43	109668	sack_construction_garbage_02	StreetLife_007_sack_construction_garbage_02	yard	-54.84	0.0	49.39	59	0.571	0.447	0.668	-	visual
+5	68563	Plastic_bucket_01	StreetLife_008_Plastic_bucket_01	yard	-54.13	0.0	49.46	12	0.326	0.323	0.335	-	visual
+5	68587	Bucket_01	StreetLife_009_Bucket_01	yard	-54.46	0.0	48.95	29	0.262	0.262	0.364	-	visual
+9	18439	newspaper_6	StreetLife_010_newspaper_6	yard	-53.34	0.003	49.19	7	0.646	0.408	0.011	-	visual
+# Laundry return. A linen cart and worn cleaning supplies clear of the staff doors.
+43	89931	Cart_ceh	StreetLife_011_Cart_ceh	yard	19.14	0.0	50.09	2	1.003	0.582	0.951	-	solid
+5	84621	Jerrycan_plastic_02	StreetLife_012_Jerrycan_plastic_02	yard	20.04	0.0	50.25	-8	0.338	0.224	0.391	-	visual
+5	65022	Jerrycan_plastic_03	StreetLife_013_Jerrycan_plastic_03	yard	20.19	0.0	49.87	41	0.234	0.18	0.264	-	visual
+5	68587	Bucket_01	StreetLife_014_Bucket_01	yard	20.59	0.0	50.28	-27	0.262	0.262	0.364	-	visual
+11	18058	paper_box_02	StreetLife_015_paper_box_02	yard	21.04	0.0	50.22	7	0.264	0.261	0.346	-	visual
+199	37138	box_juice_creased	StreetLife_016_box_juice_creased	yard	20.91	0.003	49.55	-46	0.242	0.15	0.129	-	visual
+# Workshop gate. One spare rim, drained cans and a toolbox.
+5	67677	Cruze_wheel_01	StreetLife_017_Cruze_wheel_01	yard	51.28	0.0	50.14	36	0.709	0.709	0.238	-	visual
+161	33639	Toolbox	StreetLife_018_Toolbox	yard	52.34	0.0	50.28	5	0.705	0.364	0.478	-	visual
+5	60436	Jerrycan_01	StreetLife_019_Jerrycan_01	yard	52.84	0.0	49.76	-13	0.355	0.163	0.484	-	visual
+5	68419	Jerrycan_plastic_01	StreetLife_020_Jerrycan_plastic_01	yard	53.24	0.0	50.23	31	0.333	0.265	0.41	-	visual
+5	81047	Cardboard_01	StreetLife_021_Cardboard_01	yard	51.91	0.003	49.06	-8	1.01	0.923	0.084	-	visual
+# Waste collected beside the north kerb, off the workshop approach.
+5	70379	Bag_garbage_plastic_05	StreetLife_022_Bag_garbage_plastic_05	yard	32.65	-0.034	46.84	-18	0.738	0.622	0.485	-	visual
+5	69634	Bag_garbage_plastic_03	StreetLife_023_Bag_garbage_plastic_03	yard	33.77	-0.026	46.73	67	0.774	0.644	0.666	-	visual
+5	55366	newspaper_trash_set3	StreetLife_024_newspaper_trash_set3	yard	33.24	0.003	47.79	-7	1.28	0.72	0.034	-	visual
+11	25251	Paper_cup_01	StreetLife_025_Paper_cup_01	yard	34.03	0.0	47.45	13	0.111	0.111	0.167	-	visual
+199	37138	box_juice_creased	StreetLife_026_box_juice_creased	yard	34.28	0.003	47.84	19	0.242	0.15	0.129	-	visual
+# Scrap at the tyre shop wall, away from the rolling doors.
+9	18917	vaz_wheel	StreetLife_027_vaz_wheel	yard	46.1	0.0	36.98	33	0.65	0.65	0.207	-	visual
+11	20346	Cruze_wheel_01_Disk	StreetLife_028_Cruze_wheel_01_Disk	yard	46.96	0.0	36.68	-17	0.484	0.484	0.218	-	solid
+5	68419	Jerrycan_plastic_01	StreetLife_029_Jerrycan_plastic_01	yard	47.42	0.0	37.18	12	0.333	0.265	0.41	-	visual
+9	21022	newspaper_1	StreetLife_030_newspaper_1	yard	45.27	0.003	37.16	18	0.73	0.46	0.028	-	visual
+# Dispatch yard west wall. Salvage from a split delivery case.
+5	65211	Wood_box_crash_01	StreetLife_031_Wood_box_crash_01	yard	-71.09	0.0	18.86	-5	2.011	1.735	1.025	-	goods
+10	13024	carton_2	StreetLife_032_carton_2	yard	-70.04	0.003	17.4	26	0.62	0.356	0.087	-	visual
+43	109668	sack_construction_garbage_02	StreetLife_033_sack_construction_garbage_02	yard	-71.75	0.0	17.46	83	0.571	0.447	0.668	-	visual
+11	17223	paper_box_01	StreetLife_034_paper_box_01	yard	-70.93	0.0	17.43	-26	0.256	0.183	0.334	-	visual
+11	17210	newspaper_2	StreetLife_035_newspaper_2	yard	-69.19	0.003	18.35	17	0.53	0.45	0.022	-	visual
+# Cargo apron. Hand truck and folded packing left beside the containers.
+118	20701	Cart_industrial_01	StreetLife_036_Cart_industrial_01	yard	-67.73	0.0	32.19	72	1.003	0.582	0.951	-	solid
+175	2300	Cardboard_04	StreetLife_037_Cardboard_04	yard	-67.78	0.003	30.82	73	1.043	0.373	0.038	-	visual
+5	54396	cardboard_box	StreetLife_038_cardboard_box	yard	-68.69	0.0	31.43	21	0.715	0.556	0.597	-	goods
+9	19173	newspaper_3	StreetLife_039_newspaper_3	yard	-68.2	0.003	30.09	36	0.497	0.346	0.012	-	visual
+# Loading gallery. Barrel and empty wire reel at the blind part of the wall.
+5	68048	Metal_barrel_04_closed_old_green	StreetLife_040_Metal_barrel_04_closed_old_green	yard	16.65	0.0	18.87	-21	0.585	0.585	0.878	-	solid
+43	102747	Wire_Roll_01	StreetLife_041_Wire_Roll_01	yard	18.75	0.003	19.58	-4	2.578	1.679	0.055	-	visual
+9	26366	extension_coil	StreetLife_042_extension_coil	yard	16.84	0.0	19.54	62	0.346	0.289	0.447	-	solid
+410	67189	Paper_cup_04	StreetLife_043_Paper_cup_04	yard	16.48	0.0	19.38	-7	0.127	0.127	0.168	-	visual
+# Factory west side. Returnable timber and a torn packing bundle.
+5	76071	Pallet_set_03	StreetLife_044_Pallet_set_03	yard	-24.76	0.0	24.42	-86	1.633	1.37	0.47	-	goods
+529	71148	Box_opened_07	StreetLife_045_Box_opened_07	yard	-24.33	0.0	25.89	-30	0.691	0.634	0.335	-	goods
+5	55366	newspaper_trash_set3	StreetLife_046_newspaper_trash_set3	yard	-26.27	0.003	26.01	63	1.28	0.72	0.034	-	visual
+11	18058	paper_box_02	StreetLife_047_paper_box_02	yard	-24.89	0.0	26.41	12	0.264	0.261	0.346	-	visual
+# Garden edge. A quiet lunch spot under the windows, not the gallery walk.
+161	37060	bag_sport	StreetLife_048_bag_sport	yard	-23.62	-0.031	-19.35	139	0.55	0.37	0.31	-	visual
+11	17210	newspaper_2	StreetLife_049_newspaper_2	yard	-24.59	0.003	-19.19	-18	0.53	0.45	0.022	-	visual
+410	67189	Paper_cup_04	StreetLife_050_Paper_cup_04	yard	-23.99	0.0	-18.95	-81	0.127	0.127	0.168	-	visual
+199	37138	box_juice_creased	StreetLife_051_box_juice_creased	yard	-24.29	0.003	-18.57	29	0.242	0.15	0.129	-	visual
+# West end of the arcade. A damaged trolley and a loose box.
+233	62167	supermarket_trolley_crash_1	StreetLife_052_supermarket_trolley_crash_1	yard	-35.77	0.0	-37.76	-32	1.092	0.655	1.088	-	visual
+5	54396	cardboard_box	StreetLife_053_cardboard_box	yard	-36.86	0.0	-38.57	14	0.715	0.556	0.597	-	goods
+5	68499	newspaper_trash_set1	StreetLife_054_newspaper_trash_set1	yard	-34.42	0.003	-38.86	-4	1.287	1.137	0.116	-	visual
+410	78857	Paper_cup_05	StreetLife_055_Paper_cup_05	yard	-35.39	0.0	-38.87	24	0.125	0.116	0.171	-	visual
+# Shopfront below the eastern windows. A stock delivery interrupted during unpacking.
+5	63300	Pallete_wood	StreetLife_056_Pallete_wood	yard	0.84	0.0	-35.92	21	1.508	1.145	0.158	-	goods
+529	71148	Box_opened_07	StreetLife_057_Box_opened_07	yard	2.24	0.0	-35.42	18	0.691	0.634	0.335	-	goods
+5	81047	Cardboard_01	StreetLife_058_Cardboard_01	yard	3.3	0.003	-35.79	4	1.01	0.923	0.084	-	visual
+11	17223	paper_box_01	StreetLife_059_paper_box_01	yard	2.29	0.0	-36.33	-12	0.256	0.183	0.334	-	visual
+10	13024	carton_2	StreetLife_060_carton_2	yard	3.26	0.003	-36.71	-26	0.62	0.356	0.087	-	visual
+# Passage facade facing the market. Mixed refuse left in a shopping cart.
+243	10356	supermarket_trolleyTrash	StreetLife_061_supermarket_trolleyTrash	yard	25.64	0.0	-11.67	63	1.371	0.583	1.088	-	solid
+5	69634	Bag_garbage_plastic_03	StreetLife_062_Bag_garbage_plastic_03	yard	26.24	-0.026	-10.11	-19	0.774	0.644	0.666	-	visual
+175	2300	Cardboard_04	StreetLife_063_Cardboard_04	yard	26.54	0.003	-12.86	7	1.043	0.373	0.038	-	visual
+9	19173	newspaper_3	StreetLife_064_newspaper_3	yard	25.41	0.003	-12.96	9	0.497	0.346	0.012	-	visual
+199	37138	box_juice_creased	StreetLife_065_box_juice_creased	yard	27.01	0.003	-12.23	-61	0.242	0.15	0.129	-	visual
+# East stair return. Loose construction material and an abandoned pail.
+43	109668	sack_construction_garbage_02	StreetLife_066_sack_construction_garbage_02	yard	12.23	0.0	-29.77	23	0.571	0.447	0.668	-	visual
+5	68587	Bucket_01	StreetLife_067_Bucket_01	yard	12.94	0.0	-29.85	1	0.262	0.262	0.364	-	visual
+9	18439	newspaper_6	StreetLife_068_newspaper_6	yard	13.28	0.003	-29.21	21	0.646	0.408	0.011	-	visual
+11	17223	paper_box_01	StreetLife_069_paper_box_01	yard	13.43	0.0	-30.34	-7	0.256	0.183	0.334	-	visual
+# Bus terminal. Litter against the kiosk plinth and the far shelter end.
+11	30810	Paper_cup_06	StreetLife_070_Paper_cup_06	yard	33.66	0.073	-57.79	-79	0.075	0.075	0.086	-	visual
+199	37138	box_juice_creased	StreetLife_071_box_juice_creased	yard	33.55	0.073	-58.21	21	0.242	0.15	0.129	-	visual
+410	67189	Paper_cup_04	StreetLife_072_Paper_cup_04	yard	36.54	0.07	-57.97	13	0.127	0.127	0.168	-	visual
+10	13024	carton_2	StreetLife_073_carton_2	yard	51.95	0.003	-58.84	-58	0.62	0.356	0.087	-	visual
+9	21022	newspaper_1	StreetLife_074_newspaper_1	yard	52.97	0.003	-59.16	11	0.73	0.46	0.028	-	visual
+11	25251	Paper_cup_01	StreetLife_075_Paper_cup_01	yard	52.74	0.0	-58.57	61	0.111	0.111	0.167	-	visual
+11	17223	paper_box_01	StreetLife_076_paper_box_01	yard	52.03	0.0	-59.49	-39	0.256	0.183	0.334	-	visual
+# Minibus queue, far corner. Passenger luggage and paper left by the former shelter.
+5	76108	Suitcase_02	StreetLife_077_Suitcase_02	yard	62.81	0.0	-55.97	17	0.738	0.486	0.318	-	visual
+161	37060	bag_sport	StreetLife_078_bag_sport	yard	63.64	-0.031	-55.88	-42	0.55	0.37	0.31	-	visual
+11	17210	newspaper_2	StreetLife_079_newspaper_2	yard	64.31	0.003	-55.32	19	0.53	0.45	0.022	-	visual
+410	78857	Paper_cup_05	StreetLife_080_Paper_cup_05	yard	62.34	0.0	-55.41	32	0.125	0.116	0.171	-	visual
+# Meter and distribution cabinets on the former s:15-06 shelf footprint.
+43	107152	Electric_box_01	TerminalSupply_01_Electric_box_01	yard	63.785	0.108	-57.5245	-90	0.772	0.301	1.587	-	fixed
+43	114834	Electric_box_03	TerminalSupply_02_Electric_box_03	yard	63.785	0.108	-58.3195	-90	0.772	0.301	1.587	-	fixed
+# Double fan grille, on the outside of the tyre yard fence.
+91	1192	Extractor_Fan_Closed	TyreSupply_01_Extractor_Fan_Closed	yard	65.785	0.775	24.908	90	0.686	0.224	0.686	-	fixed
+91	1192	Extractor_Fan_Closed	TyreSupply_02_Extractor_Fan_Closed	yard	65.785	0.775	25.676	90	0.686	0.224	0.686	-	fixed
+# Western service road exit, nose toward the open gate.
+514	3571	Toyota_Land_Cruiser_close	ServiceRoad_Exit	yard	-69	-0.01	42	180	4.9746	2.3124	2.0562	-	vex
+# Roof / east radio hut, dishes and workbench
+204	17544	military_AntennaSatellite (1)	Roof_Radio_01	yard	45.66	8.901	15.75	147	2.466	1.915	2.441	-	dish
+119	50573	reserv_repair_station_workbench (4)	Roof_Radio_02	yard	42.53	8.901	16.75	179	1.500	0.742	0.850	-	solid
+5	62011	Radio	Roof_Radio_03	yard	42.31	9.751	16.83	155	0.605	0.250	0.375	-	visual
+204	22996	Bottle_Keries_01	Roof_Radio_04	yard	43.02	9.751	16.66	2	0.076	0.076	0.294	-	visual
+119	52904	School_backless_chair (23)	Roof_Radio_05	yard	42.61	8.901	15.92	16	0.437	0.343	0.448	-	visual
+118	21552	PTOR_toolbox1	Roof_Radio_06	yard	43.75	8.901	16.63	-6	0.648	0.645	0.937	-	solid
+9	26366	extension_coil	Roof_Radio_07	yard	44.24	8.901	15.13	42	0.346	0.289	0.447	-	visual
+204	14669	cardboard_box_snip1 1	Roof_Radio_08	yard	43.68	8.901	15.7	14	0.574	0.463	0.043	-	visual
+# Roof / overwatch above loading bay and drying camp
+204	21815	Sandbag_03 (10)	Roof_LoadingWatch_01	yard	28.63	8.901	5.83	-1	4.243	0.685	0.954	-	goods
+204	20534	SandBags_Small_Dot	Roof_LoadingWatch_02	yard	31.28	8.901	6.53	86	1.998	0.930	0.925	-	goods
+119	83863	Pallet_weapon_box_02	Roof_LoadingWatch_03	yard	25.08	8.901	8.35	6	2.430	2.375	1.013	-	goods
+204	18447	army_camp_cot_1_update	Roof_LoadingWatch_04	yard	29.5	8.901	8.91	-8	1.948	0.776	0.528	-	goods
+204	20602	Cooler_bottle_01	Roof_LoadingWatch_05	yard	30.87	8.901	8.72	0	0.325	0.325	0.637	-	visual
+204	14895	cannedEmpty_5	Roof_LoadingWatch_06	yard	30.79	8.901	8.34	81	0.128	0.102	0.099	-	visual
+119	46832	rifle_shells_grp (34)	Roof_LoadingWatch_07	yard	28.1	8.901	6.57	-7	1.356	0.640	0.011	-	visual
+119	46570	Sleep_bag_2	Roof_LoadingWatch_08	yard	27.64	8.901	8.18	103	1.655	0.752	0.175	-	visual
+204	19141	Military_AmmoBox122mm_Closed	Roof_LoadingWatch_09	yard	26.73	8.901	6.58	15	1.136	0.404	0.224	-	visual
+# Roof / former open portal, observation post overlooking garden
+204	23119	sandbags_new_angle_white_reserve (1)	Roof_GardenWatch_01	yard	15.42	8.901	5.86	1	3.159	1.023	1.294	-	goods
+204	20534	SandBags_Small_Dot	Roof_GardenWatch_02	yard	16.32	8.901	7.97	92	1.998	0.930	0.925	-	goods
+119	86894	Weapon_box_group	Roof_GardenWatch_03	yard	17.81	8.901	7.58	9	1.648	1.418	0.856	-	goods
+119	46949	Sleep_bag_1	Roof_GardenWatch_04	yard	15.2	8.901	7.81	87	1.639	0.749	0.253	-	visual
+119	69103	sniper_layingBag_2	Roof_GardenWatch_05	yard	14.4	8.901	6.89	5	0.477	0.308	0.102	-	visual
+119	46832	rifle_shells_grp (34)	Roof_GardenWatch_06	yard	14.22	8.901	7.81	78	1.356	0.640	0.011	-	visual
+204	14895	cannedEmpty_5	Roof_GardenWatch_07	yard	15.71	8.901	8.64	28	0.128	0.102	0.099	-	visual
+# Roof / east arc exhaust maintenance
+204	24005	Industrial_fan_01 (10)	Roof_Fan_01	yard	21.46	8.901	1.04	-6	3.255	3.255	1.164	-	rotor
+43	109186	PTOR_toolbox2	Roof_Fan_02	yard	23.81	8.901	1.1	85	1.130	0.645	1.269	-	solid
+206	17745	Hammer_2 (6)	Roof_Fan_03	yard	23.52	8.901	0.23	22	0.450	0.188	0.034	-	visual
+9	26366	extension_coil	Roof_Fan_04	yard	22.94	8.901	-0.7	13	0.346	0.289	0.447	-	visual
+119	58116	small_wooden_box_2	Roof_Fan_05	yard	24.26	8.901	-0.37	110	1.005	0.650	0.477	-	goods
+# Roof / sheltered bivouac on east curve
+204	23592	reserve_PTOR_camo_tent_01	Roof_Bivouac_01	yard	14.22	8.901	-16.88	-37	5.325	4.275	3.492	-	shade
+204	18447	army_camp_cot_1_update	Roof_Bivouac_02	yard	14.66	8.901	-15.4	-36	1.948	0.776	0.528	-	goods
+119	47567	sleeping_bag	Roof_Bivouac_03	yard	15.54	8.901	-16.68	-46	0.884	0.358	0.347	-	visual
+119	88773	folding_table_01	Roof_Bivouac_04	yard	14.01	8.901	-17.94	-35	1.800	0.808	0.786	-	goods
+204	14895	cannedEmpty_5	Roof_Bivouac_05	yard	13.91	9.687	-17.86	14	0.128	0.102	0.099	-	visual
+204	22996	Bottle_Keries_01	Roof_Bivouac_06	yard	13.46	9.687	-18.22	57	0.076	0.076	0.294	-	visual
+204	14396	bottle_heineken	Roof_Bivouac_07	yard	14.54	9.687	-17.64	176	0.076	0.076	0.294	-	visual
+119	77054	folding_Chair	Roof_Bivouac_08	yard	13.32	8.901	-17.38	-34	0.532	0.453	0.510	-	visual
+204	20602	Cooler_bottle_01	Roof_Bivouac_09	yard	12.22	8.901	-17.16	-21	0.325	0.325	0.637	-	visual
+119	85990	Pallet_set_02	Roof_Bivouac_10	yard	16.72	8.901	-15.7	-32	1.632	1.349	0.632	-	goods
+119	82369	Sandbags_01	Roof_Bivouac_11	yard	16.69	8.901	-19.04	52	3.256	0.756	1.295	-	goods
+119	46832	rifle_shells_grp (34)	Roof_Bivouac_12	yard	15.42	8.901	-18.89	64	1.356	0.640	0.011	-	visual
+# Roof / west arc electrical repair
+43	68590	generator_rezerv	Roof_WestPlant_01	yard	-52.46	8.901	0.1	80	3.023	1.195	1.746	-	solid
+119	49897	Jerrycan_01	Roof_WestPlant_02	yard	-51.35	8.901	-1.02	12	0.348	0.148	0.474	-	visual
+119	49897	Jerrycan_01	Roof_WestPlant_03	yard	-51.16	8.901	-1.34	-6	0.348	0.148	0.474	-	visual
+43	109186	PTOR_toolbox2	Roof_WestPlant_04	yard	-50.86	8.901	0.97	2	1.130	0.645	1.269	-	solid
+9	26366	extension_coil	Roof_WestPlant_05	yard	-51.14	8.901	0.32	-21	0.346	0.289	0.447	-	visual
+205	17197	ballon_lab_new (5)	Roof_WestPlant_06	yard	-53.42	8.901	-0.8	14	0.295	0.295	1.500	-	solid
+205	17197	ballon_lab_new (5)	Roof_WestPlant_07	yard	-53.55	8.901	-0.39	145	0.295	0.295	1.500	-	solid
+119	70656	Pallet_set_01	Roof_WestPlant_08	yard	-51.87	8.901	3.55	-4	2.253	1.915	0.953	-	goods
+# Roof / side of west ventilation bank
+119	77077	Sofa_old_01	Roof_WestRest_01	yard	-48.89	8.901	-14.63	63	2.033	0.942	0.956	-	goods
+119	58116	small_wooden_box_2	Roof_WestRest_02	yard	-47.92	8.901	-14.17	-14	1.005	0.650	0.477	-	goods
+204	14396	bottle_heineken	Roof_WestRest_03	yard	-47.65	9.378	-14.18	1	0.076	0.076	0.294	-	visual
+204	14895	cannedEmpty_5	Roof_WestRest_04	yard	-47.85	9.378	-13.99	72	0.128	0.102	0.099	-	visual
+119	77054	folding_Chair	Roof_WestRest_05	yard	-46.85	8.901	-14.28	42	0.532	0.453	0.510	-	visual
+204	20602	Cooler_bottle_01	Roof_WestRest_06	yard	-48.59	8.901	-15.91	0	0.325	0.325	0.637	-	visual
+119	74239	military_Sandbag_03	Roof_WestRest_07	yard	-49.47	8.901	-13.15	30	0.777	0.598	0.769	-	goods
+204	20534	SandBags_Small_Dot	Roof_WestRest_08	yard	-50.62	8.901	-14.51	-63	1.998	0.930	0.925	-	goods
+# Roof / west wing above circular stair
+119	86197	Satellite_antenna_03	Roof_Cable_01	yard	-14.84	8.901	1.05	22	2.466	1.915	2.441	-	dish
+91	1282	Boiler_Small_Generator	Roof_Cable_02	yard	-16.87	8.901	0.55	30	0.610	0.459	0.667	-	solid
+9	26366	extension_coil	Roof_Cable_03	yard	-16.6	8.901	1.27	63	0.346	0.289	0.447	-	visual
+119	85871	Weapon_box_01	Roof_Cable_04	yard	-12.93	8.901	1.12	79	1.271	0.513	0.426	-	goods
+119	49897	Jerrycan_01	Roof_Cable_05	yard	-17.24	8.901	1.12	-61	0.348	0.148	0.474	-	visual
+# Roof / thermal insulation and tool storage
+204	14234	reserve_woodBox_small (2) Group	Roof_Stock_01	yard	-3.52	8.901	6.99	5	2.733	1.928	0.907	-	goods
+119	88169	Cardboard_box_01_wall	Roof_Stock_02	yard	-0.7	8.901	6.65	-4	2.456	0.986	0.818	-	goods
+118	21552	PTOR_toolbox1	Roof_Stock_03	yard	-1.36	8.901	8.29	11	0.648	0.645	0.937	-	solid
+204	20602	Cooler_bottle_01	Roof_Stock_04	yard	-0.7	8.901	8.08	0	0.325	0.325	0.637	-	visual
+119	80274	Goshan_garbage_10	Roof_Stock_05	yard	-5.73	8.901	6.81	38	0.781	0.746	0.617	-	visual
+# Roof / service wing workshop
+5	50850	generator	Roof_NorthPlant_01	yard	-10.95	8.901	21.32	-3	3.023	1.195	1.746	-	solid
+119	49897	Jerrycan_01	Roof_NorthPlant_02	yard	-9.14	8.901	21.17	-21	0.348	0.148	0.474	-	visual
+43	109186	PTOR_toolbox2	Roof_NorthPlant_03	yard	-11.35	8.901	22.94	1	1.130	0.645	1.269	-	solid
+9	26366	extension_coil	Roof_NorthPlant_04	yard	-12.14	8.901	22.84	6	0.346	0.289	0.447	-	visual
+204	22600	pallet_barrel_plastic_update (4)	Roof_NorthPlant_05	yard	-9.32	8.901	23.32	6	1.523	1.373	0.989	-	goods
+119	85990	Pallet_set_02	Roof_NorthPlant_06	yard	-10.57	8.901	19.06	-12	1.632	1.349	0.632	-	goods
+# Roof / watch along the north parapet
+119	82369	Sandbags_01	Roof_NorthWatch_01	yard	-18.7	8.901	36.03	179	3.256	0.756	1.295	-	goods
+119	74239	military_Sandbag_03	Roof_NorthWatch_02	yard	-20.87	8.901	35.91	12	0.777	0.598	0.769	-	goods
+204	20534	SandBags_Small_Dot	Roof_NorthWatch_03	yard	-21.62	8.901	34.42	79	1.998	0.930	0.925	-	goods
+119	46832	rifle_shells_grp (34)	Roof_NorthWatch_04	yard	-19.56	8.901	35.15	3	1.356	0.640	0.011	-	visual
+204	28171	container_supplyBox (5)	Roof_NorthWatch_05	yard	-20.47	8.901	32.46	3	2.007	1.051	1.005	-	goods
+119	47567	sleeping_bag	Roof_NorthWatch_06	yard	-18.99	8.901	34.3	36	0.884	0.358	0.347	-	visual
+119	90085	sniper_layingBag_1	Roof_NorthWatch_07	yard	-19.81	8.901	34.6	6	0.504	0.332	0.098	-	visual
+119	77054	folding_Chair	Roof_NorthWatch_08	yard	-20.32	8.901	33.94	95	0.532	0.453	0.510	-	visual
+204	22996	Bottle_Keries_01	Roof_NorthWatch_09	yard	-19.84	8.901	33.94	18	0.076	0.076	0.294	-	visual

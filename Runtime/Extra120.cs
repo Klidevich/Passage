@@ -8,9 +8,21 @@ using UnityEngine.Rendering;
 internal static class Extra120 {
  internal static string Install(GameObject root){
   Material glow=null;
+  int removed=0;
   foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)){
-   var mat=r.sharedMaterial;
-   if(mat&&mat.name.Equals("Glow",StringComparison.OrdinalIgnoreCase)){glow=mat;break;}
+   if(!glow){
+    var mat=r.sharedMaterial;
+    if(mat&&mat.name.Equals("Glow",StringComparison.OrdinalIgnoreCase))glow=mat;
+   }
+   // The upper public landings have 2.33 m drops in the original zinc
+   // meshes. Hide these before FixturePlan130 refits them with cube spots.
+   if(r.TryGetComponent<MeshFilter>(out var f)&&f.sharedMesh)switch(f.sharedMesh.name){
+    case "2:Л1-03|2:Л1|top":
+    case "2:Л2-03|2:Л2|top":
+    case "2:Л3-03|2:Л3|top":
+     r.enabled=false;removed++;break;
+   }
+   if(glow&&removed==3)break;
   }
   if(!glow)return "P120 extra missing Glow";
   int mask=LayerMask.GetMask("Terrain","HighPolyCollider","LowPolyCollider");
@@ -30,7 +42,7 @@ internal static class Extra120 {
    var t=node.transform;
    t.SetParent(root.transform,false);
    var origin=p+inward*.064f-Vector3.up*.103f;
-   t.SetPositionAndRotation(origin,Quaternion.LookRotation(Vector3.down+inward*.61f,Vector3.forward));
+   t.SetPositionAndRotation(origin,Quaternion.LookRotation(Vector3.down+inward*1.2f,Vector3.forward));
    if(id=="b:20"||id=="b:34"){
     var across=id=="b:20"?new Vector3(.66f,0f,.39f):Vector3.left*.70f;
     t.rotation=Quaternion.LookRotation(Vector3.down+across,Vector3.forward);
@@ -52,7 +64,7 @@ internal static class Extra120 {
    main.type=LightType.Spot;
    main.range=Mathf.Clamp(reach*1.52f,3.8f,6.65f);
    main.intensity=Mathf.Clamp(reach*reach*.339f,2.25f,4.65f)*(narrow?.71f:1f);
-   main.spotAngle=narrow?65f:Mathf.Clamp(2f*Mathf.Rad2Deg*Mathf.Atan2(span,drop)+20f,88f,114f);
+   main.spotAngle=wall?Practical120.WallCone(inward):narrow?65f:Mathf.Clamp(2f*Mathf.Rad2Deg*Mathf.Atan2(span,drop)+20f,88f,114f);
    main.innerSpotAngle=main.spotAngle*.46f;
    if(id=="b:13"||id=="b:25"){
     // Reach the outer aisle using the ceiling source. Do not move the
@@ -129,9 +141,6 @@ internal static class Extra120 {
   Add("2:16",30f,7.44f,15.4f,0f,false,0f,0f);
   Add("2:19",-3f,7.44f,7.6f,0f,false,0f,0f);
   Add("2:24",30f,7.44f,7.6f,0f,false,0f,0f);
-  Add("2:Л1",-59.911f,6.41f,-0.76f,78.7f,true,0f,0f);
-  Add("2:Л2",-30.025f,6.41f,-25.223f,115.8f,true,-0.899f,0.438f);
-  Add("2:Л3",9.58f,6.41f,-29.547f,63.8f,true,-0.053f,-0.999f);
   Add("2:Л5",7.745f,6.41f,15.075f,90f,true,-1f,0f);
   Add("2:Л6",35.7f,6.41f,5.255f,0f,true,0f,1f);
   Add("b:02",-15f,-0.32f,24.9f,0f,false,0f,0f);
@@ -161,6 +170,6 @@ internal static class Extra120 {
   Add("b:Л4",-22.745f,-0.45f,20.042f,90f,true,1f,0f);
   Add("b:Л5",2.3f,-0.45f,17.745f,0f,true,0.792f,-0.611f);
   Add("b:Л7",-47.255f,-0.45f,53.385f,90f,true,-1f,0f);
-  return "P120 extra lamps="+lamps+" fills="+fills+" limited="+limited;
+  return "P120 extra lamps="+lamps+" fills="+fills+" limited="+limited+" removedStairPendants="+removed;
  }
 }

@@ -145,6 +145,44 @@ internal static class PassazhYard
         return PassazhContacts.Save(mesh);
     }
 
+    // Fit the rooftop equipment to its supports. A bounding box around
+    // the canopy would seal off the entire bivouac, including the cot.
+    static void RoofEquipment(GameObject obj, string mode, V size)
+    {
+        void Part(float x,float y,float z,float w,float h,float d) {
+            var hit=obj.AddComponent<BoxCollider>();
+            hit.center=new V(x,y,z);
+            hit.size=new V(w,h,d);
+        }
+        if(mode=="shade") {
+            Part(-2.405f,1.34f,1.88f,.075f,2.68f,.075f);
+            Part(-2.40f,1.34f,-1.71f,.075f,2.68f,.075f);
+            Part(2.255f,1.34f,1.84f,.075f,2.68f,.075f);
+            Part(2.18f,1.34f,-1.87f,.075f,2.68f,.075f);
+        } else if(mode=="dish") {
+            Part(.22f,.085f,.03f,1.77f,.17f,1.74f);
+            Part(-.08f,.64f,-.1f,.88f,1.12f,.58f);
+            Part(.31f,1.17f,-.1f,.23f,.69f,1.61f);
+            Part(.41f,1.91f,-.1f,.23f,.79f,1.52f);
+            Part(-.74f,1.09f,-.1f,.90f,.15f,.23f);
+        } else {
+            const int count=20;
+            var vertices=new V[count*2];
+            var tri=new List<int>();
+            for(int i=0;i<count;i++){
+                var radial=Quaternion.Euler(0,360f*i/count,0)*V.forward;
+                int k=i*2,j=(k+2)%vertices.Length;
+                vertices[k]=radial*1.46f;
+                vertices[k+1]=radial*1.60f+V.up*size.y;
+                tri.AddRange(new[]{k,j,k+1,k+1,j,j+1});
+                if(i>0&&i<count-1)tri.AddRange(new[]{0,j,k,1,k+1,j+1});
+            }
+            obj.AddComponent<MeshCollider>().sharedMesh=PassazhContacts.Save(
+                new Mesh{name="Roof extractor fan",vertices=vertices,triangles=tri.ToArray()});
+        }
+        Metal(obj.AddComponent<BallisticCollider>());
+    }
+
     public static void Install(Scene scene)
     {
         var roots=scene.GetRootGameObjects();
@@ -177,6 +215,11 @@ internal static class PassazhYard
         PassazhMarket.Install(roots,yard);
         PassazhCargo.Install(roots,yard);
         PassazhStreet.Install(roots,yard);
+        PassazhMeadow.Install(roots,yard);
+        PassazhAnnexRoofs.Install(scene,yard);
+        PassazhRoof.Install(roots,yard);
+        PassazhStairs.Install(roots,yard);
+        // Local wall art is resolved from the client after scene load.
         // These two original site props have standalone colliders. Move both
         // parts together, leaving no obstacle in the new boiler/pump footprint.
         var oldContacts=roots.SelectMany(r=>r.GetComponentsInChildren<BoxCollider>(true))
@@ -209,10 +252,22 @@ internal static class PassazhYard
                 Hinge(yard,reference,r[3],pos,size,mode=="right");
                 continue;
             }
-            if(mode=="plant" || mode=="visual" || mode=="cool" || mode=="warm" || mode=="bands")continue;
+            // The extraction vehicle owns its moving colliders and carves the
+            // navmesh only while parked. No permanent box in the exit lane.
+            if(mode=="vex" || mode=="plant" || mode=="visual" || mode=="cool" || mode=="warm" || mode=="bands")continue;
             var obj=new GameObject(r[3]){layer=LayerMask.NameToLayer("Terrain")};
             obj.transform.SetParent(yard,false);
             obj.transform.SetPositionAndRotation(pos, Quaternion.Euler(0,F(8),0));
+            if(mode=="shade" || mode=="dish" || mode=="rotor"){
+                RoofEquipment(obj,mode,size);
+                solids++;
+                continue;
+            }
+            if(PassazhFeedback.Drum(obj,r[2],size)){
+                Metal(obj.AddComponent<BallisticCollider>());
+                solids++;
+                continue;
+            }
             if(mode=="trailer" && r[2]=="Tractor_Belarus_trailer"){
                 PassazhMarket.Trailer(obj);
                 Metal(obj.AddComponent<BallisticCollider>());
@@ -295,6 +350,7 @@ internal static class PassazhYard
             solids++;
         }
         if(!Entries.SetEquals(gates))throw new InvalidOperationException("Missing yard doors");
+        PassazhOpenings.Install(roots,yard);
         Physics.SyncTransforms();
         var lift=yard.Cast<Transform>().First(t=>t.name.EndsWith("_VAZ_2106_off",StringComparison.Ordinal));
         var posts=yard.Cast<Transform>().Where(t=>t.name.EndsWith("_Telfer_base",StringComparison.Ordinal))
@@ -348,6 +404,17 @@ internal static class PassazhYard
             Debug.Log($"YARD ROUTE {a} -> {b} corners={corners.Length} length={distance:F2}");
             checkedPaths++;
         }
+        // Check the real turns of the five flights, including both roof exits.
+        PassazhStairs.CheckRoutes((x,z,xx,zz,h,hh,limit)=>Walk(x,z,xx,zz,h,hh,limit));
+        // Covered paths through the rest garden, between the gallery piers.
+        Walk(-19.89f,-3.14f,-28.01f,-16.64f,0,0,20);
+        Walk(-10.11f,-3.14f,-1.99f,-16.64f,0,0,20);
+        Walk(-24.44f,3.84f,-39.81f,1.95f,0,0,20);
+        // Preserve the main roof circulation past both ventilation monitors.
+        foreach(float z in new[]{5f,10.2f})Walk(14,z-1.5f,14,z+1.5f,8.9f,8.9f,4.0f);
+        Walk(-15,11.4f,-17.4f,33,8.9f,8.9f,35);
+        Walk(36,11.5f,7,11.5f,8.9f,8.9f,38);
+        Walk(-25,-27.5f,-5,-27.5f,8.9f,8.9f,39);
         Walk(-59.65f,46,-59.6f,55.25f);
         Walk(-59.6f,55.25f,-59.51f,59.45f);
         Walk(-59.5f,58.05f,-63.72f,58.05f);

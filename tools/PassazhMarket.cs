@@ -59,6 +59,24 @@ internal sealed class PassazhMarket
         }
         foreach(float d in new[]{.89f,0f,-1.75f,-Depth,-3.8f})
             Block(d==.89f?colour:frame,P(width/2,Roof(d)-.058f,d),width+.38f,d==.89f?.177f:.103f,.082f);
+        // Folded gutter at the low edge, hung from the end of each rafter.
+        // Keep all light-gauge fittings in the non-colliding fixings batch.
+        float lip=Roof(-3.82f);
+        Block(detail,P(width*.5f,lip-.124f,-3.93f),width+.38f,.017f,.174f);
+        Block(detail,P(width*.5f,lip-.066f,-4.01f),width+.38f,.112f,.014f);
+        foreach(float end in new[]{-.183f,width+.183f}){
+            Block(detail,P(end,lip-.066f,-3.93f),.014f,.112f,.158f);
+            detail.Beam(P(end,lip+.022f,-3.82f),P(end,Roof(.93f)+.022f,.93f),.044f,.058f);
+        }
+        for(int j=0;j<=count;j++)
+            detail.Beam(P(j*Bay,lip-.08f,-3.60f),P(j*Bay,lip-.161f,-3.984f),.042f,.025f);
+        float outlet=direction>0?width:0;
+        var neck=P(outlet,lip-.121f,-3.93f);
+        var elbow=P(outlet,lip-.398f,-Depth-.102f);
+        detail.Pipe(neck,elbow,.054f,10);
+        detail.Pipe(elbow,P(outlet,.23f,-Depth-.102f),.05f,10);
+        foreach(float h in new[]{.36f,1.96f})
+            Block(detail,P(outlet,h,-Depth-.092f),.134f,.032f,.145f);
         // Visible cable loops between the hooks along the counter side.
         for(int i=0;i<count;i++){
             float u=i*Bay,mid=u+Bay*.5f;
@@ -66,7 +84,9 @@ internal sealed class PassazhMarket
             for(int j=0;j<4;j++){
                 var a=P(Mathf.Lerp(lo,hi,j*.25f),Roof(-3.82f),-3.82f);
                 var b=a+X*((hi-lo)*.25f);
-                var finish=(i+2*j+count)%7==1?colour:zinc;
+                // Individual replacement sheets break up the original run.
+                int repair=(int)left+count+direction;
+                var finish=(4*i+j+repair)%7==0?colour:zinc;
                 Sheet(finish,a,b-a,P(0,Roof(.93f),.93f)-P(0,Roof(-3.82f),-3.82f),Y,5);
             }
             // Keep the rear of one stand open for the vendor's shortcut.
@@ -159,21 +179,24 @@ internal sealed class PassazhMarket
             frame.Beam(P(s,eave,-d),P(s,eave,d),.047f,.045f);
             // Alternating panel widths, slack between ridge and eave.
             V Face(float u,float v)=>P(u*(w+.086f),Mathf.Lerp(ridge,eave,v)+.042f
-                -.113f*Mathf.Sin(v*Mathf.PI)*(1-u*u)+.014f*Mathf.Cos(9*u*Mathf.PI)*v,
+                -.113f*Mathf.Sin(v*Mathf.PI)*(1-u*u)+.014f*Mathf.Cos(9*u*Mathf.PI)*v
+                +.012f*Mathf.Cos(12*u*Mathf.PI)-.031f*v*Mathf.Sin(3*u+x+side),
                 (edge+.092f*side)*v);
             for(int i=0;i<36;i++){
                 float a=i/18f-1,b=(i+1)/18f-1;
-                var cloth=(i/3)%2==0?canvas:stripe;
-                void Both(V p,V q,V r,V t,V n){
+                var panel=(i/3)%2==0?canvas:stripe;
+                void Both(Surface cloth,V p,V q,V r,V t,V n){
                     cloth.Quad(p,q,r,t,n);
                     cloth.Quad(p,q,r,t,-n);
                 }
                 for(int j=0;j<6;j++){
                     float v=j/6f,t=(j+1)/6f;
-                    Both(Face(a,v),Face(b,v),Face(b,t),Face(a,t),Y);
+                    // A sewn-in repair replaces two cells of the older fly.
+                    bool repair=width>4.4f && side<0 && (i==15 || i==16) && j==4;
+                    Both(repair?canvas:panel,Face(a,v),Face(b,v),Face(b,t),Face(a,t),Y);
                 }
                 V Hem(float u)=>Face(u,1)-Y*(.174f+.028f*Mathf.Cos(u*12*Mathf.PI));
-                Both(Face(a,1),Face(b,1),Hem(b),Hem(a),Z*side);
+                Both(panel,Face(a,1),Face(b,1),Hem(b),Hem(a),Z*side);
             }
         }
         frame.Beam(P(-w,ridge,0),P(w,ridge,0),.059f,.059f);

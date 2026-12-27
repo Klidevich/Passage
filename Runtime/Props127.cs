@@ -19,7 +19,11 @@ internal sealed class Props127 {
   Material iron=null,pane=null;
   foreach(var f in filters){
    if(!f.sharedMesh||!f.TryGetComponent<MeshRenderer>(out var r))continue;
-   if(f.sharedMesh.name=="s:10-14|s:10|part")iron=r.sharedMaterial;
+   // Same iron material on the pallet jack and cable reel as on the
+   // retired outdoor shelf. Also support scenes with the original shelf.
+   if(!iron && (f.sharedMesh.name=="s:11-11|s:11|part" ||
+               f.sharedMesh.name=="s:24-48|s:24|part" ||
+               f.sharedMesh.name=="s:10-14|s:10|part"))iron=r.sharedMaterial;
    if(!pane&&r.sharedMaterial&&r.sharedMaterial.shader.name=="Passage/Glazing63")pane=r.sharedMaterial;
   }
   if(!models||!iron)return "Props127 no scene materials";

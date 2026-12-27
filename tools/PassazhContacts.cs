@@ -72,6 +72,22 @@ internal static class PassazhContacts
         Steel(obj);
     }
 
+    static void FitServiceVehicle(Transform root,bool van)
+    {
+        var body=root.GetComponentsInChildren<BoxCollider>().OrderByDescending(c=>c.size.x).ToArray();
+        if(body.Length!=2 || body[0].bounds.size.x<5.9f)throw new InvalidOperationException("Unexpected vehicle "+root.name);
+        V pivot=body[0].bounds.center;pivot.y=0f;
+        foreach(var old in body)old.enabled=false;
+        var rotation=Quaternion.Euler(0,180f,0);
+        if(van){
+            SteelBox(root,"UAZ chassis",pivot+V.up*.65f,new V(4.53f,1.04f,1.86f),rotation);
+            SteelBox(root,"UAZ cargo",pivot+V.up*1.6f,new V(4.22f,.86f,1.76f),rotation);
+        }else{
+            SteelBox(root,"Ford chassis",pivot+V.up*.51f,new V(4.21f,.79f,1.74f),rotation);
+            SteelBox(root,"Ford cabin",pivot+new V(-.42f,1.17f,0),new V(2.42f,.53f,1.51f),rotation);
+        }
+    }
+
     // The local +X end of the open Gazelle includes the swung door. The
     // bumper ends at 0.389 of the 6.2 m envelope behind the placement pivot.
     static void OpenVan(Transform root)
@@ -241,7 +257,12 @@ internal static class PassazhContacts
             obj.transform.SetParent(group, false);
             obj.transform.SetPositionAndRotation(pivot, yaw);
             var hit = obj.AddComponent<BallisticCollider>();
-            if (row[14] == "wood130")
+            if (row[2] == "barrel_plastic1")
+            {
+                hit._typeOfMaterial = MaterialType.Plastic;
+                hit.SurfaceSound = BaseBallistic.ESurfaceSound.Plastic;
+            }
+            else if (row[14] == "wood130")
             {
                 hit._typeOfMaterial = MaterialType.WoodThin;
                 hit.SurfaceSound = BaseBallistic.ESurfaceSound.Wood;
@@ -259,6 +280,11 @@ internal static class PassazhContacts
             }
             bool table = row[2].StartsWith("Table_",StringComparison.Ordinal) || row[2]=="Office_Wood_Table_01" ||
                 row[2]=="Metal_table_01" || row[2]=="Coffee_table_02";
+            if (PassazhFeedback.Drum(obj, row[2], new V(w,h,d)))
+            {
+                bases++;
+                continue;
+            }
             if (table)
             {
                 Box(0, h-.04f, 0, w-.024f, .08f, d-.024f);
@@ -337,7 +363,10 @@ internal static class PassazhContacts
                 bag.center += V.up * ((height - size.y) * .5f);
                 bag.size = new V(size.x, height, size.z);
             }
-            if (t.name == "Contact s:09-02 service" || t.name == "Contact s:09-03 service") {
+            if(t.name=="Contact s:09-01 service" || t.name=="Contact s:09-03 service"){
+                FitServiceVehicle(t,t.name=="Contact s:09-01 service"); vans++;
+            }
+            if (t.name == "Contact s:09-02 service") {
                 OpenVan(t); vans++;
             }
             if (t.name == "V19_s:02_0012 · trolley_util" || t.name == "V19_s:02_0014 · cardboard_box") {
@@ -386,12 +415,17 @@ internal static class PassazhContacts
         Debug.Log($"PASSAZH CONTROL PANELS removed={panels}");
         int slabs = decks.Count;
         Debug.Log($"PASSAZH CONTACTS slabs={slabs} covers={covers} vans={vans} scales={scales} clutter={clutter} cartons={cartons} cables={cables}");
-        if (slabs != 234 || covers != 19 || vans != 2 || scales != 3 || clutter != 2 || cartons != 98 || cables != 1 || panels != 18)
+        if (slabs != 234 || covers != 19 || vans != 3 || scales != 3 || clutter != 2 || cartons != 98 || cables != 1 || panels != 18)
             throw new InvalidOperationException("Unexpected scene geometry");
         PassazhFeedback.Apply(objects);
+        PassazhBreach.Build(scene);
         PassazhYard.Install(scene);
+        PassazhEquipment.Install(scene);
         RoomFurniture130();
+        PassazhTunnels.Build(scene);
         Navigation();
+        PassazhTunnels.Check();
+        PassazhBreach.Check();
         PassazhYard.Check();
         // The extra downward triangles only affect physics, not walkable surfaces.
         foreach (var slab in decks) CloseSlab(slab);

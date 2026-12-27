@@ -96,6 +96,33 @@ internal sealed class PassazhBoiler
         public void Block(Surface mat,float a,float b,float lo,float hi,float d0,float d1){
             mat.Box(At(a,lo,d0),u*(b-a),Up*(hi-lo),n*(d1-d0));
         }
+
+        // A separate light in each bay. The upper ventilator is hinged on
+        // its bottom rail and opens towards the room, clear of burglar bars.
+        // All pieces stay in the building's existing material batches.
+        public void Light(Surface pane,Surface frame,float a,float b,float lo,float hi,float depth,bool vent=false){
+            float tilt=vent?Mathf.Min(.115f,(hi-lo)*.185f):0f;
+            V bottom=At(a,lo,depth),wide=u*(b-a),rise=Up*(hi-lo)-n*tilt;
+            pane.Quad(bottom,bottom+wide,bottom+wide+rise,bottom+rise,n);
+            if(!vent)return;
+            var up=rise.normalized;
+            var outwards=(n+Up*(tilt/(hi-lo))).normalized;
+            var p=bottom-.028f*outwards;
+            foreach(float f in new[]{0f,b-a-.051f})
+                frame.Box(p+u*f,u*.051f,rise,outwards*.055f);
+            foreach(var q in new[]{p,p+rise-up*.049f})
+                frame.Box(q+u*.051f,wide-u*.102f,up*.049f,outwards*.055f);
+            var latch=p+rise+wide*.5f-up*.033f;
+            frame.Box(latch-u*.016f-outwards*.038f,u*.032f,up*.026f,outwards*.041f);
+            frame.Box(latch-u*.011f-outwards*.045f-up*.075f,u*.022f,up*.094f,outwards*.018f);
+        }
+        public void Pair(Surface pane,Surface frame,int cells,float a,float b,float lo,float transom,float hi,float depth){
+            for(int i=0;i<cells;i++){
+                float l=Mathf.Lerp(a,b,(float)i/cells),r=Mathf.Lerp(a,b,(i+1f)/cells);
+                Light(pane,frame,l,r,lo,transom,depth);
+                Light(pane,frame,l,r,transom,hi,depth,i==(cells-1)/2);
+            }
+        }
     }
 
     // Cut each triangle against the four jamb planes. Keep the existing UVs,
@@ -129,7 +156,7 @@ internal sealed class PassazhBoiler
         }
     }
 
-    internal static int Cut(MeshFilter f,List<Side> sides,bool roof,Rect? floorMask=null){
+    internal static int Cut(MeshFilter f,List<Side> sides,bool roof,Rect? floorMask=null,float portalDepth=0){
         var m=f.sharedMesh;
         var t=f.transform;
         var verts=m.vertices;var normal=m.normals;var tangent=m.tangents;
@@ -160,12 +187,16 @@ internal sealed class PassazhBoiler
                     p=>p.z-sc.z+Port,p=>sc.z+Port-p.z},polys);
             }else if(!roof){
                 foreach(var side in sides){
-                    if(!original.All(v=>Mathf.Abs(side.D(v.p))<.122f))continue;
+                    if(portalDepth<=0 && !original.All(v=>Mathf.Abs(side.D(v.p))<.122f))continue;
                     foreach(var hole in side.openings){
                         if(hole.yMin>=4.05f || hole.yMin==0)continue; // existing gate and personnel door
                         var kept=new List<List<Vertex>>();
                         var planes=new Func<V,float>[]{p=>side.U(p)-hole.xMin,p=>hole.xMax-side.U(p),
                             p=>p.y-hole.yMin,p=>hole.yMax-p.y};
+                        // Curved rooms have long chords and interior returns. Limit
+                        // the cutter in depth instead of rejecting an entire triangle.
+                        if(portalDepth>0)planes=planes.Concat(new Func<V,float>[]{
+                            p=>portalDepth+side.D(p),p=>portalDepth-side.D(p)}).ToArray();
                         foreach(var poly in polys)Subtract(poly,planes,kept);
                         polys=kept;
                     }
@@ -244,8 +275,7 @@ internal sealed class PassazhBoiler
         for(int i=0;i<nx;i++)for(int j=0;j<ny;j++){
             float x=a+.045f+step*i,y=sill+.084f+rise*j;
             // Each pane terminates inside its own glazing bar.
-            panes.Quad(wall.At(x,y,-.021f),wall.At(x+step,y,-.021f),
-                wall.At(x+step,y+rise,-.021f),wall.At(x,y+rise,-.021f),wall.n);
+            wall.Light(panes,zinc,x,x+step,y,y+rise,-.021f,j==ny-1&&i==nx/2);
             paneCount++;
         }
     }

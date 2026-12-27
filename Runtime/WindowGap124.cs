@@ -89,6 +89,9 @@ internal sealed class WindowGap124 : MonoBehaviour {
     Extrude(side*.704f,face*.108f,.023f,.013f,-.428f,.438f,.002f,lip);
     Extrude(side*.814f,face*.106f,.024f,.012f,-.431f,.441f,.002f,lip);
    }
+   // Two folded edges on the hand-over ledge of the interior hatch.
+   Extrude(0,side*.138f,1.55f,.026f,-.456f,-.419f,.004f,lip);
+   Extrude(0,side*.09f,.024f,.056f,-.352f,.388f,.002f,paint);
   }
   addition=new Mesh{name="WindowGap124 jambs",hideFlags=HideFlags.DontSave};
   addition.SetVertices(vertices);addition.SetColors(colors);addition.SetUVs(0,tex);

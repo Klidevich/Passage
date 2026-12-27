@@ -48,8 +48,7 @@ internal sealed class PassazhStorage
         }
         foreach(float y in new[]{sill+.064f,top-.052f,top-.39f})
             s.Block(blue,a+.025f,b-.025f,y-.029f,y+.029f,-.094f,.04f);
-        pane.Quad(s.At(a,sill+.048f,-.028f),s.At(b,sill+.048f,-.028f),
-            s.At(b,top-.02f,-.028f),s.At(a,top-.02f,-.028f),s.n);
+        s.Pair(pane,blue,cells,a+.051f,b-.051f,sill+.064f,top-.39f,top-.052f,-.028f);
         if(sill<2f){
             foreach(float y in new[]{sill+.26f,top-.26f})
                 s.Block(iron,a-.094f,b+.094f,y-.016f,y+.016f,.052f,.113f);

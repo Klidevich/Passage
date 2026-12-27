@@ -120,6 +120,18 @@ internal sealed partial class Windows126 : MonoBehaviour {
    // A narrow overlap under the retaining bead keeps every edge seated.
    Bar(l-.003f,r+.003f,low-.003f,high+.003f,-.003f,.003f);
   }
+  // Bottom-hung fanlight, with its glass and all four rails on one plane.
+  internal void Raked(float l,float r,float low,float high,float z,float rise,float depth,byte tone){
+   Block(new V(l,low,z-depth*.5f),V.right*(r-l),new V(0,high-low,rise),V.forward*depth,tone);
+  }
+  internal void Drip(V a,V b,V inside){
+   V side=b-a;
+   V outwards=V.Cross(side,V.up).normalized;
+   if(V.Dot(a-inside,outwards)<0){a=b;side=-side;outwards=-outwards;}
+   // Folded sill with a fall to the exterior and a downturned outer lip.
+   Block(a+outwards*.054f-V.up*.04f,side,V.up*.025f,outwards*.128f-V.up*.019f,144);
+   Block(a+outwards*.162f-V.up*.105f,side,V.up*.054f,outwards*.020f,111);
+  }
   internal Mesh Build(string name){
    var m=new Mesh{name=name};
    m.SetVertices(positions);m.SetUVs(0,tex);m.SetColors(colors);
@@ -128,8 +140,22 @@ internal sealed partial class Windows126 : MonoBehaviour {
   }
  }
 
- // Two ordinary lights with a meeting stile, not a bespoke square hole.
- // On narrow French windows the meeting stile belongs to the removed leaf.
+ static void Fanlight(Sections steel,Sections glass,float l,float r,float low,float high,float tilt){
+  if(r-l<.31f){glass.Pane(l,r,low,high);return;}
+  float band=Mathf.Min(.027f,(high-low)*.115f);
+  float step=tilt*band/(high-low);
+  steel.Raked(l,l+band,low,high,0,tilt,.048f,133);
+  steel.Raked(r-band,r,low,high,0,tilt,.048f,133);
+  steel.Raked(l+band,r-band,low,low+band,0,step,.048f,122);
+  steel.Raked(l+band,r-band,high-band,high,tilt-step,step,.048f,122);
+  glass.Raked(l+band-.002f,r-band+.002f,low+band,high-band,step,tilt-2*step,.006f,255);
+  float center=(l+r)*.5f;
+  steel.Bar(center-.023f,center+.023f,high-band-.015f,high,tilt+.016f,tilt+.041f,90);
+  steel.Bar(center-.009f,center+.069f,high-band-.012f,high-band+.002f,tilt+.038f,tilt+.054f,159);
+ }
+
+ // The smaller fixed light takes the meeting stile. Keep the larger light
+ // entirely free below the transom for both open and breakable routes.
  static void Joinery(Bay b,Sections steel,Sections glass,out float axis,out float half){
   float w=b.width*.5f;
   float left=-w+.058f,right=w-.058f;
@@ -140,7 +166,7 @@ internal sealed partial class Windows126 : MonoBehaviour {
   const float bottom=-.982f,head=.776f,top=.996f,bar=.044f;
   steel.Bar(lo,hi,-1.082f,bottom,-.126f,.13f,94);
   steel.Bar(lo-.008f,hi+.008f,-1.076f,-1.033f,-.152f,.149f,120);
-  steel.Bar(lo,hi,top,1.055f,-.099f,.1f);
+  steel.Bar(lo,hi,top,1.068f,-.099f,.1f);
   steel.Bar(lo,left,bottom,top,-.084f,.078f);
   steel.Bar(right,hi,bottom,top,-.084f,.078f);
   steel.Bar(left,right,head,head+bar,-.041f,.043f);
@@ -151,36 +177,44 @@ internal sealed partial class Windows126 : MonoBehaviour {
    steel.Bar(left+.003f,right-.003f,bottom-.014f,bottom+.004f,s*.128f-.009f,s*.128f+.009f,112);
    steel.Bar(left+.003f,right-.003f,head+.002f,head+.016f,s*.042f-.005f,s*.042f+.005f,124);
   }
-  bool french=b.width<1.6f;
+  // The door pier at OK003 and the boards at OK129 leave room for a
+  // single lower sash. Keep a divided fanlight over each.
+  bool second=b.id==1||b.id==7||b.id==11||b.id==15||b.id==22||b.id==26||b.id==28||
+              b.id==35||b.id==46||b.id==52||b.id==127;
+  bool single=b.id==3||b.id==129;
   float middle=b.id==44?.53f:(left+right)*.5f;
   float post=b.id==42?.123f:.025f;
+  if(b.id<=16&&b.Route&&!single){
+   const float clear=.955f;
+   middle=second?right-clear-post:left+clear+post;
+  }
   float last=middle-post,first=middle+post;
   steel.Bar(last,first,head+bar,top,-.033f,.033f);
-  glass.Pane(left,last,head+bar,top);glass.Pane(first,right,head+bar,top);
+  float tilt=b.id%4==0||b.id%7==0?.064f:0;
+  if(second){glass.Pane(left,last,head+bar,top);Fanlight(steel,glass,first,right,head+bar,top,tilt);}
+  else{Fanlight(steel,glass,left,last,head+bar,top,tilt);glass.Pane(first,right,head+bar,top);}
   void Retained(float x,float y){
    // The crossbar stays entirely within the fixed sash.
    steel.Bar(x,y,-.132f,-.09f,-.032f,.034f);
    glass.Pane(x,y,bottom,-.132f);
    glass.Pane(x,y,-.09f,head);
   }
-  if(!french||!b.Route){
+  if(!single){
    steel.Bar(last,first,bottom,head,-.042f,.044f);
    foreach(int s in new[]{-1,1})
     steel.Bar(middle-.011f,middle+.011f,bottom,head,s*.043f-.005f,s*.043f+.005f,126);
   }
   axis=middle;half=0;
   if(!b.Route){Retained(left,last);Retained(first,right);return;}
-  // At OK039 the right light faces the ironwork of s:29-12.
-  bool second=b.id==22||b.id==26||b.id==28||b.id==35||b.id==46||b.id==52||b.id==127;
   float l=left,r=right;
-  if(!french){
+  if(!single){
    if(second){Retained(left,last);l=first;}
    else{Retained(first,right);r=last;}
   }
   axis=(l+r)*.5f;half=(r-l)*.5f;
   // Paired hinge knuckles on the jambs locate the missing / glazed sash.
   foreach(int side in new[]{-1,1}){
-   if(!french&&(side>0)!=second)continue;
+   if(!single&&(side>0)!=second)continue;
    float x=side<0?l-.016f:r+.016f;
    foreach(float y in new[]{-.771f,.52f}){
     steel.Bar(x-.016f,x+.016f,y,y+.115f,.028f,.098f,80);
@@ -270,8 +304,11 @@ internal sealed partial class Windows126 : MonoBehaviour {
   if(!old)old=frame.gameObject.AddComponent<MeshCollider>();
   old.sharedMesh=trim;
   // Bent rods from the original broken sashes otherwise float in the exit.
-  var rod=parent.Find("rod09");
-  if(rod)rod.gameObject.SetActive(false);
+  foreach(string label in new[]{"rod09","splinter09","chip09","rubble"}){
+   var remnant=parent.Find(label);
+   if(remnant && remnant.TryGetComponent<MeshRenderer>(out var piece) &&
+      piece.bounds.min.y>floor+.35f)remnant.gameObject.SetActive(false);
+  }
   if(b.id==123){
    var boards=parent.Find("trim");
    if(boards)boards.gameObject.SetActive(false);
@@ -325,6 +362,7 @@ internal sealed partial class Windows126 : MonoBehaviour {
    }catch(Exception e){misses.Add(b.Key+":"+e.Message);}
   }
   string repairs=owner.Repair127(root,frames,panels,misses);
+  repairs+=" "+owner.FinishWindows(root,frames,panels,misses);
   Physics.SyncTransforms();
   var issues=new List<string>();
   foreach(var check in owner.checks){

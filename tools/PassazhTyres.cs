@@ -65,8 +65,7 @@ internal sealed class PassazhTyres
             float u=lo+i*width/count;
             wall.Block(steel,u-.028f,u+.028f,sill+.1f,top-.062f,-.07f,.021f);
         }
-        glass.Quad(wall.At(lo,sill+.096f,-.038f),wall.At(hi,sill+.096f,-.038f),
-            wall.At(hi,top-.065f,-.038f),wall.At(lo,top-.065f,-.038f),wall.n);
+        wall.Pair(glass,steel,count,lo,hi,sill+.093f,top-.469f,top-.064f,-.038f);
         if(!grille)return;
         foreach(float y in new[]{sill+.28f,top-.24f}){
             wall.Block(blue,lo-.095f,hi+.095f,y-.021f,y+.021f,.086f,.11f);

@@ -9,6 +9,14 @@ internal sealed partial class Models126 {
  internal sealed partial class Builder {
   readonly Paper form;
   int nextNotice;
+  readonly List<Material> letters=new List<Material>();
+  readonly List<List<int>> sheets=new List<List<int>>();
+  List<int> LetterBatch(Material material){
+   int i=letters.IndexOf(material);
+   if(i>=0)return sheets[i];
+   letters.Add(material);sheets.Add(new List<int>());
+   return sheets[sheets.Count-1];
+  }
   Paper current;
   Matrix4x4 toLocal;
   readonly List<V> positions=new List<V>();
@@ -21,7 +29,7 @@ internal sealed partial class Models126 {
   internal Builder(Paper form){this.form=form;}
   internal void Begin(MeshFilter f,V centre,Quaternion angle){
    toLocal=f.transform.worldToLocalMatrix*Matrix4x4.TRS(centre,angle,V.one*.001f);
-   positions.Clear();colors.Clear();uv.Clear();body.Clear();print.Clear();
+   positions.Clear();colors.Clear();uv.Clear();body.Clear();print.Clear();letters.Clear();sheets.Clear();
    current=null;
   }
   internal Mesh Make(Models126 owner,Mesh src,int keep=0,int removed=0){
@@ -42,13 +50,18 @@ internal sealed partial class Models126 {
     Array.Copy(src.uv2,0,second,positions.Count-keep,keep);
     m.uv2=second;
    }
-   m.subMeshCount=print.Count==0?1:2;
+   int first=print.Count==0?1:2;
+   m.subMeshCount=first+sheets.Count;
+   for(int j=0;j<sheets.Count;j++)m.SetTriangles(sheets[j],first+j);
    m.SetTriangles(body,0);if(print.Count>0)m.SetTriangles(print,1);
    m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();
    return m;
   }
   internal void Bind(MeshRenderer r){
-   if(print.Count>0)r.sharedMaterials=new[]{r.sharedMaterial,current.mat};
+   if(print.Count==0&&sheets.Count==0)return;
+   var materials=new List<Material>{r.sharedMaterial};
+   if(print.Count>0)materials.Add(current.mat);
+   materials.AddRange(letters);r.sharedMaterials=materials.ToArray();
   }
   void Point(V p,Color c,Vector2 tex){
    positions.Add(toLocal.MultiplyPoint3x4(p));colors.Add(c);uv.Add(tex);
@@ -82,6 +95,9 @@ internal sealed partial class Models126 {
   }
   void Sheet(float x,float y,float z,float w,float h,float degrees,int seed){
    int tile=nextNotice;nextNotice=(nextNotice+5)&15;
+   var stock=LocalLibrary.NoticeStock;
+   bool native=stock!=null&&stock.Length>0;
+   var target=native?LetterBatch(stock[(tile+seed*3)%stock.Length]):(current!=null?print:body);
    var q=Quaternion.AngleAxis(degrees,V.forward);
    var centre=new V(x,y,z);
    float lift=3+seed%9;
@@ -89,13 +105,13 @@ internal sealed partial class Models126 {
     float h0=(1-v)*(1-v)*lift*(seed%2==0?u:1-u);
     var p=centre+q*new V((u-.5f)*w,(v-.5f)*h,h0);
     // Looking along -Z the viewer's right is -X. PNG row zero is at the top.
-    var tex=new Vector2((tile%4+.009f+.982f*(1-u))*.25f,(4-tile/4+.009f+.982f*v)*.2f);
+    var tex=native?new Vector2(1-u,v):new Vector2((tile%4+.009f+.982f*(1-u))*.25f,(4-tile/4+.009f+.982f*v)*.2f);
     Point(p,Manila,tex);
    }
    for(int j=0;j<3;j++)for(int i=0;i<2;i++){
     int k=positions.Count;float a=j/3f,b=(j+1)/3f;
     Corner(i*.5f,a);Corner((i+1)*.5f,a);Corner((i+1)*.5f,b);Corner(i*.5f,b);
-    Quad(current!=null?print:body,k);
+    Quad(target,k);
    }
    var p0=centre+q*new V(0,h*.5f-9,0);
    Pin(seed%3==0?Maroon:seed%3==1?Teal:Edge,p0.x,p0.y,z-6,5.5f,11);

@@ -51,7 +51,9 @@ internal static class Returns105 {
    }
    if(k[2]=="part"&&counters.TryGetValue(k[0],out var dims)&&Counter106(f,dims))tops++;
    if(k[2]=="ply"&&!board)board=f.GetComponent<MeshRenderer>()?.sharedMaterial;
-   if(k[2]=="door"||k[2]=="window")parents[k[0]]=f.GetComponent<MeshRenderer>();
+   // Do not recreate a free-standing jamb after the build retired its doorway.
+   if(k[2]=="window"||(k[2]=="door"&&f.gameObject.activeSelf))
+    parents[k[0]]=f.GetComponent<MeshRenderer>();
   }
   foreach(var group in Rows("Trim105").GroupBy(r=>r[0])){
    if(!parents.TryGetValue(group.Key,out var old)||!old||!old.sharedMaterial)continue;

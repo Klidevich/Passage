@@ -6,7 +6,9 @@ Passazh is a custom single-player map for SPT based on a real Soviet-era buildin
 
 **Required dependency — [Tushonka Mapping SDK 1.9.3](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3).** To play, install CustomMapLoader from the SDK release. To build the map yourself, you’ll need the SDK’s Unity project. The map and loader are distributed separately.
 
-[Download the alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new) · [Build from source](BUILD.md)
+[Download 0.6.0 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new) · [Build from source](BUILD.md)
+
+> **Source preview.** The plans below show the current `main` branch. The published 0.6.0 Alpha ZIP has three exits. To play with the new basement passages, bosses and vehicle extract, [build from source](BUILD.md).
 
 ## Before you start
 
@@ -28,17 +30,28 @@ Launch SPT as usual. This alpha doesn’t cover Fika or other versions of SPT.
 
 ## First raid
 
-[![Passazh extraction map with all three exits and the PMC spawn](docs/Passazh-Exits.jpg)](docs/Passazh-Exits.jpg)
+### Site overview
 
-The Russian interface uses the names in parentheses. All other languages use the English names.
+Your PMC starts in the visitor car park at **B6**. Stairwells **S1–S7** have the same labels on both plans. Click either plan to open the full-size JPG.
+
+[![Passazh site with the PMC spawn, four extracts and stairs S1–S7](docs/Passazh-Overview.jpg)](docs/Passazh-Overview.jpg)
+
+### Basement plan
+
+[![Basement rooms, stairwells S1–S7 and passages 41–46](docs/Passazh-Basement.jpg)](docs/Passazh-Basement.jpg)
+
+### Extraction points
+
+The three on-foot extracts take **8 seconds** each. The vehicle extract is available in builds from `main` and seats up to four players.
 
 | Extraction point | Where to look | What to test |
 |---|---|---|
-| West Square (Западный сквер) | West side | Take the short route from spawn and check the extraction countdown. |
-| East Street (Восточная улица) | Eastern edge | Go through the service yard and make your way around the vehicles. |
-| Behind the Factory (За фабрикой) | North side, behind the building | Take the long route through the workshop and check that you keep your loot after extraction. |
+| West Square (Западный сквер) | **A5** · South of the fountain | Take the short route from spawn and check the extraction countdown. |
+| East Street (Восточная улица) | **F3** · East of the arcade | Go through the service yard and make your way around the vehicles. |
+| Behind the Factory (За фабрикой) | **C1** · North fence behind storage | Take the long route through the workshop and check that you keep your loot after extraction. |
+| Service Road V-Ex / Служебный выезд (авто) | **A2** · West end of the service road | Bring 5,000 roubles and allow 60 seconds for departure. |
 
-The map has **37 possible loot spawns**. Water always spawns by the cart so you have a guaranteed item to test with. The other spawns are random. Check work surfaces and shelves. The closed shipping containers in the yard provide cover. This alpha has no searchable loot containers yet.
+The map has **47 possible loot spawns**. Water always spawns by the cart so you have a guaranteed item to test with. The other spawns are random. Check work surfaces and shelves. The closed shipping containers in the yard provide cover. This alpha has no searchable loot containers yet.
 
 ## Tester checklist
 
@@ -47,7 +60,7 @@ The map has **37 possible loot spawns**. Water always spawns by the cart so you 
 - [ ] **Visuals.** Watch for details popping into view, flickering, textures sliding as you move and overexposed hands or weapons.
 - [ ] **Lighting and sound.** Compare the courtyard, an enclosed room and the basement. Check what changes when you walk through a doorway. If possible, try again at night and in the rain. Listen for sounds from other floors and sudden changes in volume.
 - [ ] **Bots.** Enable bots for your second raid. Check whether they can move around cover and climb stairs. Watch for shots through solid walls. Note the location and direction of fire.
-- [ ] **Loot and extraction.** Pick up an item, extract and find it in your inventory after the raid. If possible, try each of the three extraction points in a separate raid.
+- [ ] **Loot and extraction.** Pick up an item, extract and find it in your inventory after the raid. If possible, try each available extraction point in a separate raid.
 
 ## What still needs testing
 
@@ -89,7 +102,9 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 **Обязательная зависимость — [Tushonka Mapping SDK 1.9.3](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3).** Для игры установите CustomMapLoader из релиза SDK. Для самостоятельной сборки нужен Unity-проект SDK. Карта распространяется отдельно от загрузчика.
 
-[Скачать альфу](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha) · [Сообщить об ошибке](https://github.com/Klidevich/Passazh/issues/new) · [Собрать из исходников](BUILD.md)
+[Скачать 0.6.0 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha) · [Сообщить об ошибке](https://github.com/Klidevich/Passazh/issues/new) · [Собрать из исходников](BUILD.md)
+
+> **Версия из исходников.** Планы ниже соответствуют ветке `main`. В опубликованной 0.6.0 Alpha доступны три выхода. Чтобы играть с новыми переходами подвала, боссами и автомобильным выходом, [соберите карту из исходников](BUILD.md).
 
 ## Перед первым запуском
 
@@ -111,17 +126,28 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 ## Первый рейд
 
-[![План «Пассажа» с тремя выходами и стартом ЧВК](docs/Passazh-Exits.jpg)](docs/Passazh-Exits.jpg)
+### Общий план
 
-В русской версии игры выходы подписаны по-русски. В остальных языках интерфейса используются английские названия.
+Старт ЧВК на парковке в секторе **B6**. На обоих планах лестницы обозначены одинаково, от **S1** до **S7**. Нажмите на схему, чтобы открыть JPG в полном размере.
+
+[![Пассаж. Старт ЧВК, четыре выхода и лестницы S1–S7](docs/Passazh-Overview.jpg)](docs/Passazh-Overview.jpg)
+
+### План подвала
+
+[![Подвал. Помещения, лестницы S1–S7 и переходы 41–46](docs/Passazh-Basement.jpg)](docs/Passazh-Basement.jpg)
+
+### Выходы
+
+На каждом из трёх пеших выходов отсчёт занимает **8 секунд**. В сборке из `main` доступен и автомобильный выход на четыре места.
 
 | Выход | Где искать | Что проверить |
 |---|---|---|
-| Западный сквер (West Square) | Западная сторона | Быстрый маршрут со старта и обратный отсчёт |
-| Восточная улица (East Street) | Восточная граница | Путь через хозяйственную зону, обход машин |
-| За фабрикой (Behind the Factory) | Север, за зданием | Длинный маршрут с заходом в мастерскую и сохранением добычи |
+| Западный сквер (West Square) | **A5** · Южнее фонтана | Быстрый маршрут со старта и обратный отсчёт |
+| Восточная улица (East Street) | **F3** · К востоку от торговой галереи | Путь через хозяйственную зону, обход машин |
+| За фабрикой (Behind the Factory) | **C1** · У северного забора за складом | Длинный маршрут с заходом в мастерскую и сохранением добычи |
+| Служебный выезд (авто) / Service Road V-Ex | **A2** · Западный конец служебной дороги | Для отъезда понадобятся 5 000 рублей и 60 секунд. |
 
-На карте предусмотрено **37 возможных мест лута**. Вода у тележки оставлена гарантированным предметом для проверки. Остальные места случайны. Смотрите на рабочие поверхности и полки. Закрытые грузовые контейнеры во дворе служат укрытиями. Отдельных обыскиваемых контейнеров в конфигурации альфы пока нет.
+На карте предусмотрено **47 возможных мест лута**. Вода у тележки оставлена гарантированным предметом для проверки. Остальные места случайны. Смотрите на рабочие поверхности и полки. Закрытые грузовые контейнеры во дворе служат укрытиями. Отдельных обыскиваемых контейнеров в конфигурации альфы пока нет.
 
 ## Чек-лист тестера
 
@@ -131,7 +157,7 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 - [ ] **Изображение.** Отмечать резкое появление деталей, мерцание, плавающие текстуры, пересвет рук и оружия.
 - [ ] **Свет и звук.** Сравнить двор, закрытую комнату и подвал, проверить переход через дверь. По возможности повторить ночью и в дождь. Отметить звуки соседнего этажа и резкие перепады громкости.
 - [ ] **Боты.** Во втором рейде включить ботов. Проверять, обходят ли они укрытия, поднимаются ли по лестницам и не стреляют ли сквозь глухие стены. Записать место и направление выстрела.
-- [ ] **Добыча и выход.** Подобрать предмет, эвакуироваться и найти его в инвентаре после рейда. По возможности проверить каждый из трёх выходов в отдельных рейдах.
+- [ ] **Добыча и выход.** Подобрать предмет, эвакуироваться и найти его в инвентаре после рейда. По возможности проверить каждый доступный выход в отдельных рейдах.
 
 ## Что пока требует проверки
 

@@ -19,5 +19,6 @@ internal static class PassageExitNames
         if (newLocale.ContainsKey("Passage_Square")) newLocale["Passage_Square"] = "West Square";
         if (newLocale.ContainsKey("Passage_East")) newLocale["Passage_East"] = "East Street";
         if (newLocale.ContainsKey("Passage_Rear")) newLocale["Passage_Rear"] = "Behind the Factory";
+        if (newLocale.ContainsKey(PassazhVehicleExit.Key)) newLocale[PassazhVehicleExit.Key] = "Service Road V-Ex";
     }
 }

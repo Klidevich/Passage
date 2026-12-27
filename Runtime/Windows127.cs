@@ -108,7 +108,8 @@ internal sealed partial class Windows126 {
    float l=j==0?a:a+.023f,r=j==2?c:c-.023f;
    glass.Pane(l,r,bottom,-.56f);
    if(j!=b.id%3)glass.Pane(l,r,-.514f,.812f);
-   glass.Pane(l,r,.858f,top);
+   if(j==1)Fanlight(steel,glass,l,r,.858f,top,b.id%2==0?.156f:0);
+   else glass.Pane(l,r,.858f,top);
   }
   void Replace(MeshFilter f,Sections section){
    var mesh=section.Build(f.sharedMesh.name);

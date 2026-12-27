@@ -12,7 +12,7 @@ internal sealed class PassazhCargo
     readonly Surface red=new Surface("cargo_red"), green=new Surface("cargo_green"),
         blue=new Surface("cargo_blue"), zinc=new Surface("cargo_zinc"),
         iron=new Surface("cargo_iron"), fittings=new Surface("cargo_fittings"),
-        yellow=new Surface("cargo_yellow"), stencil=new Surface("cargo_stencil");
+        yellow=new Surface("cargo_yellow"), locks=new Surface("cargo_locks");
 
     // Form the flutes in the sheet itself. Each rib has two slopes, a crown
     // and a valley, with no second coplanar panel or double wall behind it.
@@ -35,23 +35,62 @@ internal sealed class PassazhCargo
 
     const float Twenty=6.058f, Forty=12.192f, Width=2.438f, Height=2.591f, Deck=.145f;
 
-    // Painted size/type codes stay on the door as the leaf rotates.
-    void Stencil(V p,V right,V outward,bool large){
-        const float unit=.018f;
-        int[][] rows={
-            large?new[]{2,6,10,18,31,2,2}:new[]{14,17,1,2,4,8,31},
-            new[]{14,17,1,2,4,8,31}, new[]{14,17,16,23,17,17,14}, new[]{4,12,4,4,4,4,14}
+    // Eight-sided die used for the door pressings and corner socket mouths.
+    static V[] Outline(V p,V u,V v,float width,float height,float cut){
+        V x=u*(width*.5f),y=v*(height*.5f);
+        return new[]{
+            p-x-y+cut*u,p+x-y-cut*u,p+x-y+cut*v,p+x+y-cut*v,
+            p+x+y-cut*u,p-x+y+cut*u,p-x+y-cut*v,p-x-y+cut*v
         };
-        for(int i=0;i<rows.Length;i++)for(int j=0;j<7;j++){
-            int bits=rows[i][j];
-            for(int col=0;col<5;col++){
-                if((bits&(16>>col))==0)continue;
-                int start=col;
-                while(col<4 && (bits&(8>>col))!=0)col++;
-                V a=p+unit*((i*6+start)*right-j*Y), b=a+(col-start+1)*unit*right;
-                stencil.Quad(a,b,b-Y*unit,a-Y*unit,outward);
-            }
+    }
+    static void Cap(Surface skin,V[] edge,V face){
+        skin.Quad(edge[0],edge[1],edge[2],edge[7],face);
+        skin.Quad(edge[7],edge[2],edge[3],edge[6],face);
+        skin.Quad(edge[6],edge[3],edge[4],edge[5],face);
+    }
+    // The existing sheet closes the back. Splayed sides and clipped ends
+    // give a sloping highlight instead of a separate rectangular bar.
+    static void Swage(Surface skin,V p,V u,V v,V normal,float width,float height,float depth,float slope){
+        var foot=Outline(p,u,v,width,height,slope);
+        var top=Outline(p+normal*depth,u,v,width-2*slope,height-2*slope,slope*.63f);
+        for(int i=0;i<8;i++){
+            int j=(i+1)%8;
+            skin.Quad(foot[i],foot[j],top[j],top[i],normal);
         }
+        Cap(skin,top,normal);
+    }
+    // Cast-steel corners have three open faces for the twistlock and hooks.
+    // All socket geometry is in the existing non-colliding hardware batch.
+    void Casting(V centre,V outSide,V outEnd,V up){
+        void Face(V u,V v,V normal,float w,float h,float depth,float holeW,float holeH){
+            V x=u*(w*.5f),y=v*(h*.5f),p=centre+normal*(depth*.5f);
+            var rim=new[]{p-x-y,p+x-y,p+x-y*.44f,p+x+y*.44f,
+                          p+x+y,p-x+y,p-x+y*.44f,p-x-y*.44f};
+            var mouth=Outline(p,u,v,holeW,holeH,.014f);
+            var inner=Outline(p-normal*.024f,u,v,holeW-.007f,holeH-.007f,.012f);
+            for(int i=0;i<8;i++){
+                int j=(i+1)%8;
+                locks.Quad(rim[i],rim[j],mouth[j],mouth[i],normal);
+                fittings.Quad(mouth[i],mouth[j],inner[j],inner[i],p-mouth[i]);
+            }
+            Cap(fittings,inner,normal);
+            V back=centre-normal*(depth*.5f);
+            fittings.Quad(back-x-y,back+x-y,back+x+y,back-x+y,-normal);
+        }
+        Face(outEnd,up,outSide,.166f,.116f,.128f,.087f,.052f);
+        Face(outSide,up,outEnd,.128f,.116f,.166f,.064f,.055f);
+        Face(outSide,outEnd,up,.128f,.166f,.116f,.059f,.105f);
+    }
+    void Bolt(V basePoint,V across,V up,V normal,float radius){
+        V p=basePoint+normal*.008f;
+        V x=across*radius,y=up*(radius*.8660254f);
+        V[] edge={p-x,p-x*.5f-y,p+x*.5f-y,p+x,p+x*.5f+y,p-x*.5f+y};
+        for(int i=0;i<6;i++){
+            V a=edge[i],b=edge[(i+1)%6];
+            locks.Quad(a,b,b-normal*.01f,a-normal*.01f,a-p);
+        }
+        locks.Quad(edge[0],edge[1],edge[2],edge[3],normal);
+        locks.Quad(edge[0],edge[3],edge[4],edge[5],normal);
     }
 
     // ISO 1CC / 1AA. Datum is ground at the footprint centre, +Z is the
@@ -72,7 +111,7 @@ internal sealed class PassazhCargo
         int ribs=large?40:20;
         for(int i=0;i<ribs;i++){
             float at=(length-.4f)*((i+.5f)/ribs-.5f);
-            Frame(paint,0,Height-.031f,at,Width-.27f,.023f,.117f);
+            Swage(paint,P(0,Height-.031f,at),u,n,Y,Width-.27f,.117f,.023f,.024f);
         }
         if(open){
             for(int k=-3;k<=3;k++)
@@ -82,20 +121,17 @@ internal sealed class PassazhCargo
         // upper ventilation hoods and corner castings recessed at each end.
         foreach(int s in new[]{-1,1}){
             float side=s*(w-.027f),end=s*(half-.051f);
-            Frame(paint,side,.019f,0,.054f,Deck-.019f,length-.32f);
-            Frame(paint,side,Height-.092f,0,.054f,.085f,length-.32f);
+            Frame(paint,side,.019f,0,.054f,Deck-.019f,length-.332f);
+            Frame(paint,side,Height-.092f,0,.054f,.085f,length-.332f);
             Press(paint,P(s*(w-.045f),Deck,-half+.119f),n,u*s,length-.238f,Height-Deck-.092f,large?43:21);
-            Frame(paint,0,.012f,end,Width-.24f,Deck-.012f,.102f);
-            Frame(paint,0,Height-.103f,end,Width-.24f,.095f,.102f);
+            Frame(paint,0,.012f,end,Width-.256f,Deck-.012f,.102f);
+            Frame(paint,0,Height-.103f,end,Width-.256f,.095f,.102f);
 
             foreach(int k in new[]{-1,1}){
                 float a=s*(w-.064f),c=k*(half-.083f);
-                Frame(paint,a,.116f,c,.12f,Height-.232f,.158f);
-                foreach(float h in new[]{0,Height-.116f}){
-                    Frame(fittings,a,h,c,.128f,.116f,.166f);
-                    Frame(iron,s*(w-.001f),h+.032f,c,.004f,.05f,.094f);
-                    Frame(iron,a,h+.032f,k*(half-.001f),.055f,.05f,.004f);
-                }
+                Frame(paint,a,.116f,c,.128f,Height-.232f,.166f);
+                Casting(P(a,.058f,c),u*s,n*k,-Y);
+                Casting(P(a,Height-.058f,c),u*s,n*k,Y);
                 float vent=k*(half-.434f);
                 Frame(paint,s*(w-.025f),2.182f,vent,.05f,.184f,.217f);
                 for(int j=0;j<5;j++)
@@ -110,11 +146,14 @@ internal sealed class PassazhCargo
         // End wall with deeper horizontal stiffeners.
         Frame(paint,0,Deck,-half+.065f,Width-.218f,Height-.103f-Deck,.031f);
         for(int j=0;j<11;j++)
-            Frame(paint,0,.201f+.211f*j,-half+.03f,Width-.256f,.116f,.047f);
+            Swage(paint,P(0,.259f+.211f*j,-half+.0495f),u,Y,-n,Width-.256f,.116f,.043f,.025f);
 
         foreach(int sign in new[]{-1,1}){
-            V hinge=P(sign*(w-.099f),0,half-.032f);
+            // Put the axis ahead of the post so the hinge barrels stay
+            // exposed and the two edges of the seal clear the jamb.
+            V pinBase=P(sign*(w-.116f),0,half+.023f);
             var swing=Quaternion.AngleAxis(open?sign*(sign<0?137:115):0,Y);
+            V hinge=pinBase+swing*(P(sign*(w-.099f),0,half-.032f)-pinBase);
             V right=swing*u, outward=swing*n, across=-sign*right;
             V D(float a,float b,float c)=>hinge+a*across+b*Y+c*outward;
             const float leaf=w-.102f;
@@ -126,35 +165,53 @@ internal sealed class PassazhCargo
             Bar(paint,leaf*.5f,.172f,-.049f,leaf-.042f,2.283f,.028f);
             foreach(float a in new[]{.056f,leaf-.056f})
                 Bar(paint,a,.17f,-.041f,.076f,2.29f,.062f);
+            foreach(float h in new[]{.176f,2.386f})
+                Bar(paint,leaf*.5f,h,-.04f,leaf-.188f,.064f,.061f);
+            Bar(fittings,leaf-.013f,.177f,-.033f,.014f,2.277f,.055f);
             for(int i=0;i<5;i++){
-                float h=.263f+i*.453f;
-                Bar(paint,leaf/2,h,-.024f,leaf-.189f,.255f,.027f);
-                if(open)Bar(paint,leaf/2,h,-.097f,leaf-.135f,.23f,.028f);
+                float h=.39f+i*.453f;
+                Swage(paint,D(leaf/2,h,-.035f),across,Y,outward,leaf-.20f,.255f,.026f,.039f);
+                if(open)Swage(paint,D(leaf/2,h,-.0875f),across,Y,-outward,leaf-.144f,.23f,.024f,.035f);
             }
+            // Strapped hinges, hinge barrels and paired hex head bolts.
             foreach(float b in new[]{.225f,.858f,1.581f,2.258f}){
-                V pin=hinge+b*Y;
+                V pin=pinBase+b*Y;
+                Frame(fittings,sign*(w-.071f),b-.048f,half+.008f,.087f,.096f,.022f);
                 fittings.Pipe(pin-.061f*Y,pin+.061f*Y,.027f,10);
-                Bar(fittings,.084f,b-.028f,-.002f,.191f,.058f,.025f);
-                for(int k=0;k<3;k++)
-                    Bar(iron,.046f+k*.047f,b-.011f,.013f,.02f,.021f,.01f);
+                locks.Pipe(pin-.033f*Y,pin+.033f*Y,.031f,10);
+                fittings.Beam(pin,D(.056f,b,.001f),.024f,.056f);
+                Bar(fittings,.106f,b-.031f,-.002f,.15f,.062f,.025f);
+                foreach(float a in new[]{.056f,.143f})
+                    Bolt(D(a,b,.0105f),across,Y,outward,.012f);
+                if(open){
+                    Bar(fittings,.078f,b-.028f,-.099f,.079f,.056f,.025f);
+                    Bolt(D(.078f,b,-.1115f),across,Y,-outward,.013f);
+                }
             }
+            // Locking rods turn with their leaf. Keep the receiver blocks on
+            // the frame even when the handles have been lifted out of the rests.
             foreach(float a in new[]{.226f,.94f}){
-                fittings.Pipe(D(a,.102f,.005f),D(a,2.512f,.005f),.0165f,12);
-                foreach(float b in new[]{.13f,.61f,1.335f,2.005f,2.42f})
-                    Bar(fittings,a,b,-.002f,.067f,.058f,.064f);
-                float mid=a<.5f?a+.15f:a-.15f;
-                Bar(fittings,mid,.958f,.014f,.306f,.035f,.023f);
-                Bar(iron,mid,.927f,-.005f,.06f,.098f,.045f);
-                Bar(yellow,mid,.952f,.022f,.041f,.048f,.017f);
-            }
-            if(sign>0){
-                Stencil(D(.359f,2.279f,-.008f),across,outward,large);
-                Bar(yellow,.55f,1.658f,-.008f,.196f,.132f,.009f);
-                Bar(iron,.55f,1.709f,-.002f,.158f,.031f,.005f);
-            }else{
-                Bar(fittings,.556f,.281f,-.006f,.271f,.202f,.013f);
-                for(int j=0;j<5;j++)
-                    Bar(iron,.556f,.311f+.031f*j,.002f,.224f,.009f,.004f);
+                float dir=a<.5f?1f:-1f;
+                fittings.Pipe(D(a,.102f,.012f),D(a,2.512f,.012f),.0165f,12);
+                foreach(float b in new[]{.116f,2.506f}){
+                    Frame(fittings,sign*(w-.099f-a),b-.032f,half-.006f,.121f,.054f,.047f);
+                    Bar(locks,a+.019f*dir,b-.017f,.012f,.094f,.034f,.046f);
+                }
+                foreach(float b in new[]{.206f,.61f,1.335f,2.005f,2.412f}){
+                    Bar(fittings,a,b-.028f,-.022f,.123f,.056f,.036f);
+                    locks.Pipe(D(a,b-.026f,.012f),D(a,b+.026f,.012f),.026f,10);
+                    foreach(float side in new[]{-1f,1f})
+                        Bolt(D(a+side*.045f,b,-.004f),across,Y,outward,.009f);
+                }
+                float h=dir>0?.952f:1.034f;
+                float lift=open?(dir>0?.082f:.047f):0;
+                float mid=a+.22f*dir;
+                Bar(locks,a,h-.027f,.021f,.054f,.054f,.057f);
+                fittings.Beam(D(a,h,.037f),D(a+.313f*dir,h+lift,.037f),.024f,.032f);
+                Bar(fittings,mid,h-.071f,-.009f,.089f,.123f,.059f);
+                Bar(locks,mid,h-.038f,.032f,.069f,.025f,.061f);
+                Bar(yellow,mid,h-.013f,.054f,.036f,open?.019f:.051f,.015f);
+                Bolt(D(a,h,.0495f),across,Y,outward,.015f);
             }
         }
     }
@@ -214,7 +271,7 @@ internal sealed class PassazhCargo
         c.Container(-46.28f,24.93f,-90,c.red,Twenty,true);
         c.Dispatch();
         foreach(var s in new[]{c.red,c.green,c.blue,c.zinc,c.iron})s.Save(yard,metal,true);
-        foreach(var s in new[]{c.fittings,c.yellow,c.stencil})s.Save(yard,metal,false);
+        foreach(var s in new[]{c.fittings,c.yellow,c.locks})s.Save(yard,metal,false);
         Debug.Log("PASSAZH CARGO retired=9 20ft=3 40ft=1 open=2");
     }
 }

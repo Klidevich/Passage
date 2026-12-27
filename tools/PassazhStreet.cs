@@ -43,15 +43,131 @@ internal sealed partial class PassazhStreet
         }
     }
 
+    // Keep the landing under the seats and baggage level. A separately
+    // jointed kerb takes the damage from wheels and snow clearing.
+    void TerminalPaving(){
+        const float rear=-59.84f,seam=-56.706f,lip=-56.57f;
+        for(int j=0;j<14;j++){
+            float x=33.92f+1.28f*j;
+            Block(stone,x,0,(rear+seam)*.5f,1.27f,.07f,seam-rear);
+            if(j==2||j==7||j==11){
+                // Open joint with a hairline fracture that dies on the slab.
+                V a=new V(x-.635f,.0716f,-57.18f-j*.032f);
+                V b=a+X*.248f+Z*.107f,c=b+X*.126f-Z*.04f;
+                dark.Quad(a,b,b-Z*.009f,a-Z*.016f,Y);
+                dark.Quad(b,c,c-Z*.005f,b-Z*.009f,Y);
+                dark.Quad(c,c+X*.213f+Z*.105f,c+X*.213f+Z*.103f,c-Z*.005f,Y);
+            }
+        }
+        for(int i=0;i<18;i++){
+            float left=33.287f+.995f*i,right=left+.984f;
+            float y=i==6||i==14?.061f:.076f;
+            float z=lip+(i==10?.014f:0);
+            bool broke=i==1||i==5||i==10||i==16;
+            float cut=left+.26f+.08f*(i%5);
+            // A real, recessed bevel. No coplanar stain over the chipped face.
+            void Piece(float a,float b,float bevelA,float bevelB){
+                V pa=new V(a,y,seam+.005f),pb=new V(b,y,seam+.005f);
+                V ta=new V(a,y,z-bevelA),tb=new V(b,y,z-bevelB);
+                V fa=new V(a,y-bevelA,z),fb=new V(b,y-bevelB,z);
+                stone.Quad(pa,pb,tb,ta,Y);
+                stone.Quad(ta,tb,fb,fa,Y+Z);
+                stone.Quad(fa,fb,new V(b,0,z),new V(a,0,z),Z);
+            }
+            if(broke){
+                Piece(left,cut,.009f,.009f);
+                Piece(cut,cut+.072f,.009f,.044f);
+                Piece(cut+.072f,cut+.184f,.044f,.032f);
+                Piece(cut+.184f,cut+.233f,.032f,.009f);
+                Piece(cut+.233f,right,.009f,.009f);
+            }else Piece(left,right,.009f,.009f);
+            foreach(float a in new[]{left,right}){
+                V facing=a==left?-X:X,p=new V(a,0,seam+.005f);
+                stone.Quad(p,p+y*Y,new V(a,y,z-.009f),new V(a,0,z-.009f),facing);
+                stone.Quad(new V(a,0,z-.009f),new V(a,y,z-.009f),
+                    new V(a,y-.009f,z),new V(a,0,z),facing);
+            }
+            // A tarred joint just below the concrete, with grit in the corners.
+            if(i<17)Face(dark,new V(right,.041f,seam+.005f),Z*.113f,X*.011f);
+            if(i%3==1){
+                var p=new V(left+.03f,.002f,z+.003f);
+                dark.Quad(p,p+X*.28f,p+X*.219f+Z*.038f,p+Z*.091f,Y);
+            }
+        }
+    }
+
+    // A sheet cap folded over the original fascias. Both drain backwards,
+    // with an unpainted repair on the east shelter. Only broad sheets and
+    // the timber repair are solid. Small fittings stay in visual batches.
+    void TerminalCanopy(float x,bool east){
+        const float rear=-59.83f,front=-57.39f,span=2.44f;
+        var pitch=Z*span+Y*.078f;
+        V basePoint=new V(x-3,2.921f,rear);
+        steel.Box(basePoint,6f*X,.026f*Y,pitch);
+        for(int i=0;i<=8;i++){
+            var a=basePoint+X*(i*.75f);
+            if(east&&i==2)cream.Box(a+X*.012f+Y*.026f,.726f*X,.008f*Y,pitch);
+            dark.Beam(a+Y*.04f,a+Y*.04f+pitch,.024f,.028f);
+        }
+        var edge=east?dark:teal;
+        Block(edge,x,2.766f,front,6.025f,.249f,.037f);
+        Block(dark,x,2.984f,front+.029f,6.034f,.037f,.023f);
+        Block(dark,x,2.766f,rear,6.026f,.181f,.038f);
+        foreach(int sign in new[]{-1,1}){
+            var a=new V(x+sign*3.012f,2.766f,rear);
+            dark.Quad(a,a+span*Z,a+pitch+Y*.18f,a+Y*.18f,sign*X);
+            dark.Quad(a,a+span*Z,a+span*Z-sign*.098f*X,a-sign*.098f*X,-Y);
+        }
+        // Rust bleeds down from the screws along the drip edge.
+        for(int i=0;i<8;i++){
+            float start=x-2.963f+i*.75f;
+            var a=new V(start,2.977f,front+.020f);
+            float drop=.049f+.019f*((i*3+(east?1:4))%7);
+            oxide.Quad(a-X*.022f,a+X*.013f,a+X*.005f-Y*drop,a-X*.004f-Y*(drop*.83f),Z);
+            Block(dark,start,2.96f,front+.024f,.021f,.02f,.009f);
+        }
+        // Gutter, short elbows and stand-off clips, all behind the glazing.
+        Block(dark,x,2.819f,rear-.078f,6.03f,.023f,.126f);
+        Block(teal,x,2.842f,rear-.132f,6.03f,.086f,.021f);
+        float drain=x+(east?2.45f:-2.275f);
+        V inlet=new V(drain,2.824f,rear-.079f),wall=new V(drain,2.42f,-59.61f);
+        dark.Pipe(inlet,inlet-.127f*Y,.041f,8);
+        dark.Pipe(inlet-.127f*Y,wall,.041f,8);
+        dark.Pipe(wall,wall-2.12f*Y,.041f,8);
+        dark.Pipe(wall-2.12f*Y,wall-2.24f*Y-Z*.166f,.041f,8);
+        foreach(float height in new[]{.392f,1.56f,2.26f})
+            Block(oxide,drain,height,-59.565f,.097f,.047f,.187f);
+
+        if(east){
+            // Short timber repair across the foot of the exposed end pane.
+            // Low boards leave the waiting area and sightline above it open.
+            float end=x+2.483f;
+            foreach(float z in new[]{-59.39f,-57.82f})
+                Block(oxide,end,.209f,z,.051f,.629f,.064f);
+            for(int j=0;j<3;j++){
+                Block(wood,end+.039f,.245f+j*.173f,-58.605f,.027f,.159f,1.73f);
+                foreach(float z in new[]{-59.39f,-57.82f})
+                    Block(dark,end+.057f,.31f+j*.173f,z,.009f,.021f,.021f);
+            }
+        }else{
+            // A short replacement strip and a galvanised strap, mismatched
+            // against the faded paint of the original front valance.
+            Block(cream,x+2.33f,2.785f,front+.027f,1.15f,.188f,.011f);
+            Block(oxide,x+1.81f,2.777f,front+.038f,.072f,.205f,.014f);
+        }
+    }
+
     // A single pane per opening. Glazing63 draws both faces, so a glass box
     // would tint the interior twice. Window frames stop at the reveal.
     void Terminal(){
-        for(int j=0;j<14;j++){
-            float x=33.92f+1.28f*j;
-            Block(stone,x,0,-58.24f,1.272f,.07f,3.2f);
-            Block(steel,x,0,-56.608f,1.27f,.068f,.063f);
-        }
+        TerminalPaving();
+        // The former 1.59 x .32 m book rack now carries the terminal's
+        // distribution cabinets. The actual cabinets and hits are in yard.tsv.
+        Block(stone,63.785f,0,-57.922f,.32f,.108f,1.59f);
+        Block(steel,63.785f,1.695f,-57.922f,.32f,.035f,1.59f);
+        Block(steel,63.785f,.108f,-57.922f,.22f,1.587f,.021f);
         foreach(float x in new[]{39.94f,46.84f}){
+            TerminalCanopy(x,x>43);
             Face(panes,new V(x-2.271f,.22f,-59.521f),X*3.144f,Y*2.343f);
             foreach(float a in new[]{x-2.273f,x+2.446f})
                 Face(panes,new V(a,.22f,-59.397f),Z*1.597f,Y*2.348f);
@@ -104,6 +220,18 @@ internal sealed partial class PassazhStreet
         Block(steel,k,2.605f,-56.961f,2.72f,.025f,.054f);
         for(int j=-7;j<=7;j++)
             Block(steel,k+.179f*j,2.632f,-58.325f,.024f,.024f,2.65f);
+        // The narrow outlet sits left of the staff door. A darker replacement
+        // sheet spans two folds over the desk, with a folded flashing at back.
+        Block(dark,k,2.541f,-59.721f,2.69f,.026f,.095f);
+        Block(oxide,k,2.567f,-59.764f,2.69f,.069f,.013f);
+        Block(teal,k-.716f,2.656f,-58.427f,.389f,.009f,2.45f);
+        V outlet=new V(k-.99f,2.545f,-59.712f);
+        V elbow=new V(k-.99f,2.31f,-59.61f);
+        dark.Pipe(outlet,elbow,.039f,8);
+        dark.Pipe(elbow,elbow-Y*2.08f,.039f,8);
+        dark.Pipe(elbow-Y*2.08f,elbow-Y*2.177f-Z*.16f,.039f,8);
+        foreach(float height in new[]{.435f,1.724f})
+            Block(oxide,k-.99f,height,-59.562f,.092f,.046f,.178f);
         // High shelf with files, drawer unit under the counter, back cabinet.
         Block(wood,k-.385f,1.588f,-59.268f,1.435f,.039f,.32f);
         Block(wood,k-.803f,.13f,-57.847f,.543f,.806f,.415f);
@@ -121,7 +249,7 @@ internal sealed partial class PassazhStreet
 
     // Cut the combined source in world space. Keep the renderer and
     // any collision on the same mesh.
-    static void Cut(MeshFilter filter,Func<V,bool> exclude,bool moveRail=false){
+    static void Cut(MeshFilter filter,Func<V,bool> exclude){
         var mesh=UnityEngine.Object.Instantiate(filter.sharedMesh);
         mesh.name=filter.sharedMesh.name;
         var points=mesh.vertices;
@@ -135,24 +263,6 @@ internal sealed partial class PassazhStreet
                 keep.Add(source[i]);keep.Add(source[i+1]);keep.Add(source[i+2]);
             }
             mesh.SetTriangles(keep,part);
-        }
-        if(moveRail){
-            // Preserve the clear gaps at crossings while moving the whole
-            // south rail (posts included) from mid-pavement to the kerb.
-            for(int i=0;i<points.Length;i++){
-                V p=filter.transform.TransformPoint(points[i]);
-                if(p.x< -72.9f && Mathf.Abs(p.z-37)<.001f){
-                    // Terminate the remaining park rails in the corner post.
-                    p.z=4.855f;
-                    points[i]=filter.transform.InverseTransformPoint(p);
-                }
-                if(p.x<18.1f && Mathf.Abs(p.z+62)<.06f){
-                    p.z-=.76f;
-                    points[i]=filter.transform.InverseTransformPoint(p);
-                }
-            }
-            mesh.vertices=points;
-            mesh.RecalculateBounds();
         }
         if(removed==0)throw new InvalidOperationException("Unexpected source geometry "+mesh.name);
         filter.sharedMesh=PassazhContacts.Save(mesh);
@@ -179,6 +289,237 @@ internal sealed partial class PassazhStreet
         }
     }
 
+    void ServiceBarriers(){
+        // A welded mesh guard beside the dispatch depot and a pressed
+        // double crash rail at the boiler yard share the old bolt spacing.
+        void Feet(float x,float z,bool guard){
+            foreach(int s in new[]{-1,1}){
+                float a=x+.676f*s;
+                Block(steel,a,0,z,.221f,.035f,.319f);
+                foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1}){
+                    V bolt=new V(a+.078f*i,.035f,z+.121f*j);
+                    dark.Pipe(bolt,bolt+.034f*Y,.015f,6);
+                }
+                float w=guard?.061f:.114f;
+                Block(steel,a,.035f,z,w,1.66f,w);
+                Block(dark,a,1.695f,z,w+.023f,.034f,w+.023f);
+                if(!guard){
+                    Block(ochre,a,1.403f,z,.122f,.124f,.122f);
+                    Block(dark,a,1.537f,z,.122f,.073f,.122f);
+                }
+            }
+        }
+        const float depot=-53.983f,rail=-38.188f;
+        Feet(depot,36.785f,true);
+        foreach(float height in new[]{.158f,.863f,1.612f})
+            Block(steel,depot,height,36.785f,1.29f,.047f,.045f);
+        for(int i=-8;i<=8;i++)
+            Block(dark,depot+.077f*i,.161f,36.81f,.007f,1.494f,.007f);
+        for(int i=0;i<13;i++)
+            Block(dark,depot,.237f+i*.108f,36.817f,1.308f,.007f,.007f);
+        Feet(rail,65.785f,false);
+        foreach(float y in new[]{.47f,.99f}){
+            // Two rolled crests with a recessed bolting channel.
+            float[] folds={0,.018f,.018f,.071f,.071f,.024f,.024f,.071f,.071f,.018f,.018f,0};
+            V point(int i)=>new V(rail-.795f,y+i*.03f,65.728f-folds[i]);
+            V run=X*1.59f;
+            for(int i=1;i<folds.Length;i++){
+                V a=point(i-1),b=point(i);
+                steel.Quad(a,b,b+run,a+run,-Z);
+                V t=Z*.006f;
+                steel.Quad(a+t,b+t,b+run+t,a+run+t,Z);
+            }
+            foreach(float dx in new[]{-.676f,.676f}){
+                Block(steel,rail+dx,y+.147f,65.719f,.11f,.038f,.018f);
+                dark.Pipe(new V(rail+dx,y+.165f,65.705f),new V(rail+dx,y+.165f,65.683f),.018f,6);
+            }
+        }
+    }
+
+    void StreetReturns(){
+        // The narrow end of the tyre service yard. Both original extractor
+        // models sit inside this steel enclosure on the east side of the
+        // precast fence; their placement dimensions are in yard.tsv.
+        const float fan=65.785f,centre=25.292f;
+        Block(stone,fan,0,centre,.32f,.183f,1.59f);
+        Block(steel,fan-.136f,.183f,centre,.048f,1.494f,1.568f);
+        Block(steel,fan,1.677f,centre,.32f,.053f,1.59f);
+        foreach(float z in new[]{centre-.768f,centre,centre+.768f})
+            Block(steel,fan+.012f,.183f,z,.248f,1.494f,.048f);
+        foreach(float z in new[]{centre-.384f,centre+.384f}){
+            Block(dark,fan+.011f,.183f,z,.245f,.564f,.717f);
+            for(int i=0;i<8;i++)
+                Block(teal,fan+.143f,.233f+.061f*i,z,.014f,.039f,.68f);
+            Block(steel,fan+.012f,.747f,z,.248f,.028f,.717f);
+            Block(steel,fan+.012f,1.461f,z,.248f,.216f,.717f);
+            for(int i=-3;i<=3;i++)
+                Block(dark,fan+.145f,.767f,z+i*.098f,.011f,.71f,.012f);
+        }
+
+        // Two bicycle stands turn parallel to the street, within the
+        // former advertising support's .32 x 1.59 m footprint.
+        foreach(float z in new[]{-2.986f,-2.194f}){
+            V crown=new V(65.786f,.469f,z);
+            foreach(int sign in new[]{-1,1}){
+                V foot=crown+.296f*sign*Z-Y*.469f;
+                Block(steel,foot.x,0,foot.z,.18f,.023f,.156f);
+                steel.Pipe(foot+.023f*Y,foot+.469f*Y,.03f,10);
+                foreach(float d in new[]{-.067f,.067f})
+                    dark.Pipe(foot+X*d+Y*.023f,foot+X*d+Y*.041f,.011f,6);
+            }
+            V Point(int i){
+                float turn=Mathf.PI*i/12;
+                return crown+.296f*(Z*Mathf.Cos(turn)+Y*Mathf.Sin(turn));
+            }
+            for(int i=0;i<12;i++)
+                steel.Pipe(Point(i),Point(i+1),.03f,10);
+            steel.Pipe(crown-Z*.275f-Y*.133f,crown+Z*.275f-Y*.133f,.018f,8);
+        }
+
+        // Window OK039. Keep the guard low, within its original reveal.
+        // Its feet sit on the sloped concrete apron, never on the lawn.
+        V mid=new V(-52.098f,0,-15.143f),u=Rad(-61.5f*Mathf.Deg2Rad),n=V.Cross(u,Y);
+        foreach(int sign in new[]{-1,1}){
+            V foot=mid+sign*.689f*u;
+            steel.Box(foot-u*.074f-n*.07f+Y*.056f,u*.148f,Y*.043f,n*.14f);
+            steel.Pipe(foot+Y*.099f,foot+Y*.941f,.032f,10);
+            dark.Pipe(foot+Y*.102f,foot+Y*.169f,.048f,10);
+        }
+        foreach(float h in new[]{.268f,.911f})
+            steel.Pipe(mid-.693f*u+Y*h,mid+.693f*u+Y*h,.027f);
+        for(int i=-4;i<=4;i++){
+            V point=mid+i*.139f*u;
+            steel.Pipe(point+Y*.283f,point+Y*.891f,.011f,6);
+        }
+    }
+
+    void SalvagedPanels(){
+        // The original booking is a 2.08 x .76 m stack turned 38 degrees.
+        // Separating battens carry five dismantled panels with folded edges.
+        V mid=new V(.39f,0,22.88f),u=Rad(38*Mathf.Deg2Rad),v=V.Cross(u,Y);
+        void Part(Surface s,float x,float y,float z,float w,float h,float d){
+            s.Box(mid+u*(x-w*.5f)+Y*y+v*(z-d*.5f),u*w,Y*h,v*d);
+        }
+        for(int j=0;j<5;j++){
+            float y=.122f*j;
+            foreach(float dx in new[]{-.701f,.701f})
+                Part(wood,dx,y,0,.097f,.046f,.746f);
+            Part(steel,0,y+.046f,0,2.073f,.064f,.74f);
+            foreach(int s in new[]{-1,1}){
+                Part(j==2?dark:teal,0,y+.051f,.373f*s,2.068f,.047f,.006f);
+                Part(steel,0,y+.11f,.342f*s,2.068f,.012f,.056f);
+            }
+            foreach(float x in new[]{-.735f,0,.735f})
+                Part(steel,x,y+.11f,0,.079f,.012f,.626f);
+        }
+        foreach(float x in new[]{-.667f,.667f}){
+            foreach(float z in new[]{-.378f,.378f})
+                Part(dark,x,.021f,z,.033f,.599f,.004f);
+            Part(dark,x,.614f,0,.033f,.006f,.756f);
+        }
+        // The fallen casement never had collision. Use only visible
+        // batches so the crossing under the east gallery stays traversable.
+        mid=new V(-4.96f,0,-9.58f);u=Rad(-18*Mathf.Deg2Rad);v=V.Cross(u,Y);
+        foreach(int sign in new[]{-1,1}){
+            Part(dark,sign*.608f,0,0,.084f,.078f,1.85f);
+            Part(dark,0,0,sign*.883f,1.132f,.078f,.084f);
+            Part(teal,sign*.587f,.078f,0,.029f,.023f,1.787f);
+            Part(teal,0,.078f,sign*.857f,1.142f,.023f,.029f);
+            Part(dark,-.632f,.09f,.64f*sign,.033f,.028f,.144f);
+        }
+        Part(teal,0,.018f,.27f,1.13f,.043f,.044f);
+        Part(dark,.608f,.08f,-.19f,.069f,.036f,.152f);
+        Part(dark,.554f,.116f,-.19f,.157f,.014f,.034f);
+    }
+
+    void PayBoothTrim(float x){
+        // Five standing-seam sheets fall towards the service side. A
+        // capped drip edge and open rear gutter replace the painted box.
+        const float rear=-59.035f,front=-55.385f;
+        V Fall(float at)=>new V(at,2.636f,rear);
+        V slope=new V(0,.086f,front-rear);
+        for(int i=0;i<5;i++){
+            V a=Fall(x-1.815f+i*.726f);
+            V b=a+X*.726f;
+            steel.Quad(a,a+slope,b+slope,b,Y);
+            if(i!=0)dark.Beam(a+Y*.011f,a+slope+Y*.011f,.023f,.027f);
+        }
+        foreach(int sign in new[]{-1,1}){
+            V a=Fall(x+sign*1.815f),b=a+slope;
+            V c=new V(b.x,2.461f,b.z),d=new V(a.x,2.461f,a.z);
+            teal.Quad(a,b,c,d,sign*X);
+            V lip=X*(sign*.004f);
+            teal.Quad(a-lip,b-lip,c-lip,d-lip,-sign*X);
+            dark.Beam(a,b,.058f,.044f);
+            // Side brackets transfer the overhang to the top of the posts.
+            float edge=x+sign*1.31f;
+            Bar(steel,new V(edge,2.045f,-56.24f),new V(edge,2.438f,-55.65f),.044f);
+            Block(dark,edge,2.422f,-55.95f,.074f,.039f,.79f);
+        }
+        Block(teal,x,2.446f,-55.368f,3.664f,.277f,.038f);
+        Block(dark,x,2.714f,-55.363f,3.702f,.035f,.09f);
+        Block(dark,x,2.618f,-59.028f,3.62f,.018f,.024f);
+        Block(steel,x,2.516f,-59.085f,3.659f,.019f,.098f);
+        Block(dark,x,2.535f,-59.127f,3.659f,.109f,.014f);
+        float drain=x+1.198f;
+        V pipe=new V(drain,2.256f,-58.854f);
+        dark.Pipe(new V(drain,2.52f,-59.077f),pipe,.043f,10);
+        dark.Pipe(pipe,pipe-Y*2.013f,.043f,10);
+        dark.Pipe(pipe-Y*2.013f,pipe-Y*2.126f-Z*.127f,.043f,10);
+        foreach(float height in new[]{.511f,1.936f}){
+            Block(dark,drain,height,-58.807f,.119f,.032f,.037f);
+            steel.Pipe(new V(drain,height,-58.854f),new V(drain,height+.032f,-58.854f),.051f,10);
+        }
+        // Angled ventilation louvres, cable conduit and a junction box on
+        // the blind wall. Keep the west doorway and service hatch clear.
+        Block(dark,x-.745f,1.673f,-58.807f,.612f,.344f,.024f);
+        for(int j=0;j<7;j++){
+            V edge=new V(x-1.031f,1.721f+.044f*j,-58.82f);
+            V run=X*.572f,kick=new V(0,-.029f,-.041f);
+            steel.Quad(edge,edge+run,edge+run+kick,edge+kick,Y-Z);
+        }
+        Block(steel,x+.52f,1.35f,-58.84f,.261f,.407f,.091f);
+        Block(dark,x+.52f,1.368f,-58.889f,.224f,.37f,.01f);
+        foreach(float dx in new[]{.475f,.568f})
+            dark.Pipe(new V(x+dx,1.755f,-58.816f),new V(x+dx,2.46f,-58.816f),.014f);
+        foreach(float h in new[]{.199f,.791f,1.924f})
+            steel.Pipe(new V(x-1.302f,h,-57.814f),new V(x-1.302f,h+.092f,-57.814f),.016f,8);
+    }
+
+    void TrolleyRoof(float x,float z,int side){
+        // Corrugated sheet, not a row of bars floating on a roof slab.
+        // The fall is reversed at the second corral. All braces are above
+        // the open mouth so the carts can still be wheeled in and out.
+        V low=new V(x-1.32f,2.407f,z-side*2.013f);
+        V slope=new V(0,.069f,side*4.026f);
+        const float pitch=.165f;
+        for(int i=0;i<16;i++){
+            V Point(float u,float h)=>low+X*(pitch*(i+u))+Y*h;
+            V a=Point(0,0),b=Point(.49f,0),c=Point(.625f,.023f),d=Point(.865f,.023f),e=Point(1,0);
+            void Fold(V p,V q){
+                V down=Y*.004f;
+                steel.Quad(p,p+slope,q+slope,q,Y);
+                steel.Quad(p-down,p+slope-down,q+slope-down,q-down,-Y);
+            }
+            Fold(a,b);Fold(b,c);Fold(c,d);Fold(d,e);
+        }
+        for(int j=-1;j<=1;j++){
+            float station=z+j*1.715f;
+            float lip=2.403f+.069f*(.5f+j*side*1.715f/4.026f);
+            Block(steel,x,2.34f,station,2.586f,lip-2.34f,.074f);
+        }
+        foreach(int sign in new[]{-1,1}){
+            V a=low+X*(sign<0?0:2.64f)-Y*.015f;
+            teal.Beam(a,a+slope,.052f,.097f);
+            float front=z+sign*side*2.028f;
+            Block(teal,x,2.339f,front,2.693f,sign<0?.102f:.168f,.031f);
+            Block(dark,x,2.317f,front,2.694f,.022f,.066f);
+            foreach(float dx in new[]{-1.144f,1.144f}){
+                steel.Pipe(new V(x+dx,2.379f,front-.022f),new V(x+dx,2.379f,front+.022f),.015f,6);
+            }
+        }
+    }
+
     void Parking(){
         // Payment cabin. Entry on the west side, facing the exit lane.
         const float k=13.16f;
@@ -201,7 +542,10 @@ internal sealed partial class PassazhStreet
         Block(steel,k,2.18f,-56.26f,2.69f,.248f,.12f);
         Block(steel,k+1.29f,2.18f,-57.5f,.113f,.24f,2.45f);
         Block(steel,k-1.29f,2.18f,-57.5f,.113f,.24f,2.45f);
-        Block(wood,k,.98f,-56.25f,2.61f,.082f,.57f);
+        // Leave the eastern end of the sill short of the full-height pay
+        // machine. The paperwork and the cup retain their original support.
+        Block(wood,k-.39f,.98f,-56.25f,1.83f,.082f,.57f);
+        Block(wood,k+.915f,.98f,-56.339f,.78f,.082f,.392f);
         foreach(int i in new[]{-1,1}){
             Block(steel,k+.612f*i,1.06f,-56.28f,.055f,1.12f,.081f);
             Face(panes,new V(k+.935f*i-.299f,1.062f,-56.28f),X*.598f,Y*1.118f);
@@ -211,9 +555,7 @@ internal sealed partial class PassazhStreet
         Block(steel,k,1.729f,-56.28f,1.21f,.048f,.061f);
         for(int i=0;i<3;i++)Block(dark,k+1.306f,1.008f,-58.06f+.56f*i,.064f,1.2f,.035f);
         Block(steel,k,2.461f,-57.21f,3.63f,.156f,3.65f);
-        Block(ochre,k,2.445f,-55.407f,3.708f,.317f,.101f);
-        Block(teal,k,2.651f,-55.344f,3.691f,.104f,.045f);
-        foreach(float x in new[]{k-1.82f,k+1.82f})Block(ochre,x,2.45f,-57.212f,.086f,.29f,3.66f);
+        PayBoothTrim(k);
         // Two separate single-lane arms share this island. Cars approaching
         // from the street turn west into the north half of the parking aisle.
         Block(stone,23,0,-59.13f,1.21f,.164f,4.14f);
@@ -263,10 +605,7 @@ internal sealed partial class PassazhStreet
                     Bar(teal,new V(a,1.92f,b),new V(a-.42f*s,2.343f,b),.074f);
                 }
             }
-            Block(steel,x,2.333f,z,2.64f,.115f,4.09f);
-            for(int j=0;j<12;j++)Block(teal,x-1.269f+j*.231f,2.44f,z,.059f,.041f,4.06f);
-            Block(teal,x,2.216f,z+side*2.013f,2.699f,.312f,.096f);
-            Block(ochre,x,2.24f,z+side*2.07f,2.697f,.05f,.023f);
+            TrolleyRoof(x,z,side);
             foreach(float h in new[]{.405f,.931f})
                 Block(steel,x,h,z-1.719f*side,2.3f,.09f,.09f);
         }
@@ -545,18 +884,36 @@ internal sealed partial class PassazhStreet
             f.sharedMesh.name=="s:29|s:29|line" || f.sharedMesh.name=="s:12|s:12|line" || f.sharedMesh.name=="s:15|s:15|line").ToArray();
         if(old.Length!=5)throw new InvalidOperationException("Unexpected platform count "+old.Length);
         foreach(var f in old)UnityEngine.Object.DestroyImmediate(f.gameObject);
-        Cut(filters.Single(f=>f && f.sharedMesh.name=="site-fence|s:00|line"),
-            // The western bars have endpoints at -58 and 37. Keep their long
-            // faces (centroids <=5.34), drop the posts beyond the park.
-            p=>p.z>6.5f || Mathf.Abs(p.z+62)<.06f && (p.x>18.05f && p.x<27.95f || p.x> -61.95f && p.x< -57.05f),moveRail:true);
+        // s:19-10 cut through the court edging 2.07 m off the east
+        // gallery axis. s:27-17 stood in the cargo driveway at z=37.78.
+        // Neither needs a second object in the same position.
+        foreach(string id in new[]{"s:15-06","s:10-14","s:25-04","s:19-10","s:28-02"}){
+            string prefix=id+"|"+id.Substring(0,4)+"|";
+            var bookcase=filters.Where(f=>f && f.sharedMesh.name.StartsWith(prefix,StringComparison.Ordinal)).ToArray();
+            if(bookcase.Length!=3)throw new InvalidOperationException("Unexpected shelf geometry "+id);
+            foreach(var f in bookcase)UnityEngine.Object.DestroyImmediate(f.gameObject);
+        }
+        foreach(string key in new[]{"s:11-13|s:11|part","s:23-08|s:23|part",
+            "s:28-01|s:28|part","s:27-17|s:27|part","s:29-12|s:29|part","s:31-21|s:31|part"})
+            UnityEngine.Object.DestroyImmediate(filters.Single(f=>f && f.sharedMesh.name==key).gameObject);
+        // The beds and bitumen walks meet at grade. Legacy outline stripes
+        // and raised flat dirt decals cut across both materials in the garden.
+        foreach(var f in filters.Where(f=>f && System.Text.RegularExpressions.Regex.IsMatch(
+            f.sharedMesh.name,@"^s:(1[89]|2[0-3])\|s:\1\|(line|stain|tarnish|burn)$")))
+            UnityEngine.Object.DestroyImmediate(f.gameObject);
+        // Retire the entire old rail, including its mesh collider. The
+        // factory's precast walls and the southern sheet runs replace it.
+        UnityEngine.Object.DestroyImmediate(filters.Single(f=>f && f.sharedMesh.name=="site-fence|s:00|line").gameObject);
         // Replace the two isolated crossings on the far carriageway.
         var farPaint=filters.Single(f=>f && f.sharedMesh.name=="46|outer0|paint");
         UnityEngine.Object.DestroyImmediate(farPaint.gameObject);
         Cut(filters.Single(f=>f && f.sharedMesh.name=="s:09|s:09|back08Slab"),
             p=>Mathf.Abs(p.z+81)<.1f && Mathf.Abs(p.y-.009f)<.006f &&
                 (p.x> -63 && p.x< -57 || p.x>11 && p.x<17));
-        // Retire the outlined southern crossings, their centreline and
-        // the legacy stall grid, keeping paint on the other three streets.
+        // s:09 uses its own mesh for the 17 dashes along z=42. The worn
+        // replacement belongs to the asphalt so it breaks over repairs.
+        foreach(var f in filters.Where(f=>f && f.sharedMesh.name=="site-dashline|s:00|line"))
+            UnityEngine.Object.DestroyImmediate(f.gameObject);
         Cut(filters.Single(f=>f && f.sharedMesh.name=="site-roadline|s:00|line"),
             p=>p.z< -63);
         Cut(filters.Single(f=>f && f.sharedMesh.name=="site-fine|s:00|line"),
@@ -583,8 +940,13 @@ internal sealed partial class PassazhStreet
             UnityEngine.Object.DestroyImmediate(f.gameObject);
         var stop=new PassazhStreet("stop");stop.Terminal();
         var park=new PassazhStreet("lot");park.Parking();
-        var garden=new PassazhStreet("grove");garden.Square();
+        park.ServiceRoad();
+        park.ServiceBarriers();
+        park.StreetReturns();
+        park.SalvagedPanels();
+        var garden=new PassazhStreet("grove");garden.Square();garden.Court();
         Precast(yard,Hit("a:01|a:01|wall"));
+        Perimeter(yard,Hit("a:01|a:01|wall"),metal);
         // Clear the new northwest corner. Keep the existing pile contact
         // aligned with V19_s:24_0239 in anchors63.tsv.
         var pile=roots.SelectMany(r=>r.GetComponentsInChildren<BoxCollider>(true))

@@ -3,6 +3,8 @@ Shader "Passage/Local09" {
   _MainTex("Local surface",2D)="white"{}
   _SurfaceN("Source normal",2D)="bump"{}
   _SurfaceS("Source specular",2D)="gray"{}
+  _VExEmission("Vehicle lens texture",2D)="black"{}
+  _VExPower("Vehicle running lights",Float)=0
   _Depth27("Normal gain",Float)=0
   _Channel27("Spec channel",Float)=0
   _Tint("Tint",Color)=(1,1,1,1)
@@ -13,10 +15,16 @@ Shader "Passage/Local09" {
   _Body("Car body",Float)=0
   _Tree("Tree",Float)=0
   _Fleet78("Wear family",Float)=0
+  _FleetMark("Wear origin, half length and mode",Vector)=(0,0,0,0)
+  _FleetStrike("Vehicle impact position and radius",Vector)=(0,0,0,0)
+  _FleetAxis("Body axis and impact profile",Vector)=(0,0,0,0)
+  _FleetPaint("Weathered enamel",Color)=(1,1,1,1)
+  _ServiceVan("Service road van pivot and livery",Vector)=(0,0,0,0)
   _Finish104("Bare metal or moulded plastic",Float)=0
   _Foliage("Foliage",Float)=0
   _Cowl116("Samara trim",Float)=0
-  _ParkSurface("Soil, mineral edge, pavement, road paint or basket",Float)=0
+  _ParkSurface("Soil, mineral edge, pavement, road paint, basket or grass",Float)=0
+  _YardWear("Container steel, sheet roofing or awning cloth",Float)=0
  }
  SubShader{
   Tags{"RenderType"="TransparentCutout" "Queue"="AlphaTest"}
@@ -27,14 +35,18 @@ Shader "Passage/Local09" {
   #pragma multi_compile_local __ PASSAGE_RIGID102
   #include "MaterialDetail110.cginc"
   sampler2D _MainTex,_SurfaceN,_SurfaceS;
+  sampler2D _VExEmission;
+  half _VExPower;
   half _Depth27,_Channel27;
-  half _ParkSurface;
+  half _ParkSurface, _YardWear;
   half4 _Tint;
   half _PassazhSky;
   half _PassazhRain;
   sampler2D _PassazhRoof92;
   #include "Indoor104.cginc"
   half _Fleet78,_Cowl116;
+  float4 _FleetStrike,_FleetAxis,_ServiceVan,_FleetMark;
+  half4 _FleetPaint;
   half _Finish104;
   half _Mix,_Cut,_Wet,_Veil,_Foliage,_Body,_Tree;
   // Match animated shadow casters to the foliage pass. One continuous wind
@@ -51,6 +63,11 @@ Shader "Passage/Local09" {
    // The colour and the thinning mask must stay on the same leaves as
    // the branch moves, also when the shadow map samples the other side.
    data.rest118=mul(unity_ObjectToWorld,v.vertex).xyz;
+   if(_ParkSurface>5.5){
+    float2 at=data.rest118.xz;
+    float sway=sin(dot(at,float2(.92,.44))+_Time.y*1.73)+.42*sin(dot(at,float2(2.34,-.6))+_Time.y*2.9);
+    v.vertex.xz+=float2(.013,.006)*sway*v.texcoord.y*v.texcoord.y;
+   }
    if (_Tree>.5 && _Foliage>.5){
     float3 p=data.rest118;
     float phase=dot(p.xz,float2(.187,.092))+_Time.y*.72;
@@ -88,6 +105,52 @@ Shader "Passage/Local09" {
   float groundBand(float2 p,float span,float hz){
    return lerp(grain78(p*hz),.5,smoothstep(.35,1.15,span*hz));
   }
+  // Continuous weathering across the separate paint batches. Both faces of
+  // the cloth and every fold of the steel sample the same stationary field.
+  void yardWear(float3 w,half rain,inout SurfaceOutputStandard o){
+   float span=max(length(ddx(w)),length(ddy(w)));
+   float2 p=float2(w.x+.733*w.z,w.y-.31*w.x+.41*w.z);
+   float wide=groundBand(p,span,1.58);
+   float pit=groundBand(p,span,8.7);
+   float grit=groundBand(p,span,53.1);
+   float fleck=.38*wide+.37*pit+.25*grit;
+   if(_YardWear>2.5){
+    // UV fading at the ridge, rain marks running towards the two hanging
+    // hems. Prevent the very light packing tarp from blowing out the bands.
+    float threadMark=groundBand(float2(w.x,w.z*.092),span,17.);
+    half hem=1.-smoothstep(2.17,2.42,w.y+.14*(threadMark-.5));
+    half dirt=smoothstep(.42,.79,fleck+.18*hem+.19*(threadMark-.5));
+    half fade=smoothstep(2.34,3.,w.y+.25*(wide-.5));
+    half3 cloth=o.Albedo/(1.+.82*max(o.Albedo.r,max(o.Albedo.g,o.Albedo.b)));
+    cloth=lerp(cloth,half3(.28,.256,.215),.11+.18*fade);
+    cloth*=.83+.24*pit+.1*(threadMark-.5);
+    o.Albedo=lerp(cloth,half3(.092,.077,.055),.41*dirt+.14*hem);
+    o.Smoothness=.042+.045*rain;
+    o.Metallic=0;
+   }else{
+    // Rain trails collect under the top rail. Forks and straps leave
+    // horizontal cuts in the lower panels, wider scars around the sill.
+    float lateral=w.x+.79*w.z;
+    float run=groundBand(float2(lateral,.076*w.y),span,19.);
+    float rail=1.-smoothstep(.028,.143,abs(w.y-2.49)+.042*(pit-.5));
+    float sill=1.-smoothstep(.11,.63,w.y+.16*(wide-.5));
+    float drag=groundBand(float2(lateral*.058,w.y+.008*pit),span,44.);
+    float cut=smoothstep(.675,.853,.67*drag+.33*wide)*smoothstep(.32,.68,pit);
+    half cargo=1.-step(1.5,_YardWear);
+    float shoulder=saturate(.88*rail+sill)*cargo;
+    float streak=smoothstep(.57,.84,run+.12*(pit-.5));
+    float scuff=smoothstep(.584,.773,fleck+.129*shoulder+.092*streak+.19*cut);
+    half rust=smoothstep(.633,.795,fleck+.122*shoulder+.078*streak);
+    half3 paint=o.Albedo*(.77+.35*wide+.086*grit);
+    paint=lerp(paint,half3(.205,.188,.149),cargo*(.07*wide+.24*sill));
+    paint*=1.-streak*(.094+.11*shoulder);
+    paint=lerp(paint,half3(.165,.131,.094),.71*scuff);
+    paint=lerp(paint,half3(.119,.042,.014)*(.49+.82*grit),rust);
+    o.Albedo=lerp(paint,half3(.273,.254,.198),cargo*cut*(1.-rust)*.59);
+    o.Smoothness=lerp(.162+.11*rain,.062,rust);
+    o.Metallic=.19*scuff*(1.-rust);
+   }
+  }
   void gardenSurface(float3 pos,half rain,inout SurfaceOutputStandard o){
    float2 p=pos.xz;
    float span=max(length(ddx(p)),length(ddy(p)));
@@ -99,23 +162,38 @@ Shader "Passage/Local09" {
    o.Smoothness=.105+.16*rain;
    if(_ParkSurface<2.5){
     float plant=smoothstep(.019,.044,pos.y+.012*(clods-.5));
-    float cover=smoothstep(.24,.69,.58*broad+.27*clods+.15*fleck);
+    float patchiness=groundBand(p+7.61,span,.45);
+    float cover=smoothstep(.35,.76,.38*patchiness+.27*broad+.25*clods+.10*fleck);
     half3 loam=lerp(half3(.083,.057,.036),half3(.195,.146,.094),.65*clods+.35*fleck);
     half3 dry=lerp(half3(.095,.106,.05),half3(.224,.211,.09),.68*clods+.32*fleck);
-    col=lerp(loam,dry,plant*(.27+.73*cover));
+    col=lerp(loam,dry,plant*(.09+.78*cover));
     if(_ParkSurface>1.5)
       col=lerp(half3(.092,.077,.061),half3(.253,.239,.201),smoothstep(.24,.74,.36*clods+.64*fleck));
     col*=.51+.39*broad+.31*fleck+.26*grit;
     o.Normal=normalize(half3((fleck-.5)*.51,(grit-.5)*.59,1.));
    }else if(_ParkSurface<3.5){
-    float2 tile=frac(p*float2(.836,1.12)+float2(.51,.21));
-    float2 dist=min(tile,1.-tile);
-    float seam=1.-smoothstep(.002,.011+span*.43,min(dist.x,dist.y));
-    float variation=hash78(floor(p*float2(.836,1.12)+float2(.51,.21)));
-    float stain=.30*broad+.31*clods+.12*variation+.19*fleck+.08*grit;
-    col=lerp(half3(.111,.102,.083),half3(.326,.314,.273),stain);
-    col*=1.-.49*seam*(1.-smoothstep(.02,.13,span));
-    o.Normal=normalize(half3((fleck-.5)*.23,(grit-.5)*.35,1.));
+    // Running bond with a stagger of half a brick and worn sand joints.
+    float2 paving=(p.x< -73.||p.x>64.?p.yx:p)*float2(5.,10.)+float2(.51,.21);
+    paving.x+=.5*fmod(abs(floor(paving.y)),2.);
+    float2 tile=frac(paving+.014*(fleck-.5))-.5;
+    float2 dist=(.5-abs(tile))*float2(.20,.10);
+    float seam=1.-smoothstep(.0008-span*.35,.0034+span*.35,min(dist.x,dist.y));
+    float resolved=1.-smoothstep(.012,.065,span);
+    float variation=hash78(floor(paving));
+    float stain=.29*broad+.19*clods+.29*lerp(.5,variation,resolved)+.15*fleck+.08*grit;
+    col=lerp(half3(.036,.035,.034),half3(.246,.239,.211),stain);
+    col*=1.-.62*lerp(.069,seam,resolved);
+    float2 slope=sign(tile)*(1.-smoothstep(.0012,.006,dist));
+    // Tactile blocks only on the two actual flush approaches, inset from the kerb.
+    float2 warning=float2(min(abs(p.x+60.5),abs(p.x-16.25)),abs(p.y+62.19));
+    if(warning.x<1.6 && warning.y<.2){
+     float2 stud=frac(warning*20.)-.5;
+     float dome=1.-smoothstep(.14,.258,length(stud));
+     slope=stud*dome*4.;
+     float panel=1.-smoothstep(.001,.003+span*.35,min(abs(frac(warning.x*2.5)-.5)*.4,.20-warning.y));
+     col=half3(.646,.409,.075)*(.39+.61*stain+.29*resolved*(dome-panel));
+    }
+    o.Normal=normalize(half3((float2(fleck,grit)-.5)*.27+slope*.32*resolved,1.));
    }else{
     // Car traffic runs east-west. Fade the old paint in wheel tracks and
     // break up its edges, keeping the underlying asphalt visible in chips.
@@ -141,6 +219,20 @@ Shader "Passage/Local09" {
    float ceiling92=tex2D(_PassazhRoof92,coverUv92).r*25.5-5.;
    half localRain92=_PassazhRain*lerp(1.,step(ceiling92,i.worldPos.y+.12),saturate(_PassazhResponse92.x));
 
+   UNITY_BRANCH if(_ParkSurface>5.5){
+    // Colour is carried by each stalk, not by a camera-facing texture.
+    half height=saturate(i.uv_MainTex.y);
+    half dry=saturate(i.uv_MainTex.x);
+    half3 green=lerp(half3(.049,.056,.014),half3(.228,.279,.067),height);
+    half3 straw=lerp(half3(.091,.059,.022),half3(.468,.343,.138),height);
+    o.Albedo=lerp(green,straw,dry)*(1.-.19*localRain92);
+    o.Smoothness=.093+.1*localRain92;
+    o.Metallic=0;
+    o.Occlusion=.65+.35*height;
+    o.Emission=Indirect129(i.worldPos,o.Albedo,o.Metallic)*o.Occlusion;
+    o.Alpha=1;
+    return;
+   }
    UNITY_BRANCH if(_ParkSurface>4.5){
     float2 at=float2(i.worldPos.x+.57*i.worldPos.z,i.worldPos.y);
     float2 finish=i.uv_MainTex;
@@ -278,7 +370,7 @@ Shader "Passage/Local09" {
     o.Metallic=metal104*(.57-.36*oxide104);
     o.Smoothness=clamp(.36+.14*metal104-.25*stain104-.12*scratch104,.13,.47);
    }
-   if (_Fleet78>.5) {
+   if (_Fleet78>.5 && _FleetStrike.w<=.01) {
     float3 w=i.worldPos;
     float2 s=float2(w.x+.713*w.z,w.y);
     float2 uv=i.uv_MainTex;
@@ -330,7 +422,7 @@ Shader "Passage/Local09" {
    o.Emission=0;
    o.Alpha=1;
    #ifndef PASSAGE_RIGID102
-     if(_Fleet78>.5 && _Fleet78<2.5){
+     if(_Fleet78>.5 && _Fleet78<1.5 && _FleetStrike.w<=.01){
     float3 pos84=i.worldPos;
     float2 s84=float2(pos84.x+.657*pos84.z,pos84.y);
     float scale84=grain78(s84*float2(12.,2.1));
@@ -372,6 +464,137 @@ Shader "Passage/Local09" {
 
 
    #endif
+   #ifndef UNITY_PASS_SHADOWCASTER
+    // LiAZ. Air intake at the back, rain tracks below the window rail,
+    // a distinct spray wake at each axle. Work on the outside skin only.
+    UNITY_BRANCH if(_FleetMark.w>7.5){
+     float3 bus=i.worldPos-_ServiceVan.xyz;
+     float bx=dot(bus.xz,_FleetAxis.xy),bz=dot(bus.xz,float2(-_FleetAxis.y,_FleetAxis.x));
+     float side=smoothstep(.98,1.21,abs(bz));
+     float skin=max(side,smoothstep(5.14,5.48,abs(bx)));
+     float2 p=float2(bx+.81*bz,bus.y+.053*bz);
+     float n=grain78(p*4.6),coat=grain78(p*float2(1.33,3.8));
+     float streak=grain78(p*float2(22.,1.16)+.31*n);
+     float grit=lerp(grain78(p*51.),.5,smoothstep(.006,.026,length(fwidth(p))));
+     float seams=smoothstep(.52,.84,.71*streak+.29*n);
+     float down=seams*smoothstep(.43,1.31,bus.y)*(1.-smoothstep(1.49,1.58,bus.y));
+     float arch=min(abs(bx+2.67),abs(bx-3.18));
+     float plume=side*(1.-smoothstep(.31,1.34,arch+.48*(n-.5)));
+     float tide=1.-smoothstep(.43,1.15,bus.y-.41*plume+.43*(coat-.5)+.28*(grit-.5));
+     float smoke=(1.-smoothstep(-5.71,-3.3,bx+.61*(n-.5)))*(.4+.56*coat);
+     float band=1.-smoothstep(.012,.07,abs(bus.y-1.42+.036*(coat-.5)));
+     float rust=smoothstep(.57,.84,.38*n+.27*seams+.35*grit+.18*band+.14*plume);
+     half3 old=o.Albedo*half3(.81,.758,.66)*(1.-.33*down-.24*seams-.66*smoke);
+     old=lerp(old,half3(.154,.111,.072)*(.47+.79*grit+.28*coat),.84*tide);
+     old=lerp(old,half3(.129,.058,.024),rust*.85);
+     float shell=skin*smoothstep(.016,.14,lum);
+     o.Albedo=lerp(o.Albedo,old,shell);
+     o.Smoothness=lerp(o.Smoothness,.099,shell*saturate(tide+smoke+.32));
+    }
+    // The local body atlas can contain rubber seals, wheel hubs and trim.
+    // Preserve those and place the scuff at the actual deformed panel.
+    UNITY_BRANCH if(_FleetStrike.w>.01){
+     float3 gap=i.worldPos-_FleetStrike.xyz;
+     float along=dot(gap.xz,_FleetAxis.xy);
+     float across=dot(gap.xz,float2(-_FleetAxis.y,_FleetAxis.x));
+     float2 sheet=float2(along+.37*across,gap.y+along*.082*_FleetAxis.w);
+     float width=max(.001,length(fwidth(sheet)));
+     float rough=grain78(sheet*float2(6.6,14.2));
+     float scrape=lerp(grain78(sheet*float2(4.,68.)),.5,smoothstep(.005,.023,width));
+     float3 damagePos=float3(along/_FleetStrike.w,gap.y/.58,across/.81);
+     float bruise=1.-smoothstep(.2,.94,length(damagePos)+.49*(rough-.5));
+     float streak=1.-smoothstep(.024,.18+width,abs(sheet.y+.079*(scrape-.5)));
+     float3 cab=i.worldPos-_ServiceVan.xyz;
+     float u=dot(cab.xz,_FleetAxis.xy);
+     float v=dot(cab.xz,float2(-_FleetAxis.y,_FleetAxis.x));
+     float h=cab.y+.022*(rough-.5);
+     float x=u/max(.1,_FleetMark.z),j=frac(_FleetMark.x);
+     float face=smoothstep(.48,.84,abs(v));
+     float bodyH=h*lerp(1.,.693,smoothstep(2.46,2.93,_FleetMark.z));
+     float2 p=float2(u+.71*v,bodyH+.25*v)+_FleetMark.xy;
+     float pattern=_FleetMark.w;
+     float cloud=grain78(p*float2(1.93,2.52));
+     float grit=lerp(grain78(p*float2(52.2,62.)),.5,smoothstep(.005,.022,width));
+     float flake=grain78(p*float2(13.6,17.92));
+     float sill=1.-smoothstep(.23,.71,bodyH+.19*(cloud-.5));
+     float arch=min(abs(x-.593),abs(x+.619));
+     // Compress broad stains in the shared donor atlas, retain creases and trim.
+     float mask=smoothstep(.013,.113,lum)*smoothstep(.18,.39,h);
+     half under=dot(tex2Dbias(_MainTex,float4(i.uv_MainTex,0.,3.2)).rgb,half3(.24,.62,.14));
+     half grey=clamp(.369+.57*lum+.41*clamp(lum-under,-.19,.21),.205,.98);
+     half3 enamel=grey*_FleetPaint.rgb;
+     float dirt=0.;
+     half3 deposit=half3(.163,.117,.073);
+     UNITY_BRANCH if(pattern<.5){
+      float top=smoothstep(.54,1.5,bodyH+.44*(cloud-.5));
+      enamel=lerp(enamel,half3(.622,.585,.491),top*(.31+.46*flake));
+      dirt=.22*sill+.61*smoothstep(.57,.89,.53*cloud+.29*grit+.18*flake)*top;
+      deposit=half3(.445,.379,.282);
+     }else if(pattern<1.5){
+      float rake=abs(x+(.58-.14*j)-.44*(bodyH-.29));
+      float fan=(1.-smoothstep(.03,.46,rake))*face;
+      float spray=.41*cloud+.24*flake+.35*grit+.32*fan+.23*sill-.34*max(0.,bodyH-.53);
+      dirt=.54*sill+.9*smoothstep(.53,.81,spray);
+      deposit=lerp(half3(.066,.041,.025),half3(.268,.204,.137),flake);
+     }else if(pattern<2.5){
+      float tracks=grain78(float2(p.x*32.+.39*flake,p.y*1.27));
+      float below=1.-smoothstep(.91,1.055,bodyH+.12*(grit-.5));
+      float bleed=smoothstep(.44,.8,.69*tracks+.31*cloud);
+      dirt=.3*sill+below*(.91*bleed+.46*smoothstep(.43,.88,grit)*bleed);
+      deposit=half3(.173,.061,.024);
+     }else if(pattern<3.5){
+      float fire=length(float2(x-.74*sign(_FleetAxis.w),bodyH-.74));
+      float scorch=fire+.58*(cloud-.5)+.24*(flake-.5);
+      dirt=1.-smoothstep(.15,.83+.4*j,scorch);
+      deposit=lerp(half3(.019,.016,.014),half3(.165,.079,.047),smoothstep(.38,.75,scorch));
+     }else if(pattern<4.5){
+      float edge=abs(u-.38*sign(_FleetAxis.w))-.51+.018*(grit-.5);
+      float repair=(1.-smoothstep(-.01,.021+width,edge))*face*(1.-smoothstep(.88,.94,bodyH));
+      enamel=lerp(enamel,grey*half3(.67,.611,.52),repair*.87);
+      dirt=(1.-repair)*(.66*sill+.63*(1.-smoothstep(.028,.21,arch))*face*(1.-smoothstep(.55,.88,bodyH)));
+     }else if(pattern<5.5){
+      float lip=bodyH-.386-.091*sin(u*3.1)-.14*cloud-.05*flake;
+      dirt=(.35+.46*grit)*(1.-smoothstep(-.006,.083,lip))+.41*(1.-smoothstep(.003,.051,abs(lip)));
+      deposit=half3(.423,.388,.322);
+     }else{
+      float trail=abs(h-.608-.12*j+.078*u+.08*(flake-.5));
+      float alongDoor=(1.-smoothstep(.019,.156,trail))*face*(1.-smoothstep(.46,.93,abs(x)));
+      dirt=.45*sill+.79*alongDoor+.73*alongDoor*smoothstep(.28,.65,scrape);
+      deposit=lerp(half3(.303,.28,.234),half3(.073,.037,.021),grit);
+     }
+     dirt=saturate(dirt*(.83+.31*cloud));
+     enamel=lerp(enamel,deposit*(.63+.55*grit+.19*rough),dirt);
+     o.Smoothness=lerp(o.Smoothness,.076,mask*dirt);
+     UNITY_BRANCH if(_ServiceVan.w>.5){
+      if(_ServiceVan.w<1.5){
+       // Old green paint worn off along a scrape below the cargo windows.
+       float drag=abs(h-.903+.053*(u-1.)+.022*(scrape-.5));
+       float score=(1.-smoothstep(.017,.051+width,drag))*saturate(.089/width);
+       score*=smoothstep(.52,.81,v)*(1.-smoothstep(.92,1.79,abs(u-.95)));
+       enamel=lerp(enamel,half3(.318,.253,.167),score*(.36+.59*rough));
+      }else if(_ServiceVan.w<2.5){
+       // Unmatched primer on the replacement bonnet and soot near the fold.
+       float bonnet=(1.-smoothstep(-2.39,-2.27,u))*smoothstep(.84,1.05,h);
+       enamel=lerp(enamel,grey*half3(.682,.651,.58),bonnet);
+       float burn=length(float2(u+2.72,v-.48))+.49*(rough-.5);
+       enamel*=.29+.71*smoothstep(.18,1.12,burn);
+      }else{
+       // Ex-passenger van, cream above the belt rail and oxide-red below.
+       float belt=1.-smoothstep(1.151-width,1.18+width,h);
+       enamel=lerp(enamel,grey*half3(.566,.194,.118),belt);
+       float rust=grain78(float2(u+v*.45,h)*float2(19.,1.4));
+       enamel*=1.-.39*smoothstep(.47,.81,rust)*smoothstep(1.24,2.1,h);
+      }
+     }
+     o.Albedo=lerp(o.Albedo,enamel,.987*mask);
+     o.Albedo*=1.-bruise*(.21+_FleetAxis.z);
+     float chip=smoothstep(.48,.82,.59*rough+.41*scrape+.32*streak);
+     half3 exposed=lerp(half3(.136,.062,.032),half3(.353,.325,.28),smoothstep(.45,.87,scrape+.17*streak));
+     o.Albedo=lerp(o.Albedo,exposed,mask*bruise*chip);
+     o.Smoothness=lerp(o.Smoothness,.099,bruise*.81);
+    }
+    UNITY_BRANCH if(_YardWear>.5)yardWear(i.worldPos,localRain92,o);
+   #endif
    // Scene-local compensation for the EFT renderer. Unity preview leaves x at zero.
    if (_PassazhResponse92.x > .5){
 
@@ -398,7 +621,7 @@ Shader "Passage/Local09" {
      half paint=step(.5,_Body);
      half cap104=(_Fleet78>1.5 && _Fleet78<2.5)?.362:lerp(.22,.275,paint);
      o.Smoothness=lerp(o.Smoothness,min(o.Smoothness,cap104),overcast);
-     if(_Fleet78>.5 && _Fleet78<2.5){
+     if(_Fleet78>.5 && _Fleet78<1.5 && _FleetStrike.w<=.01){
       // Narrow glints from steep normal-map changes are unstable at grazing
       // angles. Broaden only their specular lobe, leaving the normal intact.
       float3 normalSpan105=fwidth(o.Normal);
@@ -416,6 +639,8 @@ Shader "Passage/Local09" {
     }
     o.Occlusion=Indoor120(coverUv92,i.worldPos.y,ceiling92);
     o.Emission+=Indirect129(i.worldPos,o.Albedo,o.Metallic);
+    UNITY_BRANCH if(_VExPower>0.)
+     o.Emission+=tex2D(_VExEmission,i.uv_MainTex).rgb*_VExPower;
    }
   }
   ENDCG

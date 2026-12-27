@@ -61,20 +61,8 @@ def prepare(sdk):
     for name in ("TarkovSDK.meta", "Resources.meta"):
         shutil.copy2(src / "Assets" / name, PRJ / "Assets" / name)
     shutil.copytree(ROOT / "Assets", PRJ / "Assets", dirs_exist_ok=True)
-    shutil.copy2(ROOT / "tools/PassazhBuild.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhFeedback.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhContacts.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhYard.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhBoiler.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhLaundry.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhTyres.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhWorkshops.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhStorage.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhLoading.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhMarket.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhCargo.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhStreet.cs", PRJ / "Assets/Editor")
-    shutil.copy2(ROOT / "tools/PassazhGarden.cs", PRJ / "Assets/Editor")
+    for script in sorted((ROOT / "tools").glob("Passazh*.cs")):
+        shutil.copy2(script, PRJ / "Assets/Editor")
     materialize()
     readers = TEMP / "readers"
     readers.mkdir()
@@ -100,11 +88,30 @@ def runtime(game):
     run("dotnet", "build", "Runtime/Passage.csproj", "-c", "Release", "-p:GameRoot=" + str(game),
         "--nologo", "-v:q")
 
+def check_exits(exits):
+    walking = {"Passage_Square", "Passage_East", "Passage_Rear"}
+    vehicle = "Passage_ServiceVEx"
+    expected = walking | {vehicle}
+    require(len(exits) == read(ROOT / "Server/base.json")["exit_count"] == len(expected)
+            and {exit["Name"] for exit in exits} == expected, "Unexpected or duplicate extraction points")
+    require(expected <= read(ROOT / "Server/locale.json")["Keys"].keys(), "Missing extraction name")
+    for point in exits:
+        car = point["Name"] == vehicle
+        fields = {"Chance": 100, "ExfiltrationTime": 60 if car else 8,
+                  "PlayersCount": 4 if car else 0, "Count": 5000 if car else 0}
+        fields.update({key + "PVE": value for key, value in list(fields.items())})
+        fields.update(EntryPoints="Main", ExfiltrationType="SharedTimer" if car else "Individual",
+                      PassageRequirement="TransferItem" if car else "None",
+                      Id="5449016a4bdc2d6f028b456f" if car else "", RequirementTip="EXFIL_Item" if car else "")
+        for key, value in fields.items():
+            require(point.get(key) == value, f"Unexpected {key} for {point['Name']}")
+
 def package():
     maps = TEMP / "bundles/maps"
     export = read(maps / "passazh/sdk_export.json")
-    require(export["MapId"] == "passazh" and len(export["SpawnPointParams"]) == 11 and
-            len(export["Exits"]) == 3, "Unexpected SDK map or spawn markers")
+    require(export["MapId"] == "passazh" and len(export["SpawnPointParams"]) == 11,
+            "Unexpected SDK map or spawn markers")
+    check_exits(export["Exits"])
     export["LootSpawns"] = read(ROOT / "Server/LootSpawns.json")
     require(len({x["Id"] for x in export["LootSpawns"]}) == len(export["LootSpawns"]) == 47,
             "Unexpected or duplicate loot markers")

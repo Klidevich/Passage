@@ -86,6 +86,7 @@ public sealed class PassagePlugin:BaseUnityPlugin {
   try{
    var rainLight99=root.AddComponent<RainLight99>();
    root.AddComponent<PassageDoorways128>();
+   root.AddComponent<PassazhBossFloors>();
    Roof92.Load();
    spills=File.ReadLines(Path.Combine(LocalLibrary.dir,"wet63.tsv")).Select(line=>{
     var f=line.Split('\t').Select(v=>float.Parse(v,CultureInfo.InvariantCulture)).ToArray();
@@ -133,6 +134,7 @@ public sealed class PassagePlugin:BaseUnityPlugin {
    Logger.LogInfo(Cellar124.Install(root));
    Logger.LogInfo(Upper124.Install(root));
    Logger.LogInfo(FixturePlan130.Install(root));
+   LocalLibrary.EmergencyLighting(root);
    district93=new District93(root);Logger.LogInfo("Passazh local objects loaded, faded lights "+district93.FadedCount);
    Camera.onPreCull+=BeforeDistrict98;
    try {
@@ -174,16 +176,21 @@ public sealed class PassagePlugin:BaseUnityPlugin {
  double refresh;
  readonly Gallery116 edge116=new Gallery116();
  readonly Lens116 lens116=new Lens116();
- // The baked visibility data predates the receiving hatch and high windows.
+ // The baked visibility data predates the receiving hatch, high windows
+ // and the new openings between basement rooms and connecting tunnels.
  // Unity samples this setting before onPreCull. Keep Visibility97 active.
  static readonly Bounds StorageRoom=new Bounds(new Vector3(-20.5f,2.025f,60.5f),new Vector3(23.6f,4.05f,11.6f));
+ // Limit the exception to the affected basement level. The former solid
+ // wall of room 21 used to hide the adjacent room from most viewpoints.
+ static readonly Bounds ServiceBasement=new Bounds(new Vector3(-2,-1.48f,15.1f),new Vector3(108,2.88f,94));
  Camera storageView;
  void RestoreStorageView(){
   if(storageView)storageView.useOcclusionCulling=true;
   storageView=null;
  }
  void UpdateStorageView(Camera eye){
-  bool inside=eye&&eye.cameraType==CameraType.Game&&!eye.orthographic&&StorageRoom.Contains(eye.transform.position);
+  bool inside=eye&&eye.cameraType==CameraType.Game&&!eye.orthographic&&
+   (StorageRoom.Contains(eye.transform.position)||ServiceBasement.Contains(eye.transform.position));
   if(storageView && (eye!=storageView||!inside))RestoreStorageView();
   if(inside&&eye.useOcclusionCulling){
    storageView=eye;

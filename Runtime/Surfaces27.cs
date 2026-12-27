@@ -118,7 +118,10 @@ internal static partial class LocalLibrary {
    r.GetPropertyBlock(block);block.SetTexture("_Aggregate28",m.mainTexture);
    float weight=letter?.27f:masonry?.40f:mainPipe?.61f:wall?.219f:pipe?.44f:plank?.41f:paper?.24f:.61f;
    block.SetFloat("_Wear28",weight);
-   block.SetFloat("_Role28",masonry?-1f:key=="floor"?1f:key=="soffit"?2f:wall?3f:key=="frame"?5f:pipe?4:0);
+   // Exterior wythes only. Interior finishes and soffits share the wall material.
+   string shell=key=="skin"?r.GetComponent<MeshFilter>().sharedMesh.name:"";
+   bool kitchen=shell.StartsWith("1:")||shell.StartsWith("2:")||shell.StartsWith("r:");
+   block.SetFloat("_Role28",masonry?-1f:key=="floor"?1f:key=="soffit"?2f:kitchen?3.25f:wall?3f:key=="frame"?5f:pipe?4:0);
    if(m.HasProperty("_SurfaceN")&&m.GetTexture("_SurfaceN")){
     block.SetTexture("_StoneN28",m.GetTexture("_SurfaceN"));block.SetFloat("_Depth28",weight*(letter?.38f:masonry?.56f:.84f));
    }

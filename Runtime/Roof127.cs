@@ -63,7 +63,7 @@ internal sealed class Roof127:MonoBehaviour {
   posts++;
   Plate(center+V.up*.013f,d*.128f,V.up*.026f,n*.146f,88);
   Plate(center+V.up*.055f,d*.076f,V.up*.066f,n*.074f,105);
-  Plate(center+V.up*.493f,d*.045f,V.up*.842f,n*.046f,145);
+  Plate(center+V.up*.4325f,d*.045f,V.up*.721f,n*.046f,145);
   foreach(float sign in new[]{-1f,1f})
    Plate(center+n*(sign*.054f)+V.up*.031f,d*.017f,V.up*.011f,n*.017f,135);
  }
@@ -73,11 +73,15 @@ internal sealed class Roof127:MonoBehaviour {
    float length=(b-a).magnitude;
    var d=(b-a)/length;var n=V.Cross(d,V.up);
    var mid=(a+b)*.5f;
+   // Folded flashing follows the roof outline, below the existing railing.
+   // Terminate each run just short of the mitre to avoid coplanar caps.
+   Plate(mid+V.up*.052f,d*(length-.014f),V.up*.102f,n*.139f,78);
+   Plate(mid+V.up*.112f,d*(length-.014f),V.up*.018f,n*.17f,123);
    Plate(mid+V.up*.914f,d*(length+.018f),V.up*.052f,n*.054f,148);
    Plate(mid+V.up*.466f,d*(length+.017f),V.up*.034f,n*.032f,117);
    int count=Mathf.Max(1,Mathf.CeilToInt(length/1.94f));
-   for(int j=0;j<count;j++)Upright(a+d*(length*j/count),d,n);
-   if(i+2==data.Length && (b-Point(data,0)).sqrMagnitude>.0001f)Upright(b,d,n);
+   for(int j=0;j<count;j++)Upright(a+V.up*.121f+d*(length*j/count),d,n);
+   if(i+2==data.Length && (b-Point(data,0)).sqrMagnitude>.0001f)Upright(b+V.up*.121f,d,n);
    // One solid low-poly obstacle per straight run. Nothing above the
    // 94 cm handrail and no individual colliders on the bars or feet.
    var go=new GameObject("Roof rail "+ordinal+"."+i/2);

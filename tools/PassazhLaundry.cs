@@ -54,8 +54,7 @@ internal sealed class PassazhLaundry
         for(int i=0;i<count;i++){
             float l=a+.05f+i*pitch,r=l+pitch;
             void Pane(float lo,float hi){
-                glass.Quad(wall.At(l,lo,-.006f),wall.At(r,lo,-.006f),
-                    wall.At(r,hi,-.006f),wall.At(l,hi,-.006f),wall.n);
+                wall.Light(glass,sash,l,r,lo,hi,-.006f,lo==bar && i==count/2);
                 panes++;
             }
             Pane(bottom+.061f,bar);

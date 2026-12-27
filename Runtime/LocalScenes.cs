@@ -178,6 +178,7 @@ internal static partial class LocalLibrary {
    int drawn=0,roomsPlaced=0;
    try{
     using var files=new GameFiles(path);
+    InstallInk(root.go.transform,files);
     foreach(var level in rows.GroupBy(r=>int.Parse(r[0])).OrderBy(g=>g.Key)){
      GameSceneCache.Clear();
      var tree=GameSceneCache.Get(files,level.Key);
@@ -187,7 +188,8 @@ internal static partial class LocalLibrary {
        var node=tree.Get(long.Parse(group.Key));
        if(node==null||!(node.Name==src[2]||node.Name.StartsWith(src[2]+" (")))throw new IOException("ID mismatch "+node?.Name);
        if(!Mat4.Decompose(node.World,out _,out var up,out _))throw new IOException("unknown rotation");
-       var model=GameModelReader.Model(files,tree,node,1024);
+        var model=GameModelReader.Model(files,tree,node,1024);
+        if(src[4]=="yard"&&src[13]=="vex")LoadExtractionLamps(files,tree,node);
        if(model.Parts.Count==0)throw new IOException("no parts "+model.Error);
        foreach(var r in group){
         var host=Node(r[3]+" · "+r[2],loose.transform);
@@ -206,6 +208,7 @@ internal static partial class LocalLibrary {
    PassageClimate.Log.LogInfo($"PASSAZH ROOMS placed={roomsPlaced}/{rows.Count(q=>q[3].StartsWith("R130_",StringComparison.Ordinal))} all={drawn}/{rows.Length}");
    Debug.Log("PASSAGE_REFS placed="+drawn+"/"+rows.Length+" meshes="+geo.Count+" textures="+maps.Count+" hidden="+muted.Count);
    PassageClimate.Log.LogInfo($"PASSAZH YARD linked={yardBuilt}/{yardCount} leaves={yardLeaves} lamps={yardLamps}");
+   PassageClimate.Log.LogInfo($"PASSAZH ROOF main={roofSurfaces}/7");
    PassageClimate.Log.LogInfo($"PASSAZH BOILER surfaces={plantSurfaces}/7");
    PassageClimate.Log.LogInfo($"PASSAZH LAUNDRY surfaces={laundrySurfaces}/7");
    PassageClimate.Log.LogInfo($"PASSAZH TYRES surfaces={tyreSurfaces}/8");
@@ -388,6 +391,23 @@ internal static partial class LocalLibrary {
     return;
    }
    if(tag=="under46" && WestPaving(centre.x,centre.z))return;
+   // The court now has a clipped lawn and trodden paths. Retain the old
+   // understorey only around the perimeter and inside the raised beds.
+   if((tag=="under46" || tag=="brush" || (tag=="yard" && row[13]=="plant")) &&
+      centre.z<5f && centre.y<.05f && centre.y>-.2f){
+    float dx=centre.x+15,dz=centre.z-5,r2=dx*dx+dz*dz;
+    if(r2>8.5f*8.5f && r2<27f*27f){
+     if(row[2]=="ash_bush01"){
+      // Remove the inner half of paired thickets and open up the chess table.
+      if(tag=="brush" || row[3].StartsWith("Garden_037_") || row[3].StartsWith("Garden_041_") ||
+         row[3].StartsWith("Garden_044_") || row[3].StartsWith("Garden_046_"))return;
+      sz=Vector3.Scale(sz,new Vector3(.84f,.72f,.84f));
+     }else{
+      if(r2<22.5f*22.5f)return;
+      sz.y=Mathf.Min(sz.y,.186f);
+     }
+    }
+   }
    var paintTag=tag=="yard"&&row[13]=="parkTree"?"birch":tag;
    if(tag=="yard"&&row[13]=="plant")paintTag=row[2]=="ash_bush01"?"brush":"under46";
    var local=Node("pose",obj.transform);
@@ -408,10 +428,11 @@ internal static partial class LocalLibrary {
     piece.AddComponent<MeshFilter>().sharedMesh=mesh;
     var rr=piece.AddComponent<MeshRenderer>();rr.shadowCastingMode=ShadowCastingMode.TwoSided;
     var paint=Enumerable.Range(0,mesh.subMeshCount).Select(m=>Paint(part.Materials.ElementAtOrDefault(m),paintTag,row[2])).ToArray();
-    if(tag=="yard"&&(row[13]=="coach"||row[13]=="parked"))
+    if(tag=="yard"&&(row[13]=="coach"||row[13]=="parked"||row[13]=="vex"))
      WorkshopFinish(paint,rr,false,true);
     else if(tag=="yard"&&(row[13]=="service"||row[13]=="overhaul"||row[13]=="bodywork"))
      WorkshopFinish(paint,rr,row[13]!="service");
+    else if(StreetVehicle.IsMatch(tag))WorkshopFinish(paint,rr,false,true,panesOnlyMode:true);
     rr.sharedMaterials=paint;
    }
    var filters=local.GetComponentsInChildren<MeshFilter>();
@@ -434,6 +455,10 @@ internal static partial class LocalLibrary {
    var forward=up*axis;
    var yaw=Mathf.Rad2Deg*Mathf.Atan2(forward.z,forward.x);
    local.transform.localRotation=Quaternion.AngleAxis(yaw,Vector3.up)*up;
+   // The Dorms V-Ex rig has +Z forward. Keep its suspension level here,
+   // independent of the slope of the Customs extraction road.
+   bool ride=tag=="yard"&&row[13]=="vex";
+   if(ride)local.transform.localRotation=Quaternion.AngleAxis(90,Vector3.up);
    Bounds VertexBounds(){
     Bounds bound=default;
     bool first=true;
@@ -449,7 +474,7 @@ internal static partial class LocalLibrary {
    var bound=paintTag=="birch"||paintTag=="conifer"?Extent():VertexBounds();
    var size=bound.size;
    if(Mathf.Min(size.x,size.y,size.z)<.001f||float.IsNaN(size.x+size.y+size.z)||float.IsInfinity(size.x+size.y+size.z))throw new IOException("invalid dimensions");
-   Vector3 scale=new Vector3(sz.x/size.x,sz.y/size.y,sz.z/size.z);
+   Vector3 scale=ride?Vector3.one:new Vector3(sz.x/size.x,sz.y/size.y,sz.z/size.z);
    // These source poses were leaning against scenery. Rest the shoe on
    // its sole and turn the fabric onto its broad side before fitting to
    // the original floor anchor. Leave draped towels on furniture alone.
@@ -495,6 +520,14 @@ internal static partial class LocalLibrary {
    local.transform.localPosition=-centreLocal;
    obj.transform.localScale=scale;obj.transform.localRotation=Quaternion.Euler(0,F(8),0);obj.transform.localPosition=centre;
    if(tag=="yard")FitYard(obj,row,sz);
+   if(row[2]=="pork_head" && row[1]=="65664" && row[3].StartsWith("Watch_",StringComparison.Ordinal)){
+    var g=obj.transform;
+    // The original prop rests on the back of its neck. Pitch its snout
+    // forward about the middle, keeping the collar embedded in the base.
+    g.RotateAround(g.position+Vector3.up*(sz.y*.5f),g.forward,43f);
+   }
+   if(row[2]=="Corpse_Usec_var_02" && row[3].StartsWith("Watch_",StringComparison.Ordinal))SeatedGuest(obj.transform,filters);
+   if(row[3]=="Late82_13" && row[2]=="Corpse_Civilian_02")RestOnTable(obj.transform,filters);
    if(row[3]=="V19_b:35_0663" && row[2]=="Toilet_brush_1"){
     // Keep cleaning equipment with the adjacent bucket, away from the swing.
     obj.transform.localScale=Vector3.Scale(scale,new Vector3(.69f,.81f,.69f));
@@ -533,6 +566,12 @@ internal static partial class LocalLibrary {
    Crush84(filters,obj.transform,size,row[3]);
    Settle92(filters,obj.transform,size,row[3]);
    if(row[2].Contains("VAZ_2109"))GroundCar93(filters,obj.transform,F(6),row[3]);
+   FleetWear(filters,obj.transform,size,row);
+   if(row[2]=="Ford_Focus_closed_off")FocusLenses(filters,obj.transform,size);
+   if(tag=="yard"&&row[13]=="vex"){
+    Contact09(obj.transform,size,.016f/scale.y);
+    obj.AddComponent<PassazhRide>().Install(extractionLamps);
+   }
    if(row[3]=="P117_b:02-03"&&row[2]=="cardboard_box"){
     // Close the sagging lid under the folded towel. Keep the deck and
     // leading edges fixed, with a slight crease at the taped seam.

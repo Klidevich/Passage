@@ -76,12 +76,39 @@ internal static class PassazhFeedback
         rr.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
+    // The local model loader aligns a resting drum's long axis with X before
+    // applying yaw. Keep the two flat ends and the round cross-section in both
+    // poses. The anchor is at ground level, not on the centre of the barrel.
+    internal static bool Drum(GameObject obj, string model, V size)
+    {
+        bool resting=model=="Beer_Barrel" || model=="Beer_barrel_01";
+        if(!resting && model!="barrel_metal_1" && model!="barrel_plastic1" &&
+            model!="Beer_barrel_01_blue" && model!="Metal_barrel_04_closed_old_green" &&
+            model!="Metal_barrel_04_closed_old_blue")return false;
+
+        const int N=20;
+        var v=new V[N*2];
+        var idx=new List<int>(12*(N-1));
+        for(int j=0;j<N;j++){
+            float a=2*Mathf.PI*j/N;
+            float c=Mathf.Cos(a),z=Mathf.Sin(a)*size.z*.5f;
+            v[j]=resting ? new V(-size.x*.5f,(1-c)*size.y*.5f,z) : new V(size.x*.5f*c,0,z);
+            v[j+N]=v[j]+(resting ? V.right*size.x : V.up*size.y);
+            int k=(j+1)%N;
+            idx.AddRange(new[]{j,j+N,k,k,j+N,k+N});
+            if(j>0 && k!=0)idx.AddRange(new[]{0,j,k,N,k+N,j+N});
+        }
+        var mesh=new Mesh{name="Drum "+obj.name,vertices=v,triangles=idx.ToArray()};
+        obj.AddComponent<MeshCollider>().sharedMesh=PassazhContacts.Save(mesh);
+        return true;
+    }
+
     static void Props(Transform[] scene)
     {
         var models=new HashSet<string>{
             "Box_plastic_01","Box_opened_07","cardboard_box","Cardboard_box_broken_02",
             "Cardboard_box_broken_03","barrel_metal_1","barrel_plastic1","Beer_barrel_01_blue",
-            "Beer_Barrel","locker_close"
+            "Beer_Barrel","Metal_barrel_04_closed_old_green","Metal_barrel_04_closed_old_blue","locker_close"
         };
         var data=Path.GetFullPath(Path.Combine(Application.dataPath,"../../../Data"));
         var rows=new[]{"anchors63.tsv","scene-links.tsv"}.SelectMany(name=>File.ReadLines(Path.Combine(data,name)))
@@ -102,24 +129,13 @@ internal static class PassazhFeedback
             float F(int i)=>float.Parse(r[i],CultureInfo.InvariantCulture);
             V pos=new V(F(5),F(6),F(7)), size=new V(F(9),F(11),F(10));
             bool drum=r[2].IndexOf("barrel",StringComparison.OrdinalIgnoreCase)>=0;
+            // RoomFurniture130 builds these contacts later in the same scene.
+            if(drum && r[3].StartsWith("R130_",StringComparison.Ordinal))continue;
             bool plastic=r[2]=="Box_plastic_01"||r[2]=="barrel_plastic1";
             var mat=plastic ? MaterialType.Plastic :
                 (drum||r[2]=="locker_close") ? MaterialType.MetalThin : MaterialType.Cardboard;
             var obj=Solid(parent,"Stock "+r[3],pos,Quaternion.Euler(0,F(8),0),mat);
-            if(drum && Mathf.Max(size.z,size.x)<size.y*1.1f){
-                // A flat-topped prism avoids catching players on square corners.
-                const int N=12;
-                V[] v=new V[N*2];var idx=new List<int>();
-                for(int j=0;j<N;j++){
-                    float a=2*Mathf.PI*j/N;
-                    v[j]=new V(size.x*.5f*Mathf.Cos(a),0,size.z*.5f*Mathf.Sin(a));
-                    v[j+N]=v[j]+V.up*size.y;
-                    int k=(j+1)%N;
-                    idx.AddRange(new[]{j,j+N,k,k,j+N,k+N});
-                    if(j>0 && k!=0)idx.AddRange(new[]{0,j,k,N,k+N,j+N});
-                }
-                var mesh=new Mesh{name="Drum "+r[3],vertices=v,triangles=idx.ToArray()};
-                obj.AddComponent<MeshCollider>().sharedMesh=PassazhContacts.Save(mesh);
+            if(Drum(obj,r[2],size)){
                 drums++;
             }else{
                 var box=obj.AddComponent<BoxCollider>();

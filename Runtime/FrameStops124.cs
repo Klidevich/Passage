@@ -134,10 +134,13 @@ internal sealed class FrameStops124 : MonoBehaviour {
   // Keep the frame geometry, its vertex layout and its existing users
   // untouched. Build the additions once per material and spatial cell.
   var groups=new Dictionary<(Material material,int layer,int x,int z),Trim>();
-  int skipped=0,n=0;
+  int skipped=0,n=0,replaced=0;
    foreach(var f in root.GetComponentsInChildren<MeshFilter>(false)){
     var src=f.sharedMesh;
     if(!src||!cuts.TryGetValue(src.name,out var fit))continue;
+    // The full replacement sashes already have their own retaining beads.
+    // Old strips project several centimetres into their clear aperture.
+    if(Windows126.ReplacesStops(src.name)){replaced++;continue;}
     var mid=fit.World(new V((fit.a+fit.d)*.5f,(fit.lo+fit.hi)*.5f,0));
     if(src.vertexCount!=fit.count||src.subMeshCount!=1||!src.isReadable||
        !f.TryGetComponent<MeshRenderer>(out var r)||!r.enabled||r.forceRenderingOff||
@@ -157,7 +160,7 @@ internal sealed class FrameStops124 : MonoBehaviour {
    go.AddComponent<MeshFilter>().sharedMesh=mesh;
    go.AddComponent<MeshRenderer>().sharedMaterial=pair.Key.material;
   }
-  return $"FrameStops124 frames={n}/{cuts.Count} strips={n*2} skipped={skipped} groups={groups.Count}";
+  return $"FrameStops124 frames={n}/{cuts.Count-replaced} strips={n*2} rebuilt={replaced} skipped={skipped} groups={groups.Count}";
  }
  sealed class Trim {
   readonly List<V> vertices=new List<V>(160);

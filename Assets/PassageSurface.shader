@@ -14,6 +14,8 @@ Shader "Passage/Faceted"
   _Depth28 ("Detail relief",Float)=0
   _Role28 ("Facing",Float)=0
   _Slab126 ("Outside paving / garage",Float)=0
+  _StairStone ("Public stair finish",Float)=0
+  _YardPaving ("Street floor number",Float)=0
   _Finish47 ("Weathering class",Float)=0
   _Gain ("Normal strength",Range(0,2))=.72
  }
@@ -34,6 +36,7 @@ Shader "Passage/Faceted"
   sampler2D _Aggregate28,_StoneN28;
   half _Wear28,_Depth28,_Role28;
   half _Slab126;
+  half _YardPaving,_StairStone;
   half _Fragile, _Finish47;
   half _PassazhSky;
   half _PassazhRain;
@@ -72,6 +75,130 @@ Shader "Passage/Faceted"
   // Fade a world-locked octave to its mean once it spans less than a pixel.
   float band126(float2 p,float span,float hz){
    return lerp(noiseP(p*hz),.5,smoothstep(.32,1.14,span*hz));
+  }
+  // Local coordinates match the three shaded sitting areas in PassazhCourt.
+  // Gradually lose grass colour towards seats and footsteps on the SAME surface.
+  float gardenTread(float2 rel,float2 axis,float4 bay,float shoulder){
+   float2 d=float2(dot(rel,axis),dot(rel,float2(-axis.y,axis.x))*sign(shoulder));
+   float2 seat=(d-bay.xy)/bay.zw;
+   float path=abs(d.x-bay.x-shoulder*saturate((bay.y-d.y)/bay.w));
+   return min((length(seat)-1.)*bay.w,max(path-.28,abs(d.y-bay.y*.5)-bay.y*.5));
+  }
+  // Distances in metres. Only modify the diffuse surface below the rain pass.
+  half3 yardPaving(float2 p,float span,half3 baseTint){
+   half id=_YardPaving;
+   half3 result=baseTint;
+   float grit=band126(p,span,21.)-.5;
+   float dirt=band126(p,span,1.58)-.5;
+   UNITY_BRANCH if(id>=18. && id<=23.){
+    // Mature birch beds, then the narrow bitumen paths under the galleries.
+    float2 rel=p-float2(-15.,5.);
+    float ring=length(rel);
+    float broad=band126(p+7.,span,.51)-.5;
+    float width=min(abs(dot(rel,float2(.122,-.993))),
+                    abs(.857*abs(rel.x)+.515*rel.y));
+    if(id<=20.){
+     float worn=min(gardenTread(rel,float2(-.99255,-.12187),float4(16.9,3.50,1.94,1.19),.43),
+                min(gardenTread(rel,float2(-.51504,-.85717),float4(18.3,4.75,1.53,1.61),-.89),
+                    gardenTread(rel,float2(.51504,-.85717),float4(21.3,3.55,1.86,1.19),-.70)));
+     float mottling=.44*dirt+.17*grit+.29*broad;
+     float shoulder=smoothstep(-.47,.69,worn+mottling);
+     float grass=smoothstep(-.46,.32,broad+mottling)*(.14+.86*shoulder);
+     grass*=smoothstep(-.17,.71,min(min(27.-ring,ring-8.),width-1.82)+.43*mottling);
+     float grain=band126(p+31.,span,58.)-.5;
+     result=lerp(half3(.146,.111,.067),half3(.105,.122,.049),grass);
+     result*=.99+.39*grit+.24*grain+.31*dirt+.25*broad;
+    }else{
+     float edge=smoothstep(1.47,1.94,width+.29*dirt+.14*grit);
+     float split=abs(frac((ring+.27*dirt+.082*grit)*.192)-.5);
+     float crack=(1.-smoothstep(.001,.008+.17*span,split))*saturate(.07/max(.001,span));
+     result=lerp(half3(.095,.089,.079),half3(.131,.097,.058),edge);
+     result*=.97+.39*grit+.26*dirt+.18*broad-.41*crack;
+    }
+   }else if(id==10.||id==11.||id==14.||id>=24.){
+    // Truck aprons use long precast panels. Smaller, warmer concrete bays
+    // under the parts stalls with a worn central service aisle.
+    bool market=id==14.;
+    float2 pitch=market?float2(3.4,3.):id==11.?float2(5.,4.):float2(6.,3.);
+    float2 grid=(p-(market?float2(30.,-37.):id==11.?float2(-5.,18.):float2(-66.,13.)))/pitch;
+    float slab=noiseP(floor(grid)*3.17)-.5;
+    float2 edges=(.5-abs(frac(grid)-.5))*pitch;
+    float edge=min(edges.x,edges.y);
+    float cut=(1.-smoothstep(.007,.027+.66*span,edge))*saturate(.034/max(span,.001));
+    float spall=1.-smoothstep(.015,.107,edge+.09*grit+.08*dirt);
+    float stain=market?smoothstep(1.3,4.,abs(p.y+22.)):smoothstep(.09,.48,dirt+.26*grit);
+    half3 aggregate=market?half3(.145,.116,.087):half3(.149,.142,.124);
+    result=(baseTint*.84+aggregate*.37)*(1.+.27*slab+.19*grit+.15*dirt-.19*stain)
+      *(1.-.54*cut-.21*spall);
+   }else{
+   // Follow each road axis. Do not lay a stripe or a track over the paint.
+   float2 local=id==17.?p.yx-float2(0.,70.5):p-float2(0.,id==9.?42.:id==13.?-52.:id==15.?-47.:-69.);
+   float lane=id==13.?1.37:id==16.?2.42:id==15.?0.:1.91;
+   float track=abs(abs(abs(local.y)-lane)-.81+.08*dirt);
+   float wheel=1.-smoothstep(.065,.34+span,track);
+   // Saw-cut repairs with rough edges and irregular spacing along each lane.
+   float2 block=(local+float2(4.,0.))/float2(11.,4.);
+   float seed=noiseP(floor(block)*7.31+12.);
+   float2 box=abs((frac(block)-float2(.26+.47*seed,.68-.36*seed))*float2(11.,4.))
+     -float2(.62+1.53*seed,.44+.39*seed);
+   float rim=max(box.x,box.y)+.11*dirt+.05*grit;
+   float repair=(1.-smoothstep(-.02,.04+span,rim))*smoothstep(.48,.57,seed);
+   half3 bitumen=id==9.?half3(.89,.84,.795):id==13.?half3(1.06,1.01,.944):half3(.94,.965,.981);
+   result=baseTint*bitumen*(1.+.21*grit+.14*dirt-wheel*(.15+.19*dirt)-.32*repair);
+   UNITY_BRANCH if(id==9.){
+    // Utility trench crossing both lanes, with sealed saw cuts at each
+    // shoulder. Leave worn asphalt showing through the older infill.
+    float joint=min(abs(local.x+31.7+.033*local.y)-.56,
+                    abs(local.x-22.6-.046*local.y)-.82)+.046*dirt+.023*grit;
+    float fill=1.-smoothstep(-.032,.044+span,joint);
+    float tar=(1.-smoothstep(.011,.042+.49*span,abs(joint)))*saturate(.07/max(.001,span));
+    result=lerp(result,baseTint*half3(.641,.637,.605)*(1.+.42*grit+.22*dirt-.13*wheel),fill);
+    // Dirt accumulates at the shoulders. The three maintenance covers
+    // share one underground alignment south of the centreline.
+    float lip=smoothstep(3.03,3.83,abs(local.y)+.27*dirt+.14*grit);
+    float lateral=min(abs(local.x+53.7),min(abs(local.x+8.1),abs(local.x-34.85)));
+    float halo=length(float2(lateral,local.y+1.69))+.067*dirt+.024*grit;
+    float collar=1.-smoothstep(.475,.55+span,halo);
+    result*=1.-.33*tar-.28*collar;
+    result=lerp(result,result*half3(1.09,.93,.76),lip*saturate(.72+dirt+.31*grit));
+    // Two metres on, four off, with bare bitumen where the trench was
+    // patched after painting. Stop before the eastern intersection.
+    float dash=abs(frac((local.x+74.)/6.)-.5)*6.-1.;
+    float edge=max(dash,abs(local.y)-.055)+.026*grit+.035*dirt;
+    float aa=clamp(.65*span,.006,.12);
+    float mark=(1.-smoothstep(-aa,aa,edge))*saturate(.11/max(.001,span));
+    float wear=saturate(.55+.98*dirt+.82*grit);
+    mark*=smoothstep(-75.,-73.,local.x)*(1.-smoothstep(61.,63.,local.x));
+    result=lerp(result,half3(.377,.354,.287),mark*wear*(1.-fill)*(1.-.84*repair));
+   }
+   }
+   return result;
+  }
+  // r:07 uses 600 mm precast flags. The joints, chipped lips and water
+  // use the same coordinates, including on the cut flags at either end.
+  void terracePaving47(float2 p,float span,half rain,inout SurfaceOutputStandard o){
+   float2 grid=(p-float2(-15.,-37.))/.60;
+   float2 sides=(.5-abs(frac(grid)-.5))*.60;
+   float edge=min(sides.x,sides.y);
+   float tile=noiseP(floor(grid)*3.17)-.5;
+   float age=band126(p,span,.81)*.61+band126(p,span,3.8)*.39;
+   float grain=band126(p,span,37.)-.5;
+   float chip=band126(p,span,12.7);
+   float lip=edge-.013*smoothstep(.57,.86,chip+grain*.25);
+   float joint=(1.-smoothstep(.003,.007+span*.65,lip))*saturate(.014/max(span,.001));
+   float bevel=(1.-smoothstep(.006,.019+span*.4,lip))*saturate(.038/max(span,.001));
+   // Existing broken outlet r:07-01 and the low side of the crescent.
+   float drain=length((p-float2(-7.20,-34.60))*float2(1.,1.4));
+   float rim=42.-length(p-float2(-15.,5.));
+   float runoff=max(1.-smoothstep(.32,1.35,drain+.32*(age-.5)),1.-smoothstep(.10,.71,rim+.21*(chip-.5)));
+   float stain=smoothstep(.46,.79,age+.13*grain+.24*runoff);
+   float wet=saturate(rain*2.35)*smoothstep(.40,.81,age+.20*joint+.34*runoff);
+   half3 flag=lerp(half3(.253,.225,.188),half3(.122,.108,.088),stain);
+   flag*=1.+tile*.19+grain*.23+.10*(chip-.5);
+   o.Albedo=flag*(1.-.56*joint-.15*bevel-.17*runoff-.23*wet);
+   o.Metallic=0;
+   o.Smoothness=.147+.038*tile+.28*wet;
+   o.Normal=normalize(half3(o.Normal.xy*(.32-.23*wet),o.Normal.z));
   }
   struct Input { float3 worldPos; float2 uv_MainTex; float4 color:COLOR; float facing:VFACE; float2 irradianceUv92; };
   void vertTone92(inout appdata_full v,out Input data) {
@@ -308,19 +435,23 @@ Shader "Passage/Faceted"
    float fleck46=noiseP(soil46*.125)*.52+noiseP(soil46*.39)*.3+noiseP(soil46*1.6)*.18;
    o.Albedo*=lerp(half3(.33,.31,.29),half3(.97,.91,.72),smoothstep(.24,.73,fleck46));
   }
-    // Mineral-surfaced felt on the main roofs. Areas exposed to feet stay more polished.
-  UNITY_BRANCH if(_Finish47>.5 && _Finish47<2.5 && (i.worldPos.y>8.88 || (_Finish47<1.5 && i.worldPos.y>4.18))){
+  // The actual roof decks top out at 8.90. Their soffits are at 8.74.
+  bool roofDeck47=_Slab126>3.5 && abs(i.worldPos.y-8.90)<.04;
+  UNITY_BRANCH if(roofDeck47 && _Slab126>4.5){
+   terracePaving47(i.worldPos.xz,span126,localRain92,o);
+  }else if(roofDeck47 || (_Finish47>.5 && _Finish47<2.5 && (i.worldPos.y>8.88 || (_Finish47<1.5 && i.worldPos.y>4.18)))){
+   // Mineral-surfaced felt on the main roofs.
    float2 xz=i.worldPos.xz;
-   float t47=noiseP(xz*.87)*.51+noiseP(xz*4.77)*.28+noiseP(xz*13.4)*.21;
+   float t47=band126(xz,span126,.87)*.51+band126(xz,span126,4.77)*.28+band126(xz,span126,13.4)*.21;
    float s47=noiseP(xz*.112+12.)*.66+noiseP(xz*.415)*.34;
    float2 strips=xz*float2(.989,.123)+float2(.0028,.0031)*(t47-.42);
    strips.y+=frac(floor(strips.x)*.617);
    float2 edge=min(frac(strips),1-frac(strips))/float2(.989,.123);
-   float aa47=max(.003,fwidth(xz.x)+fwidth(xz.y));
+   float aa47=max(.003,span126);
    float seam47=(1-smoothstep(.011,.013+aa47,min(edge.x,edge.y)))*saturate(.084/aa47);
    float pitch47=step(1.5,_Finish47);
    float patch47=smoothstep(.155,.79,.47*s47+.53*t47);
-   float grit47=noiseP(xz*79);
+   float grit47=band126(xz,span126,79.);
    half3 shingle=lerp(half3(.060,.061,.065),half3(.274,.261,.232),patch47);
    float damp47=1.-smoothstep(.386,.469,s47*.718+.192*t47+.09*grit47);
    o.Albedo=lerp(shingle*(.77+.39*grit47),o.Albedo*(.28+.47*s47),lerp(.24,.54,pitch47));
@@ -332,6 +463,24 @@ Shader "Passage/Faceted"
    o.Albedo=lerp(o.Albedo,half3(.30,.231,.172)*(.59+grit47*.82),peel73*.7);
    o.Albedo*=1.-.56*crumbled*peel73;
    o.Smoothness=lerp(o.Smoothness,.126,peel73*.86);
+   UNITY_BRANCH if(roofDeck47){
+    // Occasional patches of newer felt, heat-sealed along the four edges.
+    float roll=noiseP(floor(strips)*2.71);
+    float2 cut=abs((frac(strips)-float2(.5,.23+.49*frac(roll*9.)))/float2(.989,.123))
+               -float2(.375,.43+.92*frac(roll*6.));
+    float cutEdge=max(cut.x,cut.y)+.045*(t47-.5);
+    float repaired=smoothstep(.771,.81,roll);
+    float patch=repaired*(1.-smoothstep(-.012,.012+aa47,cutEdge));
+    float tar=repaired*(1.-smoothstep(.016,.043+aa47,abs(cutEdge)))*saturate(.073/aa47);
+    // Water marks along the curved parapet and at the two service drains.
+    float arc=abs(length(xz-float2(-15.,5.))-42.);
+    float outlet=min(length(xz-float2(6.36,5.14)),length(xz-float2(19.22,9.85)));
+    float low=min(xz.y<5.?arc:20.,outlet*.52)+.31*(t47-.5);
+    float trail=1.-smoothstep(.08,.72,low);
+    o.Albedo=lerp(o.Albedo,half3(.078,.077,.074)*(.63+.44*t47+.25*grit47),patch);
+    o.Albedo*=(.91+.17*roll)*(1.-.43*tar-.31*trail);
+    o.Smoothness=lerp(o.Smoothness,.18+.14*localRain92,patch);
+   }
    o.Normal=normalize(lerp(o.Normal,half3(.018*(grit47-.49),.01*(t47-.4),i.facing>0?1:-1),.31+.62*damp47));
   }
   if(_Finish47>2.5 && _Finish47<3.5){
@@ -696,6 +845,40 @@ Shader "Passage/Faceted"
               (1.-smoothstep(.025,.065,width122))*((grain122-.5)*.37+(split121-.5)*.30);
     o.Smoothness=min(o.Smoothness,.175);
    }
+   // Lay one continuous bond around the long curved frontage and gallery.
+   // A diagonal world projection collapses the bond on the west return.
+   UNITY_BRANCH if(_Role28>3.2 && _Role28<3.3 && wallFacing108<.43){
+    float2 radial=site84.xz-float2(-15.,5.);
+    float radius=length(radial);
+    float u=site84.x-site84.z;
+    if(radial.y<.03 && (abs(radius-42.)<.08 || abs(radius-27.)<.08))
+     u=(radius>35.?42.:27.)*atan2(radial.x,-radial.y);
+    float2 face=float2(u,site84.y);
+    float scale=max(length(ddx(face)),length(ddy(face)));
+    float grain=.53*band126(face,scale,3.8)+.31*band126(face,scale,17.)+.16*band126(face,scale,92.);
+    float2 bed=face*float2(1./.26,1./.076);
+    bed+=.052*(grain-.5);
+    bed.x+=.5*floor(bed.y);
+    float clay=noiseP(floor(bed)*8.71+3.33);
+    float2 rim=frac(bed)-.5;
+    float2 gap=(.5-abs(rim))*float2(.26,.076);
+    float jointWidth=.002+scale*.37;
+    float dist=min(gap.x,gap.y);
+    float joint=1.-smoothstep(.004-jointWidth,.004+jointWidth,dist);
+    float resolve=1.-smoothstep(.013,.052,scale);
+    float bloom=band126(face+2.74,scale,.65);
+    float rain=band126(face*float2(4.,.21),scale,1.);
+    float toe=1.-smoothstep(.5,1.8,site84.y+.4*grain);
+    float soot=(.83+.28*rain-.16*toe)*(.78+.36*grain);
+    half3 fire=lerp(half3(.184,.063,.029),half3(.469,.216,.096),.47+resolve*(clay-.47));
+    half3 bond=lerp(fire,half3(.333,.293,.236),lerp(.151,joint,resolve))*soot;
+    float whitewash=smoothstep(.651,.745,.67*bloom+.33*grain+.07*rain);
+    float weight=(1.-.77*whitewash)*smoothstep(.39,.414,site84.y);
+    o.Albedo=lerp(o.Albedo*lerp(.58,1.,step(.398,site84.y)),bond,weight);
+    half2 bevel=sign(rim)*(1.-smoothstep(.004,.012,gap))*resolve;
+    o.Normal=normalize(half3(o.Normal.xy*.69+weight*bevel*.38,o.Normal.z));
+    o.Smoothness=lerp(o.Smoothness,.092+.147*localRain92,weight);
+   }
    o.Emission=0;
    o.Alpha=1;
 
@@ -766,25 +949,13 @@ Shader "Passage/Faceted"
      if(_PassageTest97.x<.5){
       diffuse94*=.71;
      }
+     UNITY_BRANCH if(groundSlab && _YardPaving>.5){
+      half finish=_YardPaving>=18. && _YardPaving<=23.?1.:sky94*(1.-basin94);
+      o.Albedo=lerp(o.Albedo,yardPaving(pavement94,span126,o.Albedo),finish);
+     }
      o.Albedo*=lerp(1.,diffuse94,sky94);
      o.Smoothness=lerp(savedGloss94,o.Smoothness*(1.-_PassageTest97.z),sky94);
      o.Metallic=lerp(savedMetal94,o.Metallic,sky94);
-    }
-    // The terrace is one tiled surface. Let water collect in its joints
-    // instead of stacking translucent patches above the tiles.
-    UNITY_BRANCH if(abs(i.worldPos.y-8.90)<.016 && ceiling92<=i.worldPos.y+.12 && i.worldPos.x> -33.45 && i.worldPos.x<3.45 && i.worldPos.z> -37.05 && i.worldPos.z< -22.81){
-     float2 p97=i.worldPos.xz;
-     float2 gap97=abs(frac(p97*1.66667+.5)-.5);
-     float patch97=noiseP(p97*.81)*.44+noiseP(p97*2.6)*.27+noiseP(p97*5.3)*.14+noiseP(p97*13.9)*.08;
-     float range97=length(fwidth(p97));
-     float joints97=(1.-smoothstep(.0,.052+range97,min(gap97.x,gap97.y)))*(1.-smoothstep(.02,.17,range97));
-     half rain97=saturate(localRain92*2.35);
-     half wet97=smoothstep(.43,.69,patch97+.092*joints97)*rain97;
-     half depth97=smoothstep(.61,.76,patch97+.048*joints97)*rain97;
-     o.Albedo*=(.73-.12*wet97-.04*depth97);
-     o.Metallic=0;
-     o.Smoothness=lerp(min(o.Smoothness,.204)+wet97*.144,lerp(.59,.38,smoothstep(.02,.12,range97)),depth97);
-     o.Normal=normalize(lerp(o.Normal,half3(0,0,i.facing>0?1:-1),.85*depth97));
     }
     if(_Slab126>.5){
      // One opaque surface owns the height, dirt and reflection. No
@@ -812,6 +983,57 @@ Shader "Passage/Faceted"
       o.Smoothness=lerp(o.Smoothness,.32+.087*warp,core);
       o.Normal=normalize(half3(o.Normal.xy*(1.-.79*core),o.Normal.z));
      }
+    }
+    // Rusty seepage on basement concrete. Keep the tiled bath wing, stair
+    // finishes and upper slabs dry. World metres join the separate bays.
+    UNITY_BRANCH if(_Role28>.5 && _Role28<1.5 && _StairStone<.5 &&
+                    abs(i.worldPos.y+2.6)<.014 && i.worldPos.z> -19.25){
+     float2 cellPos=i.worldPos.xz;
+     float cellWarp=band126(cellPos+13.,span126,1.53)-.5;
+     float cellGrit=band126(cellPos,span126,18.3)-.5;
+     float2 cellBed=cellPos+float2(.37,-.29)*cellWarp;
+     float cellDrain=band126(cellBed,span126,.36);
+     float cellSilt=band126(cellBed,span126,4.27)-.5;
+     float cellBasin=.65*cellDrain+.35*band126(cellBed+5.,span126,.85)
+                     +.17*cellWarp+.102*cellSilt+.056*cellGrit;
+     // Narrow broken rivulets lead away from the large damp patches.
+     float2 cellRun=cellBed*float2(.34,3.8);
+     if(cellPos.x>5.)cellRun=cellBed.yx*float2(.56,4.2);
+     float cellVein=band126(cellRun,span126,1.)+.14*cellSilt+.075*cellGrit;
+     float cellReach=smoothstep(-19.25,-17.35,cellPos.y);
+     float cellFlow=smoothstep(.70,.82,cellVein)*smoothstep(.41,.70,cellDrain)
+                   *smoothstep(.0,.85,abs(cellPos.x-5.));
+     float cellFilm=max(smoothstep(.49,.67,cellBasin),cellFlow)*cellReach;
+     float cellPool=max(smoothstep(.667,.701,cellBasin),cellFlow*.73)*cellReach;
+     float cellRim=smoothstep(.53,.583,cellBasin)*(1.-smoothstep(.59,.63,cellBasin))*cellReach;
+     o.Albedo*=1.-half3(.24,.287,.32)*cellFilm-.17*cellPool;
+     o.Albedo*=1.-half3(.06,.12,.19)*cellRim*(.86+cellGrit);
+     o.Smoothness=lerp(o.Smoothness,.275+.06*cellSilt,cellFilm);
+     o.Smoothness=lerp(o.Smoothness,.475+.064*cellWarp,cellPool);
+     o.Normal=normalize(half3(o.Normal.xy*(1.-.72*cellPool),o.Normal.z));
+    }
+    UNITY_BRANCH if(_StairStone>.5){
+     // Terrazzo treads and 15 cm pressed ceramic squares on the landings.
+     // Local stair axes keep the joints normal to each flight.
+     float2 floorXZ=i.worldPos.xz;
+     float2 dir=floorXZ.x< -44.?float2(-.992546,-.121869):
+                float2(floorXZ.x< -15.?-.529919:.529919,-.848048);
+     float2 at=float2(dot(floorXZ,dir),dot(floorXZ,float2(-dir.y,dir.x)));
+     float a=band126(at,filter126,73.);
+     float b=band126(at,filter126,142.);
+     float weather=band126(at,filter126,2.4);
+     half3 marble=lerp(half3(.093,.081,.069),half3(.39,.365,.316),.52*a+.31*b+.17*weather);
+     if(_StairStone>1.5){
+      float2 cell=at/.15;
+      float2 d=.5-abs(frac(cell)-.5);
+      float joint=(1.-smoothstep(.007,.018+filter126*3.,min(d.x,d.y)))*saturate(.018/max(.0001,filter126));
+      float ink=noiseP(floor(cell)*2.12);
+      float odd=abs(fmod(floor(cell.x)+floor(cell.y),2.));
+      marble=lerp(half3(.156,.136,.111),half3(.253,.225,.184),odd)*(.72+.29*ink+.3*weather-.58*joint);
+     }
+     o.Albedo=lerp(o.Albedo,marble,.78);
+     o.Smoothness=.164+.10*a;
+     o.Metallic=0;
     }
     // Filter unresolved specular lobes without shifting the material UVs.
     // Use this pixel's normal variance, including tall and oblique surfaces.

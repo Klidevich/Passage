@@ -52,18 +52,16 @@ internal sealed class District93 {
  // the colour of the floor to nearby objects without a cubemap shadow.
  const int DirectMask=(1<<11)|(1<<18)|(1<<9);
  static float FreeRange(Vector3 p,float desired){
-  // Character and item colliders must not change the result at spawn.
-  float range=desired;
-  for(int i=0;i<8;i++){
-   float a=i*Mathf.PI*.25f;
-   if(Physics.Raycast(p,new Vector3(Mathf.Cos(a),0,Mathf.Sin(a)),out var hit,range,DirectMask,QueryTriggerInteraction.Ignore))
-    range=Mathf.Min(range,hit.distance*1.28f+.24f);
+  // Return light is unshadowed. Stop on this side of the nearest
+  // partition, including oblique corners between the old radial samples.
+  if(!Physics.CheckSphere(p,desired,DirectMask,QueryTriggerInteraction.Ignore))return desired;
+  float clear=0;
+  for(int i=0;i<7;i++){
+   float mid=(clear+desired)*.5f;
+   if(Physics.CheckSphere(p,mid,DirectMask,QueryTriggerInteraction.Ignore))desired=mid;
+   else clear=mid;
   }
-  // Fade down to almost zero at a slab, including staircase landings.
-  foreach(var dir in new[]{Vector3.up,Vector3.down})
-   if(Physics.Raycast(p,dir,out var hit,range,DirectMask,QueryTriggerInteraction.Ignore))
-    range=Mathf.Min(range,hit.distance*1.45f+.21f);
-  return Mathf.Max(.48f,range);
+  return Mathf.Max(.01f,clear);
  }
 
  static bool IsFill(Light l)=>l.name.StartsWith("Fill119 ",StringComparison.Ordinal)||
@@ -93,7 +91,7 @@ internal sealed class District93 {
    l.type=LightType.Spot;
    l.transform.rotation=Quaternion.LookRotation(Vector3.up,Vector3.forward);
    l.spotAngle=150f;l.innerSpotAngle=96f;
-   l.range=Mathf.Clamp(l.range*3.1f,1.75f,2.4f);
+   l.range=FreeRange(l.transform.position,Mathf.Clamp(l.range*3.1f,1.75f,2.4f));
    l.intensity*=2.15f;
   }else{
    var p=l.transform.position;

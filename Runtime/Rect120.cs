@@ -39,6 +39,11 @@ internal static class Rect120 {
   var quad=Primitive(PrimitiveType.Quad);var cube=Primitive(PrimitiveType.Cube);
   foreach(var l in owner.GetComponentsInChildren<Light>(true)){
    if(l.type!=LightType.Spot||!l.name.EndsWith(" MainSpot",StringComparison.Ordinal))continue;
+    // The unshadowed ceiling panel is always projected straight down.
+    // On the inward-facing wall luminaires (notably 1:Л4 at OK021) its
+    // 3.75 m footprint straddles the wall. Keep just the shadowed cone
+    // and the geometry-limited fills at these fixtures.
+    if(l.name.StartsWith("Passage120 ",StringComparison.Ordinal)&&l.transform.forward.y>-.70f)continue;
    var pos=l.transform.position;
    var go=new GameObject("Panel120 "+l.name);
    go.SetActive(false);

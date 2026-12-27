@@ -132,15 +132,40 @@ internal sealed partial class Utility125 : MonoBehaviour {
      Rod(P(x+dx,24,z+dz),P(x+dx,41,z+dz),11,Rust,6);
     Rod(P(x,1991,z),P(x,2265,z*.51f),19,Teal);
    }
-   foreach(int x in new[]{-1212,0,1212})Box(x,143,-585,54,1798,62,Steel);
-   Box(0,125,-585,2480,48,68,Cast);Box(0,1899,-585,2480,48,68,Cast);
-   Box(0,1947,-585,2476,330,46,Teal);
-   Box(0,1968,-559,2416,289,12,Zinc);
-   for(int j=0;j<5;j++)Box(-985+92*j,2035,-548,53,149,18,Cast);
-   foreach(int x in new[]{-1100,-554,0,554,1100})Box(x,2226,0,47,63,1231,Steel);
-   Box(0,2289,0,2479,52,1268,Teal);
-   for(int j=-11;j<=11;j++)Box(j*107,2341,0,25,18,1253,Steel);
-   foreach(int z in new[]{-618,618})Box(0,2265,z,2480,105,34,Cast);
+   // Keep the original single pane intact, framing both faces without
+   // drawing an opaque block through the glass. The top rail is open.
+   foreach(int x in new[]{-1212,0,1212}){
+    Box(x,170,-607,54,1732,22,Steel);
+    Box(x,170,-562,54,1732,22,Steel);
+    Box(x,1950,-585,37,278,36,Teal);
+   }
+   Box(0,125,-585,2480,45,68,Cast);Box(0,1902,-585,2480,48,68,Cast);
+   foreach(int y in new[]{1966,2075,2184})Rod(P(-1193,y,-585),P(1193,y,-585),12,Cast);
+   // Formed sheet with a drip edge on the street side. Profiled upper
+   // and lower faces share the fall of the five supporting rafters.
+   foreach(int x in new[]{-1100,-554,0,554,1100}){
+    Rod(P(x,2260,-586),P(x,2298,586),32,Steel,8);
+    Box(x,2223,-530,54,54,93,Cast);
+    Box(x,2248,530,54,66,93,Cast);
+   }
+   V span=P(0,38,1200),thickness=P(0,4,0);
+   for(int i=0;i<16;i++){
+    V At(float u,float h)=>P(-1240+155*(i+u),2295+h,-600);
+    V a=At(0,0),b=At(.52f,0),c=At(.66f,28),d=At(.86f,28),e=At(1,0);
+    Color stock=i==4||i==11?Steel:Teal*(.81f+(i%3)*.033f);
+    void Rib(V p,V q){
+     Face(p,p+span,q+span,q,stock);
+     Face(q-thickness,q+span-thickness,p+span-thickness,p-thickness,Cast);
+    }
+    Rib(a,b);Rib(b,c);Rib(c,d);Rib(d,e);
+   }
+   Box(0,2253,-615,2480,78,30,Cast);
+   Box(0,2281,615,2480,89,30,Steel);
+   foreach(int sign in new[]{-1,1}){
+    Rod(P(1225*sign,2264,-605),P(1225*sign,2302,605),14,Cast,8);
+    foreach(int x in new[]{-1100,-554,0,554,1100})
+     Rod(P(x,sign<0?2295:2320,630*sign),P(x,sign<0?2295:2320,635*sign),7,Rust,6);
+   }
    foreach(int x in new[]{-940,940}){
     Box(x,0,-356,147,21,148,Cast);
     Box(x,21,-356,78,349,90,Teal);
@@ -150,10 +175,18 @@ internal sealed partial class Utility125 : MonoBehaviour {
    }
    for(int j=0;j<5;j++){
     int z=-508+j*78;
-    Box(0,391,z,2282,50,73,Wood*(1-.043f*(j%3)));
+    if(j==3){
+     Box(-439,391,z,1404,50,73,Wood*.72f);
+     Box(706,391,z,870,48,70,Wood*.51f);
+     Box(267,375,z,193,16,57,Cast);
+    }else Box(0,391,z,2282,50,73,Wood*(.74f-.043f*(j%3)));
     foreach(int x in new[]{-940,940})Rod(P(x,440,z),P(x,444,z),7,Zinc,8);
    }
-   for(int j=0;j<3;j++)Box(0,561+j*89,-494,2256,81,39,Wood);
+   for(int j=0;j<3;j++){
+    Box(0,561+j*89,-494,2256,81,39,Wood*(.65f+.032f*j));
+    foreach(int x in new[]{-940,940})
+     Rod(P(x,601+j*89,-475),P(x,601+j*89,-469),7,Rust,8);
+   }
   }
 
  }

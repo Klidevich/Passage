@@ -16,7 +16,7 @@ internal static partial class LocalLibrary {
   Mesh stackShell;
   Transform plant;
   int plantSurfaces,laundrySurfaces,tyreSurfaces,workshopSurfaces,storageSurfaces,loadingSurfaces,marketSurfaces,cargoSurfaces;
-  int streetSurfaces;
+  int streetSurfaces,roofSurfaces;
   // Clear original ground plants around the paths, including their outer leaves.
   static bool WestPaving(float x,float z){
    if(x<-72 || x>-50 || z<-63 || z>3)return false;
@@ -71,13 +71,17 @@ internal static partial class LocalLibrary {
    return true;
   }
 
-  void WorkshopFinish(Material[] materials,MeshRenderer renderer,bool wreck,bool street=false) {
+  // Scene links use different tags from yard links. Ford uses a single
+  // transparent lens material over both the seats and headlamp reflectors.
+  static readonly Regex StreetVehicle = new Regex("^(truck|car|silver|burgundy|olive|petrol|service|freight|taxi|wreck|stripped)$");
+  void WorkshopFinish(Material[] materials,MeshRenderer renderer,bool wreck,bool street=false,bool panesOnlyMode=false) {
    bool panesOnly=true;
    for(int i=0;i<materials.Length;i++){
     var source=materials[i];
     bool pane=source.name=="BMW5_E34_glass"||source.name=="Car_glass_D"||source.name=="glass"||source.name=="glass_dust";
     if(street && source.name.IndexOf("glass",StringComparison.OrdinalIgnoreCase)>=0)pane=true;
     panesOnly &= pane;
+    if(panesOnlyMode && !pane)continue;
     var key=(street?"transit/":wreck?"workshop/":"e34/")+source.name;
     if(!styles.TryGetValue(key,out var finish)){
      if(pane){
@@ -88,7 +92,8 @@ internal static partial class LocalLibrary {
       }
       finish=Temp(new Material(autoGlass));
       finish.mainTexture=source.mainTexture;
-      finish.SetColor("_Color",new Color(.55f,.65f,.66f,wreck?.16f:.12f));
+      finish.SetColor("_Color",source.name=="LC_Glass_toned"
+       ? new Color(.32f,.39f,.42f,.67f) : new Color(.55f,.65f,.66f,wreck?.16f:.12f));
       finish.SetFloat("_Shards126",1);
       finish.SetFloat("_Glossiness",.35f);
      }else{
@@ -115,16 +120,41 @@ internal static partial class LocalLibrary {
 
   // Keep the new masonry and windows in scene coordinates, sharing their
   // meshes with the ballistic surfaces and the existing model texture cache.
-  void PlantFinish(string key,Material source,Color tint,float repeat){
+  void PlantFinish(string key,Material source,Color tint,float repeat,float yardWear=0){
    var tr=plant.Find("Plant_"+key);
    if(!tr || !tr.GetComponent<MeshFilter>().sharedMesh)throw new IOException("Missing plant surface "+key);
    var mat=Temp(new Material(source){name="Plant "+key});
    mat.mainTextureScale=Vector2.one*repeat;
    mat.SetColor("_Tint",tint);
+   if(key.StartsWith("street_stop_",StringComparison.Ordinal)){
+    // The booth and both canopies share weathered sheet stock. Keep the
+    // ticket counter and the concrete landing out of the corrosion pass.
+    bool painted=key=="street_stop_teal"||key=="street_stop_oxide";
+    if(painted)mat.SetFloat("_Fleet78",1f);
+    mat.SetFloat("_Wet",painted?.14f:.08f);
+   }
+   // Only the cloned finishes receive this treatment. The donor ladder and
+   // folded tarp keep their original normal, colour and specular response.
+   if(yardWear>0){
+    mat.SetFloat("_YardWear",yardWear);
+    mat.SetFloat("_Mix",yardWear==3?.6f:.26f);
+    mat.SetFloat("_Wet",yardWear==3?.046f:.146f);
+   }
    var rr=Temp(tr.gameObject.AddComponent<MeshRenderer>());
    rr.sharedMaterial=mat;
    rr.shadowCastingMode=ShadowCastingMode.TwoSided;
-   if(key.StartsWith("wash_",StringComparison.Ordinal))laundrySurfaces++;
+   // The small equipment assemblies use the same local materials as the
+   // service buildings, but keep independent bounds and visibility.
+   var equipment=plant.Find("Site equipment");
+   if(equipment)foreach(Transform area in equipment){
+    var part=area.Find("Plant_"+key);
+    if(!part)continue;
+    var surface=Temp(part.gameObject.AddComponent<MeshRenderer>());
+    surface.sharedMaterial=mat;
+    surface.shadowCastingMode=ShadowCastingMode.TwoSided;
+   }
+   if(key.StartsWith("roof_",StringComparison.Ordinal))roofSurfaces++;
+   else if(key.StartsWith("wash_",StringComparison.Ordinal))laundrySurfaces++;
    else if(key.StartsWith("tyre_",StringComparison.Ordinal))tyreSurfaces++;
    else if(key.StartsWith("shop_",StringComparison.Ordinal))workshopSurfaces++;
    else if(key.StartsWith("store_",StringComparison.Ordinal))storageSurfaces++;
@@ -132,7 +162,8 @@ internal static partial class LocalLibrary {
    else if(key.StartsWith("market_",StringComparison.Ordinal))marketSurfaces++;
    else if(key.StartsWith("cargo_",StringComparison.Ordinal))cargoSurfaces++;
    else if(key.StartsWith("street_",StringComparison.Ordinal))streetSurfaces++;
-   else plantSurfaces++;
+   else if(!key.StartsWith("annex_",StringComparison.Ordinal)&&!key.StartsWith("stairs_",StringComparison.Ordinal)
+     &&!key.StartsWith("perimeter_",StringComparison.Ordinal))plantSurfaces++;
   }
 
   void BoilerStack(GameObject host,GameModelData model) {
@@ -155,6 +186,7 @@ internal static partial class LocalLibrary {
    PlantFinish("brick",brick,new Color(1.09f,.855f,.665f),.565f);
    PlantFinish("pier",brick,new Color(.87f,.646f,.49f),.565f);
    PlantFinish("stone",baseRing,new Color(.86f,.83f,.77f),.395f);
+   PlantFinish("perimeter_sill",baseRing,new Color(.66f,.633f,.584f),.61f);
    PlantFinish("wash_concrete",baseRing,new Color(1.05f,1.025f,.936f),.51f);
    PlantFinish("wash_joint",baseRing,new Color(.37f,.37f,.32f),.64f);
    PlantFinish("wash_teal",baseRing,new Color(.24f,.84f,.89f),.72f);
@@ -164,10 +196,14 @@ internal static partial class LocalLibrary {
    PlantFinish("shop_stone",baseRing,new Color(.95f,.91f,.8f),.48f);
    PlantFinish("shop_brick",brick,new Color(1.06f,.78f,.61f),.565f);
    PlantFinish("store_concrete",baseRing,new Color(1.22f,1.15f,1.02f),.39f);
+   PlantFinish("stairs_concrete",baseRing,new Color(1.29f,1.275f,1.21f),.393f);
+   PlantFinish("stairs_cap",baseRing,new Color(.47f,.438f,.389f),.568f);
+   PlantFinish("roof_cast",baseRing,new Color(.61f,.555f,.48f),.61f);
    PlantFinish("dock_concrete",baseRing,new Color(.525f,.535f,.519f),.39f);
    PlantFinish("dock_paint",baseRing,new Color(1.23f,.914f,.38f),.77f);
    foreach(string zone in new[]{"stop","lot","grove"})
-    PlantFinish("street_"+zone+"_stone",baseRing,zone=="grove"?new Color(.419f,.395f,.358f):new Color(.596f,.576f,.515f),.46f);
+    PlantFinish("street_"+zone+"_stone",baseRing,zone=="stop"?new Color(.31f,.29f,.253f):
+     zone=="grove"?new Color(.419f,.395f,.358f):new Color(.596f,.576f,.515f),zone=="stop"?.68f:.46f);
    // Use local procedural ground materials, never tint the boiler concrete green.
    var ground=Temp(new Material(Lookup("Passage/Local09")));
    if(!ground.HasProperty("_ParkSurface"))throw new IOException("Missing garden shader");
@@ -178,6 +214,24 @@ internal static partial class LocalLibrary {
     PlantFinish("street_"+key,ground,Color.white,1);
    }
    PlantFinish("street_grove_cream",baseRing,new Color(.304f,.289f,.271f),.46f);
+    var north=plant.Find("Rear_verge_soil");
+    if(north){
+     var soilRenderer=Temp(north.gameObject.AddComponent<MeshRenderer>());
+     soilRenderer.sharedMaterial=plant.Find("Plant_street_grove_soil").GetComponent<MeshRenderer>().sharedMaterial;
+     soilRenderer.shadowCastingMode=ShadowCastingMode.Off;
+    }
+   var meadow=Temp(new Material(ground){name="Courtyard and square grass"});
+   meadow.DisableKeyword("PASSAGE_RIGID102");
+   meadow.SetFloat("_ParkSurface",6);
+   int patches=0;
+   foreach(Transform bed in plant){
+    if(!bed.name.StartsWith("Meadow_",StringComparison.Ordinal))continue;
+    var rr=Temp(bed.gameObject.AddComponent<MeshRenderer>());
+    rr.sharedMaterial=meadow;
+    rr.shadowCastingMode=ShadowCastingMode.Off;
+    patches++;
+   }
+   if(patches==0)throw new IOException("Missing courtyard grass");
    Precast130();
    PlantFinish("store_brick",brick,new Color(1.19f,.785f,.588f),.567f);
    if(!autoGlass)throw new IOException("Missing plant glass shader");
@@ -223,6 +277,13 @@ internal static partial class LocalLibrary {
    tr.localScale=Vector3.one;
    var parts=host.GetComponentsInChildren<MeshFilter>();
    var src=parts[0].GetComponent<MeshRenderer>().sharedMaterial;
+   PlantFinish("annex_felt",src,new Color(.368f,.376f,.358f),.367f);
+   PlantFinish("annex_tar",src,new Color(.149f,.146f,.134f),.533f);
+   PlantFinish("annex_iron",src,new Color(.415f,.398f,.357f),.524f);
+   PlantFinish("annex_sheet",src,new Color(.764f,.793f,.776f),.44f);
+   PlantFinish("annex_zinc",src,new Color(1.026f,1.072f,1.081f),.683f);
+   PlantFinish("annex_oxide",src,new Color(.689f,.328f,.175f),.86f);
+   PlantFinish("annex_paint",src,new Color(.382f,.628f,.634f),.53f);
    PlantFinish("iron",src,new Color(.43f,.53f,.52f),.63f);
    PlantFinish("zinc",src,new Color(1.06f,1.1f,1.15f),.61f);
    PlantFinish("smoke",src,new Color(.35f,.34f,.33f),.42f);
@@ -239,6 +300,12 @@ internal static partial class LocalLibrary {
    PlantFinish("shop_green",src,new Color(.28f,.82f,.59f),.55f);
    PlantFinish("shop_hose",src,new Color(.144f,.12f,.081f),.96f);
    PlantFinish("store_iron",src,new Color(.344f,.387f,.367f),.61f);
+   PlantFinish("roof_case",src,new Color(.53f,.625f,.606f),.61f);
+   PlantFinish("roof_sheet",src,new Color(.875f,.921f,.911f),.45f);
+   PlantFinish("roof_frame",src,new Color(.241f,.23f,.207f),.93f);
+   PlantFinish("roof_flashing",src,new Color(.566f,.335f,.215f),.782f);
+   PlantFinish("roof_shade",src,new Color(.063f,.065f,.054f),.38f);
+   PlantFinish("roof_louvres",src,new Color(.45f,.505f,.472f),.524f);
    PlantFinish("dock_steel",src,new Color(.44f,.41f,.392f),.53f);
    PlantFinish("dock_zinc",src,new Color(.827f,.934f,.986f),.443f);
    PlantFinish("dock_blue",src,new Color(.27f,.735f,.871f),.74f);
@@ -307,26 +374,67 @@ internal static partial class LocalLibrary {
    ladder.AddComponent<MeshRenderer>().sharedMaterial=src;
   }
 
+  // The shelter's aluminium, wood and fluted sheet also occur elsewhere
+  // in the city. Work on instance copies, never the scene material cache.
+  void WeatherShelter(GameObject host,bool east) {
+   foreach(var renderer in host.GetComponentsInChildren<MeshRenderer>()){
+    var parts=renderer.sharedMaterials;
+    for(int i=0;i<parts.Length;i++){
+     var source=parts[i];
+     if(!source||!source.HasProperty("_Tint"))continue;
+     var skin=Temp(new Material(source){name=source.name+" terminal"});
+     bool wood=source.name=="City_Wood_Wall";
+     bool frame=source.name=="City_aluminium_clean";
+     bool sheet=source.name=="City_Metal_Corrugated_grey";
+     Color fade=wood?new Color(.61f,.48f,.33f):
+      frame||sheet?(east?new Color(.443f,.412f,.353f):new Color(.36f,.42f,.39f)):
+      new Color(.67f,.63f,.55f);
+     skin.SetColor("_Tint",source.GetColor("_Tint")*fade);
+     skin.SetFloat("_Mix",wood?.18f:.34f);
+     skin.SetFloat("_Wet",wood?.056f:.12f);
+     if(frame||sheet)skin.SetFloat("_Fleet78",1f);
+     parts[i]=skin;
+    }
+    renderer.sharedMaterials=parts;
+   }
+  }
+
   void FitYard(GameObject host,string[] row,Vector3 size) {
    var mode=row[13];
+   if(mode=="shelter")WeatherShelter(host,host.transform.position.x>43f);
    if(mode=="bands"){StackHardware(host);return;}
    if(row[3]=="Yard_030_Ladder_Fire_Escape_05"){
     // The ladder uses a tiling rust texture without the chimney strap atlas.
     var sheet=host.GetComponentInChildren<MeshRenderer>().sharedMaterial;
-    PlantFinish("market_zinc",sheet,new Color(1.27f,1.375f,1.4f),.43f);
-    PlantFinish("market_green",sheet,new Color(.301f,.927f,.681f),.52f);
-    PlantFinish("market_red",sheet,new Color(1.436f,.574f,.338f),.61f);
-    PlantFinish("market_blue",sheet,new Color(.399f,.831f,1.345f),.51f);
-    PlantFinish("cargo_green",sheet,new Color(.336f,.91f,.777f),.513f);
-    PlantFinish("cargo_red",sheet,new Color(1.614f,.571f,.326f),.52f);
-    PlantFinish("cargo_stencil",sheet,new Color(2.55f,2.52f,2.32f),.51f);
-    PlantFinish("cargo_blue",sheet,new Color(.381f,.882f,1.52f),.48f);
-    PlantFinish("cargo_zinc",sheet,new Color(1.381f,1.39f,1.36f),.52f);
+    // Local09 yard wear: painted shipping steel, market sheet, cotton fly.
+    const float shipping=1, roofing=2;
+    PlantFinish("perimeter_west",sheet,new Color(.861f,.908f,.896f),.463f,roofing);
+    PlantFinish("perimeter_south",sheet,new Color(.887f,.919f,.915f),.492f,roofing);
+    PlantFinish("perimeter_patch",sheet,new Color(.709f,.761f,.765f),.608f,roofing);
+    PlantFinish("perimeter_frame",sheet,new Color(.339f,.359f,.354f),.684f,roofing);
+    PlantFinish("market_zinc",sheet,new Color(1.05f,1.065f,1.02f),.43f,roofing);
+    PlantFinish("market_green",sheet,new Color(.457f,.797f,.602f),.52f,roofing);
+    PlantFinish("market_red",sheet,new Color(1.063f,.533f,.377f),.61f,roofing);
+    PlantFinish("market_blue",sheet,new Color(.445f,.722f,.951f),.51f,roofing);
+    PlantFinish("cargo_green",sheet,new Color(.425f,.683f,.539f),.513f,shipping);
+    PlantFinish("cargo_red",sheet,new Color(1.001f,.465f,.355f),.52f,shipping);
+    PlantFinish("cargo_locks",sheet,new Color(.932f,.872f,.774f),.74f,shipping);
+    PlantFinish("cargo_blue",sheet,new Color(.437f,.634f,.939f),.48f,shipping);
+    PlantFinish("cargo_zinc",sheet,new Color(1.056f,1.048f,.987f),.52f,roofing);
     PlantFinish("cargo_iron",sheet,new Color(.46f,.433f,.413f),.76f);
-    PlantFinish("cargo_fittings",sheet,new Color(.849f,.837f,.775f),.81f);
-    PlantFinish("cargo_yellow",sheet,new Color(2.07f,1.27f,.303f),.71f);
+    PlantFinish("cargo_fittings",sheet,new Color(.774f,.731f,.653f),.81f,shipping);
+    PlantFinish("cargo_yellow",sheet,new Color(1.576f,.991f,.319f),.71f);
     foreach(string zone in new[]{"stop","lot","grove"}){
      string id="street_"+zone+"_";
+     if(zone=="stop"){
+      PlantFinish(id+"steel",sheet,new Color(.398f,.404f,.36f),.79f);
+      PlantFinish(id+"teal",sheet,new Color(.223f,.526f,.442f),.86f);
+      PlantFinish(id+"cream",sheet,new Color(.94f,.843f,.695f),.72f);
+      PlantFinish(id+"ochre",sheet,new Color(.86f,.584f,.331f),.91f);
+      PlantFinish(id+"dark",sheet,new Color(.177f,.164f,.139f),.73f);
+      PlantFinish(id+"oxide",sheet,new Color(.73f,.308f,.179f),.84f);
+      continue;
+     }
      PlantFinish(id+"steel",sheet,new Color(.51f,.545f,.492f),.83f);
      PlantFinish(id+"teal",sheet,zone=="lot"?new Color(.328f,.719f,1.178f):new Color(.249f,1.09f,1.037f),.66f);
      if(zone!="grove")PlantFinish(id+"cream",sheet,new Color(2.57f,2.4f,1.913f),.64f);
@@ -338,12 +446,14 @@ internal static partial class LocalLibrary {
    if(row[3].StartsWith("Motor_",StringComparison.Ordinal) && row[2]=="Chair_wood_01"){
     var timber=host.GetComponentInChildren<MeshRenderer>().sharedMaterial;
     foreach(string zone in new[]{"stop","lot","grove"})
-     PlantFinish("street_"+zone+"_wood",timber,new Color(1.52f,1.23f,.923f),.493f);
+     PlantFinish("street_"+zone+"_wood",timber,zone=="stop"?new Color(.868f,.727f,.531f):
+      new Color(1.52f,1.23f,.923f),.493f);
    }
    if(row[3].StartsWith("Market_",StringComparison.Ordinal) && row[2]=="Tarp_04"){
     var tarp=host.GetComponentInChildren<MeshRenderer>().sharedMaterial;
-    PlantFinish("market_canvas",tarp,new Color(.427f,.89f,1.65f),.612f);
-    PlantFinish("market_stripe",tarp,new Color(1.93f,1.796f,1.57f),.612f);
+    const float cloth=3;
+    PlantFinish("market_canvas",tarp,new Color(.278f,.452f,.637f),.612f,cloth);
+    PlantFinish("market_stripe",tarp,new Color(.83f,.731f,.569f),.612f,cloth);
    }
    if(row[3]=="Storage_Wrap"){
     var carton=host.GetComponentInChildren<MeshRenderer>().sharedMaterial;
@@ -471,7 +581,17 @@ internal static partial class LocalLibrary {
     if(Mathf.Abs(delta.x)<2f && Mathf.Abs(delta.z)<2.5f)
      light.intensity=delta.z<0?2.35f:3.85f;
    }
-   if(row[3].StartsWith("Transit_",StringComparison.Ordinal)||row[3].StartsWith("Motor_",StringComparison.Ordinal)||
+   if(row[3].StartsWith("Transit_",StringComparison.Ordinal)){
+    // A weak tube in the outer bay and a confined warm pool over the desk.
+    // The spot must fall off before it reaches the opposite side of the kerb.
+    bool desk=row[3].StartsWith("Transit_005",StringComparison.Ordinal);
+    light.range=desk?2.74f:3.74f;
+    light.spotAngle=desk?87f:103f;
+    light.innerSpotAngle=desk?39f:46f;
+    light.intensity=desk?1.27f:mode=="warm"?.48f:.91f;
+    light.color=desk?new Color(1f,.784f,.532f):mode=="warm"?
+     new Color(.98f,.84f,.632f):new Color(.835f,.908f,.821f);
+   }else if(row[3].StartsWith("Motor_",StringComparison.Ordinal)||
       row[3].StartsWith("Grove_",StringComparison.Ordinal)){
     light.range=4.86f;
     light.spotAngle=118;
