@@ -15,7 +15,7 @@ MonoBehaviour:
   commonSettings:
     occlusionLayerMask:
       serializedVersion: 2
-      m_Bits: 0
+      m_Bits: 1073747968
     positionChangeThreshold: []
     smoothingFactor: 20
     effectChangeThreshold: 0.05

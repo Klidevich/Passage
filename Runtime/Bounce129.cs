@@ -72,54 +72,182 @@ internal sealed class Bounce129 : IDisposable {
 
  // Inject different energy at the lamp and at the first receiving surface.
  // A small seed cannot extend the range of the direct cone.
- static void Seed(Vector4[] field,Vector3 world,Vector4 energy){
+ static void Seed(Transport field,Vector3 world,float energy){
   var q=GridPoint(world);
   int x=Mathf.RoundToInt(q.x),z=Mathf.RoundToInt(q.y),y=Mathf.RoundToInt(q.z);
   if(x<0||x>=W||z<0||z>=W||y<0||y>=H)return;
-  int n=x+z*W+y*Plane;
-  field[n]+=energy;
+  field.Add(x,z,y,energy);
  }
- static void Illuminate(Vector4[] source,Light light,int mask){
+ // Short-range diffuse return from a real receiver. Only seed cells on
+ // its front side, with a clear path from the surface to the sample.
+ // Insert after the long-range diffusion to keep adjacent rooms dark.
+ static void ReturnPatch(Transport field,RaycastHit hit,float energy,float radius,int mask){
+  Vector3 origin=hit.point+hit.normal*.055f;
+  var q=GridPoint(origin);
+  int x0=Mathf.Max(0,Mathf.CeilToInt(q.x-radius/Step)),x1=Mathf.Min(W-1,Mathf.FloorToInt(q.x+radius/Step));
+  int z0=Mathf.Max(0,Mathf.CeilToInt(q.y-radius/Step)),z1=Mathf.Min(W-1,Mathf.FloorToInt(q.y+radius/Step));
+  int y0=Mathf.Max(0,Mathf.CeilToInt(q.z-radius/Rise)),y1=Mathf.Min(H-1,Mathf.FloorToInt(q.z+radius/Rise));
+  for(int y=y0;y<=y1;y++)for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++){
+   var delta=new Vector3((x-q.x)*Step,(y-q.z)*Rise,(z-q.y)*Step);
+   float side=Vector3.Dot(hit.normal,delta);
+   if(side<0||delta.sqrMagnitude>=radius*radius)continue;
+   float d=delta.magnitude;
+   if(d>.01f&&Physics.Raycast(origin,delta/d,d,mask,QueryTriggerInteraction.Ignore))continue;
+   float fall=1f-d/radius;
+   float gain=fall*fall*(.60f+.40f*side/Mathf.Max(.01f,d));
+   field.Add(x,z,y,energy*gain);
+  }
+ }
+ static void TubeReturn(Transport field,Light light,int mask){
+  Vector3 at=light.transform.position;
+  var c=light.color;
+  bool blue=c.b>c.g&&c.b>c.r;
+  float energy=light.intensity*(blue?.045f:.020f);
+  float radius=light.range*.91f;
+  if(Physics.Raycast(at,Vector3.down,out var floor,.45f,mask,QueryTriggerInteraction.Ignore))
+   ReturnPatch(field,floor,energy,radius,mask);
+  // A low tube also lights nearby plinths, columns and walls. A missing
+  // receiver leaves that part of the energy unspent.
+  for(int i=0;i<8;i++){
+   float a=i*Mathf.PI*.25f;
+   var ray=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+   if(!Physics.Raycast(at,ray,out var wall,radius,mask,QueryTriggerInteraction.Ignore))continue;
+   float gain=Mathf.Max(0,-Vector3.Dot(ray,wall.normal))*(1f-wall.distance/radius);
+   ReturnPatch(field,wall,energy*(gain*.68f),radius*.78f,mask);
+  }
+ }
+ static void Illuminate(Transport source,Light light,int mask,bool fixture){
   var t=light.transform;
   var at=t.position;
   bool window=light.name.StartsWith("Window120 ",StringComparison.Ordinal);
   var dir=t.forward;
-  var colour=light.color;
-  Vector4 energy=window?new Vector4(0,0,0,.92f):
-    new Vector4(colour.r,colour.g,colour.b,0)*Mathf.Min(1.25f,light.intensity*.265f);
+  float energy=window?.92f:Mathf.Min(1.25f,light.intensity*.265f);
   float path=Mathf.Min(light.range,window?4.6f:4.1f);
   if(Physics.Raycast(at,dir,out var hit,path,mask,QueryTriggerInteraction.Ignore))path=hit.distance;
   Seed(source,at+dir*Mathf.Min(.68f,path*.52f),energy*1.35f);
   if(path>1.2f){
-   Seed(source,at+dir*(path-.33f),energy*1.65f);
+   Seed(source,at+dir*(path-.33f),energy*(fixture?.91f:1.65f));
    Seed(source,at+dir*(path*.62f),energy*.85f);
   }
- }
-
- // Four simultaneous channels. RGB is reflected artificial light, A is
- // filtered daylight. A blocked face absorbs part of the incoming energy.
- static void Propagate(Vector4[] src,Vector4[] dst,byte[] walls){
-  for(int y=1;y<H-1;y++)for(int z=1;z<W-1;z++){
-   int end=y*Plane+z*W+W-1;
-   for(int n=end-W+2;n<end;n++){
-    int bits=walls[n];
-    int a=(bits&1)==0?n+1:n,b=(bits&2)==0?n-1:n;
-    int c=(bits&4)==0?n+W:n,d=(bits&8)==0?n-W:n;
-    int e=(bits&16)==0?n+Plane:n,f=(bits&32)==0?n-Plane:n;
-    const float k=.137f;
-    float self=bits==0?.178f:.141f;
-    dst[n].x=src[n].x*self+k*(src[a].x+src[b].x+src[c].x+src[d].x+src[e].x+src[f].x);
-    dst[n].y=src[n].y*self+k*(src[a].y+src[b].y+src[c].y+src[d].y+src[e].y+src[f].y);
-    dst[n].z=src[n].z*self+k*(src[a].z+src[b].z+src[c].z+src[d].z+src[e].z+src[f].z);
-    dst[n].w=src[n].w*self+k*(src[a].w+src[b].w+src[c].w+src[d].w+src[e].w+src[f].w);
-   }
+  if(!fixture)return;
+  // Redistribute part of the centre seed over the lit surface instead
+  // of concentrating all return in the column directly under the lens.
+  float lateral=Mathf.Tan(light.spotAngle*Mathf.Deg2Rad*.285f);
+  Vector3 right=t.right*lateral,up=t.up*lateral;
+  for(int i=0;i<6;i++){
+   float a=i*Mathf.PI/3f;
+   var ray=(dir+right*Mathf.Cos(a)+up*Mathf.Sin(a)).normalized;
+   if(!Physics.Raycast(at,ray,out var edge,light.range,mask,QueryTriggerInteraction.Ignore))continue;
+   if(edge.distance<.42f)continue;
+   float cosine=Mathf.Max(0,-Vector3.Dot(edge.normal,ray));
+   float weight=cosine*Mathf.Clamp01(1f-edge.distance/light.range);
+   Seed(source,edge.point-ray*.25f,energy*(.23f*weight));
   }
  }
 
- // Sweep down from the sky, tracking open air vertically and the oblique
- // afternoon sun independently. Only light scattered back from nearby
- // surfaces enters the diffuse field. The directional light owns hard edges.
- static void Sky(Vector4[] src,byte[] walls){
+ // Propagation is linear up to tone mapping. Integrate a scalar per source
+ // in its own expanding box, then keep only the cells it can reach. The two
+ // work buffers are reused and released after map load.
+ sealed class Transport {
+  internal float[] src=new float[Count];
+  float[] dst=new float[Count];
+  int x0=W,z0=W,y0=H,x1=-1,z1=-1,y1=-1;
+  internal void Add(int x,int z,int y,float energy){
+   src[x+z*W+y*Plane]+=energy;
+   x0=Math.Min(x0,x);z0=Math.Min(z0,z);y0=Math.Min(y0,y);
+   x1=Math.Max(x1,x);z1=Math.Max(z1,z);y1=Math.Max(y1,y);
+  }
+  internal void Spread(byte[] walls,bool sky=false){
+   if(sky){x0=z0=y0=0;x1=z1=W-1;y1=H-1;}
+   if(x1<0)return;
+   for(int pass=0;pass<16;pass++){
+    x0=Math.Max(0,x0-1);z0=Math.Max(0,z0-1);y0=Math.Max(0,y0-1);
+    x1=Math.Min(W-1,x1+1);z1=Math.Min(W-1,z1+1);y1=Math.Min(H-1,y1+1);
+    int left=Math.Max(1,x0),right=Math.Min(W-2,x1);
+    for(int y=Math.Max(1,y0);y<=y1&&y<H-1;y++)for(int z=Math.Max(1,z0);z<=z1&&z<W-1;z++){
+     int row=y*Plane+z*W;
+     for(int n=row+left;n<=row+right;n++){
+      int bits=walls[n];
+      int a=(bits&1)==0?n+1:n,b=(bits&2)==0?n-1:n;
+      int c=(bits&4)==0?n+W:n,d=(bits&8)==0?n-W:n;
+      int e=(bits&16)==0?n+Plane:n,f=(bits&32)==0?n-Plane:n;
+      dst[n]=src[n]*(bits==0?.178f:.141f)+.137f*(src[a]+src[b]+src[c]+src[d]+src[e]+src[f]);
+     }
+    }
+    var tmp=dst;dst=src;src=tmp;
+   }
+  }
+  internal Sample[] Take(int[] remap,List<Cell> cells,bool[] closed){
+   var samples=new List<Sample>();
+   for(int y=y0;y<=y1;y++)for(int z=z0;z<=z1;z++){
+    int row=y*Plane+z*W;
+    for(int n=row+x0;n<=row+x1;n++){
+     float weight=src[n]*Units;
+     src[n]=dst[n]=0f;
+     if(weight<.5f)continue;
+     int id=remap[n];
+     if(id==0){
+      cells.Add(new Cell(n,closed[n]));
+      remap[n]=id=cells.Count;
+     }
+     samples.Add(new Sample(id-1,weight));
+    }
+   }
+   x0=z0=W;y0=H;x1=z1=y1=-1;
+   return samples.ToArray();
+  }
+ }
+
+ // Integer sums make switching reversible even when many lights overlap.
+ // Subtract before compressing RGB. Never subtract from the displayed byte.
+ const float Units=16777216f;
+ readonly struct Sample {
+  internal readonly int id;
+  internal readonly float weight;
+  internal Sample(int index,float value){id=index;weight=value;}
+ }
+ struct Cell {
+  readonly int n;
+  readonly float exposure;
+  int r,g,b;
+  internal Cell(int index,bool closed){
+   n=index;exposure=(index<5*Plane?68f:40f)*(closed?.27f:1f);
+   r=g=b=0;
+  }
+  internal void Change(Color32[] pixels,float w,Color prev,Color next){
+   r+=(int)(next.r*w+.5f)-(int)(prev.r*w+.5f);
+   g+=(int)(next.g*w+.5f)-(int)(prev.g*w+.5f);
+   b+=(int)(next.b*w+.5f)-(int)(prev.b*w+.5f);
+   float scale=exposure/(Units+43f*Math.Max(r,Math.Max(g,b)));
+   pixels[n]=new Color32(Pack(r*scale),Pack(g*scale),Pack(b*scale),pixels[n].a);
+  }
+ }
+ sealed class Source {
+  readonly Light light;
+  readonly Sample[] samples;
+  Color applied=Color.clear;
+  internal Source(Light l,Sample[] data){light=l;samples=data;}
+  internal bool Sync(Cell[] cells,Color32[] pixels){
+   Color value=light&&light.isActiveAndEnabled&&light.intensity>0f?light.color:Color.clear;
+   if(value.r==applied.r&&value.g==applied.g&&value.b==applied.b)return false;
+   foreach(var s in samples)cells[s.id].Change(pixels,s.weight,applied,value);
+   applied=value;
+   return true;
+  }
+ }
+ readonly List<Source> sources=new List<Source>();
+ Cell[] active;
+ Color32[] pixels;
+ internal void Sync(){
+  if(!field)return;
+  bool dirty=false;
+  foreach(var source in sources)dirty|=source.Sync(active,pixels);
+  if(!dirty)return;
+  field.SetPixelData(pixels,0);
+  field.Apply(false,false);
+ }
+
+ static void Sky(float[] src,byte[] walls){
   Vector3 sun=FixedSky100.Direction;
   var sky=new bool[Plane];var lit=new bool[Count];
   float dx=sun.x*Rise/(Step*sun.y),dz=sun.z*Rise/(Step*sun.y);
@@ -136,50 +264,79 @@ internal sealed class Bounce129 : IDisposable {
       (walls[side]&(sz<0?8:sz>0?4:0))==0 && (walls[side+sz*W]&16)==0 &&
       lit[side+sz*W+Plane]);
     lit[n]=direct;
-    src[n].w=(sky[p]?.235f:0f)+(direct&&walls[n]!=0?.63f:0f);
+    src[n]=(sky[p]?.235f:0f)+(direct&&walls[n]!=0?.63f:0f);
    }
   }
  }
 
+ static void FixtureReturn(Transport src,Light l,int mask){
+   var t=l.transform;
+   float power=Mathf.Min(1f,l.intensity*.5f);
+   // Frosted shades spill onto the surface behind the fitting. Require a
+   // ceiling or backing wall, and keep the return on the illuminated side.
+   Vector3 back=t.forward.y<-.65f?Vector3.up:-t.forward;
+   if(Physics.Raycast(t.position,back,out var cap,.95f,mask,QueryTriggerInteraction.Ignore)){
+    float halo=.020f*power*Mathf.Clamp01(1f-cap.distance);
+    ReturnPatch(src,cap,halo,1.48f,mask);
+   }
+   if(!Physics.Raycast(t.position,t.forward,out var surface,l.range,mask,QueryTriggerInteraction.Ignore))return;
+   if(surface.distance<.55f)return;
+   float gain=power*Mathf.Clamp01(1f-surface.distance/l.range);
+   float scatter=t.position.y<0?.013f:.005f;
+   ReturnPatch(src,surface,scatter*gain,Mathf.Min(1.85f,l.range*.32f),mask);
+ }
  internal string Build(GameObject root,List<Light> direct,int mask){
   float start=Time.realtimeSinceStartup;
   if(!SystemInfo.supports3DTextures)return "bounce unavailable on this device";
   var walls=new byte[Count];
   int faces=Structure(root,walls);
   if(faces==0)throw new InvalidOperationException("No static structure for indirect lighting");
-  var src=new Vector4[Count];var dst=new Vector4[Count];
-  Sky(src,walls);
-  foreach(var l in direct)Illuminate(src,l,mask);
-  // Approximate several metres of diffuse exchange, independent of camera culling.
-  for(int i=0;i<16;i++){
-   Propagate(src,dst,walls);
-   var m=dst;dst=src;src=m;
-  }
-  var colours=new Color32[Count];
-  int warm=0,day=0;
+  // Static daylight is kept in alpha. No artificial source is mixed into
+  // this baseline, even if it happens to be powered when the raid starts.
+  var daylight=new Transport();
+  Sky(daylight.src,walls);
+  foreach(var l in direct)if(l.name.StartsWith("Window120 ",StringComparison.Ordinal))
+   Illuminate(daylight,l,mask,false);
+  daylight.Spread(walls,true);
+  pixels=new Color32[Count];
+  var closed=new bool[Count];
+  int day=0;
   for(int n=0;n<Count;n++){
-   Vector4 c=src[n];
-   if(c.y>.01f)warm++;
-   if(c.w>.03f)day++;
-   // Soft shoulder leaves overlap between neighbouring fixtures visible.
-   float peak=Math.Max(c.x,Math.Max(c.y,c.z));
-   // Let dim spill travel further without bleaching bright workshop floors.
-   float scale=(n<5*Plane?68f:40f)/(1+43f*peak);
-   // An open doorway can pass diffuse spill, a solid ceiling cannot
-   // turn a blind room into a daylight source.
-   var p=new Vector3((n%W+.5f)*Step-80f,(n/Plane+.5f)*Rise+Bottom,(n/ W%W+.5f)*Step-80f);
-   if(Interior108.Closed(p)){scale*=.27f;c.w*=.055f;}
-   colours[n]=new Color32(Pack(c.x*scale),Pack(c.y*scale),Pack(c.z*scale),Pack(c.w*.56f));
+   float sky=daylight.src[n];
+   if(sky>.03f)day++;
+   var p=new Vector3((n%W+.5f)*Step-80f,(n/Plane+.5f)*Rise+Bottom,(n/W%W+.5f)*Step-80f);
+   closed[n]=Interior108.Closed(p);
+   pixels[n].a=Pack(sky*(closed[n]?.055f:1f)*.56f);
   }
+  var local=new Transport();
+  var remap=new int[Count];
+  var cells=new List<Cell>();
+  int tubes=0,fixtures=0,entries=0;
+  foreach(var l in direct){
+   if(l.name.StartsWith("Window120 ",StringComparison.Ordinal))continue;
+   if(l.type==LightType.Point){
+    TubeReturn(local,l,mask);tubes++;
+   }else{
+    bool fixture=District93.IsPractical(l);
+    Illuminate(local,l,mask,fixture);
+    local.Spread(walls);
+    if(fixture){FixtureReturn(local,l,mask);fixtures++;}
+   }
+   var samples=local.Take(remap,cells,closed);
+   if(samples.Length==0)continue;
+   sources.Add(new Source(l,samples));
+   entries+=samples.Length;
+  }
+  active=cells.ToArray();
   field=new Texture3D(W,W,H,UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm,UnityEngine.Experimental.Rendering.TextureCreationFlags.None){
    name="Passazh diffuse transport",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
-  field.SetPixelData(colours,0);field.Apply(false,true);
+  field.SetPixelData(pixels,0);field.Apply(false,false);
   Shader.SetGlobalTexture(Field,field);
   Shader.SetGlobalVector(Grid,new Vector4(1f/(W*Step),1f/(H*Rise),-Bottom,Bottom+H*Rise));
   Shader.SetGlobalFloat(Sun,1);
   available=true;
   Shader.SetGlobalFloat(Gain,Strength);
-  return $"bounce cells={Count} structure={faces} lamps={direct.Count} lit={warm} sky={day} build={(Time.realtimeSinceStartup-start)*1000:F0}ms";
+  return $"bounce cells={Count} structure={faces} lamps={direct.Count} switched={sources.Count} cellsRGB={active.Length} samples={entries} sky={day} build={(Time.realtimeSinceStartup-start)*1000:F0}ms fixtures={fixtures} tubes={tubes}";
  }
  static byte Pack(float v)=>(byte)(255*Mathf.Clamp01(v)+.5f);
  internal static void Daylight(float sun){
@@ -191,6 +348,7 @@ internal sealed class Bounce129 : IDisposable {
   Shader.SetGlobalFloat(Gain,0);
   Shader.SetGlobalTexture(Field,null);
   if(field)UnityEngine.Object.Destroy(field);
+  field=null;active=null;pixels=null;sources.Clear();
   Bypass=false;available=false;
  }
 }

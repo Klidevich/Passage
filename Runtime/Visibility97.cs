@@ -11,6 +11,13 @@ internal sealed class Visibility97 : IDisposable {
  const float Margin=.52f;
  const int Limit=1560;
  internal static bool Bypass;
+ internal static bool UseCells=true,UseShadowCut=true;
+ internal static int Cell=-1,VisibleSetHidden,AddedHidden,CutCasters;
+ internal static bool SurfaceVisual=true,SurfaceDepth=true;
+ internal static int SurfaceHidden,SurfaceCut;
+ readonly Subgrade132 below=new Subgrade132();
+ readonly Cells131 cells;
+ byte shadowMask;
  internal static int Hidden,Blocked,Updates;
  internal string Summary{get;private set;}
  internal static double LastMs,WorkerMs;
@@ -18,7 +25,10 @@ internal sealed class Visibility97 : IDisposable {
   public MeshRenderer renderer;
   public ShadowCastingMode shadows;
   public Vector3 c,h;
-  public bool hidden,covered,detail;
+  public bool hidden,covered,detail,cut;
+  public int cellId;
+  public byte band;
+  public Subgrade132.Target surface;
  }
  struct Node {
   public Vector3 c,h;
@@ -137,7 +147,35 @@ internal sealed class Visibility97 : IDisposable {
    faces.Add(new Face{n=n,c=c,area=size*.5f,a=new Edge(a,b,c,n),b=new Edge(b,d,c,n),d=new Edge(d,a,c,n)});
   }
  }
+#if PASSAGE_CAPTURE
+ // Optional offline bake input. Never enabled in the distributed plugin.
+ void Survey(){
+  using(var w=new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(BepInEx.Paths.BepInExRootPath,"PassageStatic.bin")))){
+   void Vec(Vector3 p){w.Write(p.x);w.Write(p.y);w.Write(p.z);}
+   void Put(Edge e){Vec(e.p);Vec(e.v);}
+   w.Write(faces.Length);w.Write(items.Length);
+   foreach(var f in faces){
+    Vec(f.n);Vec(f.c);w.Write(f.area);w.Write(f.quad);
+    Put(f.a);Put(f.b);Put(f.d);Put(f.e);
+   }
+   foreach(var a in items){Vec(a.c);Vec(a.h);w.Write((int)a.shadows);}
+  }
+ }
+#endif
+ static ulong LayoutHash(Face[] surface){
+  ulong total=0;
+  foreach(var f in surface){
+   ulong h=14695981039346656037UL;
+   void Add(float x){h=unchecked((h^(uint)(int)Math.Round(x*1024))*1099511628211UL);}
+   void Point(Vector3 p){Add(p.x);Add(p.y);Add(p.z);}
+   Point(f.a.p);Point(f.b.p);Point(f.d.p);if(f.quad)Point(f.e.p);
+   total=unchecked(total+h);
+  }
+  return total;
+ }
  public Visibility97(GameObject root,HashSet<MeshRenderer> fixedCasters) {
+  SurfaceHidden=SurfaceCut=0;SurfaceVisual=SurfaceDepth=true;
+  Cell=-1;VisibleSetHidden=AddedHidden=CutCasters=0;UseCells=UseShadowCut=true;
   Bypass=false;Hidden=Blocked=Updates=0;LastMs=0;
   var entries=new List<Item>();var solids=new List<Face>();var sunFaces=new List<Face>();
   var detailed=root.GetComponent<Props122>()?.Details();
@@ -177,6 +215,24 @@ internal sealed class Visibility97 : IDisposable {
   parent=new int[tree.Length];complete=new bool[tree.Length];
   if(items.Length>0)Build(0,items.Length);
   Parallel102(sunFaces,root);
+#if PASSAGE_CAPTURE
+  Survey();
+#endif
+  cells=Cells131.Load(LayoutHash(faces));
+  int mapped=0;
+  if(cells!=null){
+   for(int i=0;i<items.Length;i++){
+    ref var it=ref items[i];
+    it.cellId=cells.Bind(it.c,it.h);
+    if(it.cellId<0)continue;
+    mapped++;
+    if(it.renderer.GetComponentInParent<Rigidbody>())continue;
+    it.surface=Subgrade132.Bind(it.c,it.h);
+    if(it.shadows!=ShadowCastingMode.Off)
+     it.band=ShadowCells131.Classify(it.c,it.h);
+   }
+  }
+  Summary+=" pvs="+mapped+"/"+items.Length+" layout="+LayoutHash(faces).ToString("x16");
   Debug.Log("P97_VISIBLE eligible="+items.Length+" faces="+faces.Length+" quads="+Array.FindAll(faces,f=>f.quad).Length);
   Camera.onPreCull+=Before;
  }
@@ -254,31 +310,50 @@ internal sealed class Visibility97 : IDisposable {
     }else i++;
    }
  }
- void Apply(){
-  Hidden=Blocked=0;
+ void Apply(bool refreshSurface=false){
+  SurfaceHidden=SurfaceCut=0;
+  Hidden=Blocked=VisibleSetHidden=AddedHidden=CutCasters=0;
   for(int i=0;i<items.Length;i++){
-   ref var item=ref items[i];bool hide=hidden[i];
-   if(hide){Hidden++;if(item.shadows==ShadowCastingMode.Off||item.covered)Blocked++;}
-   // The client's scene setup can turn off an already registered renderer
-   // without changing our visibility cache. Reconcile only the new static
-   // details when the player enters their cell.
+   ref var item=ref items[i];
+   bool baked=Cell>=0&&cells.Hidden(Cell,item.cellId);
+   if(baked){VisibleSetHidden++;if(!hidden[i])AddedHidden++;}
+   if(refreshSurface&&item.surface.surface)below.Test(ref item.surface,item.c,item.h);
+   bool hide=hidden[i]||baked||item.surface.hidden;
+   if(item.surface.hidden&&!hidden[i]&&!baked)SurfaceHidden++;
+   bool cut=(item.band&shadowMask)!=0&&(shadowMask!=ShadowCells131.Third||hide);
+   if(!cut&&item.surface.cut&&item.shadows!=ShadowCastingMode.Off){
+    cut=true;
+    if(!(hide&&item.covered))SurfaceCut++;
+   }
+   bool block=hide&&(item.shadows==ShadowCastingMode.Off||item.covered||cut);
+   if(hide)Hidden++;
+   if(block)Blocked++;
+   if(cut&&!(hide&&item.covered))CutCasters++;
    if(item.detail&&!hide&&item.renderer&&!item.renderer.enabled){
     item.renderer.enabled=true;
     if(!item.hidden&&reconciled.Add(item.renderer))
-     item.renderer.GetComponentInParent<Props122>()?.Report?.Invoke("P122 reactivated "+item.renderer.transform.parent.name);
+      item.renderer.GetComponentInParent<Props122>()?.Report?.Invoke("P122 reactivated "+item.renderer.transform.parent.name);
    }
-   if(hide==item.hidden||!item.renderer)continue;
-   // Do not touch deliberately hidden meshes, colliders or gameplay.
-   // Preserve casters which can still project from behind the wall.
-   if(item.shadows==ShadowCastingMode.Off||item.covered)item.renderer.enabled=!hide;
-   else item.renderer.shadowCastingMode=hide?ShadowCastingMode.ShadowsOnly:item.shadows;
-   item.hidden=hide;
+   if((hide==item.hidden&&cut==item.cut)||!item.renderer)continue;
+   // Only restore an enabled flag that this controller owned.
+   bool wasBlocked=item.hidden&&(item.shadows==ShadowCastingMode.Off||item.covered||item.cut);
+   if(block&&!wasBlocked)item.renderer.enabled=false;
+   if(item.shadows!=ShadowCastingMode.Off){
+    var mode=block?item.shadows:hide?ShadowCastingMode.ShadowsOnly:cut?ShadowCastingMode.Off:item.shadows;
+    var old=wasBlocked?item.shadows:item.hidden?ShadowCastingMode.ShadowsOnly:item.cut?ShadowCastingMode.Off:item.shadows;
+    if(mode!=old)item.renderer.shadowCastingMode=mode;
+   }
+   if(!block&&wasBlocked)item.renderer.enabled=true;
+   item.hidden=hide;item.cut=cut;
   }
  }
  readonly HashSet<MeshRenderer> reconciled=new HashSet<MeshRenderer>();
  void Clear(){
-  if(!valid&&Hidden==0)return;
-  Array.Clear(hidden,0,hidden.Length);Apply();valid=false;
+  if(!valid&&Cell<0&&shadowMask==0&&Hidden==0&&CutCasters==0&&!below.Active)return;
+  bool restore=below.Active;
+  below.Reset();
+  Cell=-1;shadowMask=0;
+  Array.Clear(hidden,0,hidden.Length);Apply(restore);valid=false;
  }
  float lastNear;
  void Work(){Compute(pendingEye,pendingNear);}
@@ -287,31 +362,47 @@ internal sealed class Visibility97 : IDisposable {
   try{
    if(Bypass||!PassageClimate.Ready93){Clear();return;}
    var pos=cam.transform.position;
-   // Reuse is independent of rotation. A wider near clip, a teleport or
-   // another viewpoint must be handled before the renderer list is built.
+   bool haveMask=Cell>=0||shadowMask!=0;
    if(cam.cameraType!=CameraType.Game||cam.orthographic||cam!=Camera.main){
-    if(valid&&(cam.cullingMask&1)!=0&&(cam.orthographic||cam.nearClipPlane>lastNear||(pos-last).sqrMagnitude>.25f))Clear();
+    if((valid||haveMask)&&(cam.cullingMask&1)!=0&&(cam.orthographic||
+       (valid&&(cam.nearClipPlane>lastNear||(pos-last).sqrMagnitude>.25f))||
+       (haveMask&&(cells.Find(pos,cam.nearClipPlane)!=Cell||ShadowCells131.Mask(pos)!=shadowMask||below.Moved(pos)))))Clear();
     return;
    }
    float near=cam.nearClipPlane;
+   int grid=cells!=null&&(UseCells||UseShadowCut)?cells.Find(pos,near):-1;
+   int next=UseCells?grid:-1;
+   byte shade=UseShadowCut&&grid>=0?ShadowCells131.Mask(pos):(byte)0;
+   // The existing 2.4 m stair guard restores the surface before ascent.
+   bool deep=shade==(ShadowCells131.Second|ShadowCells131.Third)&&pos.y>=-2.85f;
+   bool surfaceChanged=below.Select(pos,deep&&SurfaceVisual,deep&&SurfaceDepth);
+   bool dirty=next!=Cell||shadowMask!=shade;
+   if(dirty){
+    if(next>=0)cells.Select(next);
+    Cell=next;shadowMask=shade;
+   }
    if(pending!=null&&pending.IsCompleted){
     pending.GetAwaiter().GetResult();
     pending=null;
     if((pendingEye-pos).sqrMagnitude<.25f&&near<=pendingNear){
-     double start=Time.realtimeSinceStartupAsDouble;
      Array.Copy(result,hidden,hidden.Length);
-     Apply();last=pendingEye;lastNear=pendingNear;eyeCamera=cam;valid=true;
-     WorkerMs=backgroundMs;LastMs=(Time.realtimeSinceStartupAsDouble-start)*1000;
-     Updates++;
+     last=pendingEye;lastNear=pendingNear;eyeCamera=cam;valid=true;
+     WorkerMs=backgroundMs;dirty=true;
     }
    }
-   if(valid&&(cam!=eyeCamera||near>lastNear||(pos-last).sqrMagnitude>.25f))Clear();
-   // Ask in advance, keep the old set only while inside its proven radius.
-   // If the player teleports or the worker is late, draw everything instead.
+   // Retire only the precise overlay on movement. The whole-cell mask is
+   // already valid at the new viewpoint, even before the worker completes.
+   if(valid&&(cam!=eyeCamera||near>lastNear||(pos-last).sqrMagnitude>.25f)){
+    Array.Clear(hidden,0,hidden.Length);valid=false;dirty=true;
+   }
+   if(dirty||surfaceChanged){
+    double start=Time.realtimeSinceStartupAsDouble;
+    Apply(surfaceChanged);LastMs=(Time.realtimeSinceStartupAsDouble-start)*1000;Updates++;
+   }
    if(pending==null&&(!valid||(pos-last).sqrMagnitude>.0324f)){
     pendingEye=pos;pendingNear=near;pending=Task.Run(Work);
    }
   }catch(Exception ex){failed=true;Clear();Debug.LogWarning("P97 culling disabled "+ex);}
  }
- public void Dispose(){Camera.onPreCull-=Before;Clear();eyeCamera=null;}
+ public void Dispose(){Camera.onPreCull-=Before;Clear();cells?.Dispose();eyeCamera=null;}
 }

@@ -1,14 +1,14 @@
-# Passazh · 0.6.5 Alpha
+# Passazh · 0.8.0 Beta
 
-**English** · [Русский](#пассаж--065-alpha)
+**English** · [Русский](#пассаж--080-beta)
 
 Passazh is a custom single-player map for SPT based on a real Soviet-era building that once housed an industrial kitchen. The map ID in files and logs is `passazh`.
 
 **Required dependency — [Tushonka Mapping SDK 1.9.3](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3).** To play, install CustomMapLoader from the SDK release. To build the map yourself, you’ll need the SDK’s Unity project. The map and loader are distributed separately.
 
-[Download 0.6.5 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new) · [Build from source](BUILD.md)
+[Releases](https://github.com/Klidevich/Passazh/releases) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new) · [Build from source](BUILD.md)
 
-> **New in 0.6.5** · Explore the reworked basement and rooftops, watch out for Killa and Tagilla, and bring cash for the new vehicle extract.
+> **0.8.0 Beta** · Search containers, listen for footsteps through doors and watch for PMCs as soon as the raid starts.
 
 ## Before you start
 
@@ -16,17 +16,19 @@ Passazh is a custom single-player map for SPT based on a real Soviet-era buildin
 |---|---|
 | Platform | Windows x64 and a separate local installation of SPT **4.1.6** |
 | Loader | CustomMapLoader from the Tushonka Mapping SDK release |
-| Map | `Passazh-0.6.5-alpha.zip` from Releases |
+| Map | `Passazh-0.8.0-beta.zip` from Releases or your own build |
 | Profile | A separate test PMC. Back up your profile before installing the map. |
 
-Launch SPT as usual. This alpha doesn’t cover Fika or other versions of SPT.
+Launch SPT as usual. This beta targets solo play on SPT 4.1.6. Fika and other SPT versions are untested.
 
 ## Installation
 
 1. Open your SPT root folder. It contains `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
 2. Download [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Follow the [SDK instructions](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3) to install both the client and server components. If you already have the required version, check that both components are installed.
-3. On the [release page](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha), select **Passazh-0.6.5-alpha.zip** and `SHA256SUMS.txt`. The GitHub archives labelled `Source code` are for developers.
-4. Download the map ZIP and extract it directly into your SPT root folder.
+3. Look for **Passazh-0.8.0-beta.zip** and `SHA256SUMS.txt` under [Releases](https://github.com/Klidevich/Passazh/releases). If the beta is not listed yet, [build it from source](BUILD.md). GitHub’s automatic source archives do not include a playable build.
+4. Close the game and server. Extract both `BepInEx` and `SPT_Runtime` into your SPT root. When upgrading from 0.6.5, replace the existing map files and check that `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll` is present. The new server mod ships in the ZIP.
+
+**To uninstall**, close the game and server. Remove only the Passazh files listed in the matching `files.json` manifest, including `PassazhLoot.dll` for the beta. Keep the shared CustomMapLoader folders.
 
 ## First raid
 
@@ -51,7 +53,19 @@ The three on-foot extracts take **8 seconds** each. The vehicle extract seats up
 | Behind the Factory (За фабрикой) | **C1** · North fence behind storage | Take the long route through the workshop and check that you keep your loot after extraction. |
 | Service Road V-Ex / Служебный выезд (авто) | **A2** · West end of the service road | Bring 5,000 roubles and allow 60 seconds for departure. |
 
-The map has **47 possible loot spawns**. Water always spawns by the cart so you have a guaranteed item to test with. The other spawns are random. Check work surfaces and shelves. The closed shipping containers in the yard provide cover. This alpha has no searchable loot containers yet.
+### Loot, sound and bots
+
+Water always spawns by the cart. Other loot varies from raid to raid.
+
+The map has **580 possible loose loot spawns**, including 16 in the basement marked room. Check the shelves, plates and notebook. The door remains unlocked during testing. The included server mod assembles weapons and registers the room key.
+
+There are **150 possible search locations**. Each raid uses 73 fixed locations plus 18–32 selected by area. Look for PCs, bags, safes, toolboxes and six searchable bodies. Body bags and the seated guest are scenery.
+
+Compare footsteps or a shot in a corridor, across a door and on the next floor. Try the same door open and closed. The build includes the acoustic map and needs no additional sound mod.
+
+With AI set to As Online, Passazh schedules 4–8 PMCs at the start and eight Scav waves over the hour. The map has 35 PMC bot starts and 40 Scav starts. Check character lighting as a bot moves indoors. Outdoor ambience is 3 dB quieter and the basement muffles precipitation.
+
+The map now checks which objects and shadows are visible from each area. When you climb the basement stairs, look for objects appearing late or shadows disappearing near the landings.
 
 ## Tester checklist
 
@@ -94,17 +108,17 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 ---
 
-# Пассаж · 0.6.5 Alpha
+# Пассаж · 0.8.0 Beta
 
-[English](#passazh--065-alpha) · **Русский**
+[English](#passazh--080-beta) · **Русский**
 
 Пользовательская локация для одиночной игры в SPT. За основу взято реальное советское здание — бывшая фабрика-кухня. Идентификатор карты в файлах и журналах — `passazh`.
 
 **Обязательная зависимость — [Tushonka Mapping SDK 1.9.3](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3).** Для игры установите CustomMapLoader из релиза SDK. Для самостоятельной сборки нужен Unity-проект SDK. Карта распространяется отдельно от загрузчика.
 
-[Скачать 0.6.5 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha) · [Сообщить об ошибке](https://github.com/Klidevich/Passazh/issues/new) · [Собрать из исходников](BUILD.md)
+[Все версии](https://github.com/Klidevich/Passazh/releases) · [Сообщить об ошибке](https://github.com/Klidevich/Passazh/issues/new) · [Собрать из исходников](BUILD.md)
 
-> **Новое в 0.6.5** · Исследуйте обновлённые подвалы и крыши, остерегайтесь Киллы и Тагиллы и возьмите наличные для нового выхода на машине.
+> **0.8.0 Beta** · Обыскивайте контейнеры, прислушивайтесь к шагам за дверями и будьте готовы к встрече с ЧВК с первых секунд рейда.
 
 ## Перед первым запуском
 
@@ -112,17 +126,19 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 |---|---|
 | Платформа | Windows x64, отдельная локальная установка SPT **4.1.6** |
 | Загрузчик | CustomMapLoader из релиза Tushonka Mapping SDK |
-| Карта | `Passazh-0.6.5-alpha.zip` из раздела Releases |
+| Карта | `Passazh-0.8.0-beta.zip` из раздела Releases или собственной сборки |
 | Профиль | Отдельный тестовый ЧВК. Сохраните резервную копию профиля до установки |
 
-Используйте обычный запуск SPT. Fika и другие версии SPT в альфу не входят.
+Запускайте SPT как обычно. Бета рассчитана на одиночную игру в SPT 4.1.6. Совместимость с Fika и другими версиями SPT не проверена.
 
 ## Установка
 
 1. Откройте корневой каталог SPT, в котором находятся `EscapeFromTarkov.exe`, `BepInEx` и `SPT_Runtime`.
 2. Скачайте [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Установите клиентскую и серверную части загрузчика согласно [инструкции SDK](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3). Если нужная версия уже установлена, убедитесь, что установлены обе части загрузчика.
-3. На странице [релиза](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha) выберите **Passazh-0.6.5-alpha.zip** и `SHA256SUMS.txt`. Архивы GitHub с названием `Source code` предназначены для разработчиков.
-4. Скачайте ZIP карты и распакуйте его прямо в корневой каталог SPT.
+3. Найдите **Passazh-0.8.0-beta.zip** и `SHA256SUMS.txt` в разделе [Releases](https://github.com/Klidevich/Passazh/releases). Если беты пока нет в списке, её можно [собрать из исходников](BUILD.md). Автоматические архивы GitHub с пометкой `Source code` не содержат готовой карты.
+4. Закройте игру и сервер. Распакуйте обе папки `BepInEx` и `SPT_Runtime` в корень SPT. При обновлении с 0.6.5 замените файлы карты и проверьте наличие `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll`. Новый серверный мод входит в архив.
+
+**Для удаления** закройте игру и сервер. Удалите только файлы Пассажа из списка `files.json` соответствующей версии, включая `PassazhLoot.dll` для беты. Сохраните общие папки CustomMapLoader.
 
 ## Первый рейд
 
@@ -147,7 +163,19 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 | За фабрикой (Behind the Factory) | **C1** · У северного забора за складом | Длинный маршрут с заходом в мастерскую и сохранением добычи |
 | Служебный выезд (авто) / Service Road V-Ex | **A2** · Западный конец служебной дороги | Для отъезда понадобятся 5 000 рублей и 60 секунд. |
 
-На карте предусмотрено **47 возможных мест лута**. Вода у тележки оставлена гарантированным предметом для проверки. Остальные места случайны. Смотрите на рабочие поверхности и полки. Закрытые грузовые контейнеры во дворе служат укрытиями. Отдельных обыскиваемых контейнеров в конфигурации альфы пока нет.
+### Лут, звук и боты
+
+У тележки всегда появляется бутылка воды. Остальная добыча меняется от рейда к рейду.
+
+На карте **580 возможных точек россыпи**, в том числе 16 в подвальной меченой комнате. Проверьте полки, места у тарелок и блокнот. На время тестирования вход свободный. Для собранного оружия и регистрации ключа установите вместе с картой серверный мод `PassazhLoot.dll` из архива.
+
+Для обыска предусмотрено **150 мест**. В каждом рейде доступны 73 постоянных места и ещё 18–32 случайных по зонам. Обыскивать можно компьютеры, сумки, сейфы, инструментальные ящики и шесть тел. Мешки с телами и гость за столом остаются декорациями.
+
+Сравните шаги или выстрел в коридоре, за дверью и этажом выше. Проверьте одну и ту же дверь в открытом и закрытом положении. Акустика входит в сборку. Дополнительный звуковой мод не требуется.
+
+При настройке «Как в онлайне» на старт запланировано 4–8 ЧВК, а на часовой рейд — восемь волн Диких. Для ботов ЧВК предусмотрено 35 стартов, для Диких — 40. Обратите внимание, как меняется освещение бота при входе в здание. Уличный фон стал тише на 3 дБ, а в подвале сильнее приглушён звук осадков.
+
+Карта отдельно проверяет видимость объектов и теней из разных участков. При подъёме из подвала обратите внимание, не появляются ли предметы с задержкой и не пропадают ли тени у лестничных площадок.
 
 ## Чек-лист тестера
 

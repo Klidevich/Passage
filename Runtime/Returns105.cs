@@ -40,6 +40,8 @@ internal static class Returns105 {
  public static string Create(GameObject root){
   var moves=Rows("Supports105").ToDictionary(r=>r[0],r=>new Vector3(F(r[1]),0,F(r[2])));
   var counters=Rows("Counters106").ToDictionary(r=>r[0]);
+  // Keep the baked thin support only if the matching runtime counter cannot be fitted.
+  var supportRoot=root.scene.GetRootGameObjects().FirstOrDefault(o=>o.name=="PassageLedgeSupports");
   int shifted=0,frames=0,tops=0;
   var parents=new Dictionary<string,MeshRenderer>();
   Material board=null;
@@ -49,7 +51,13 @@ internal static class Returns105 {
    if(k[2]=="part"&&moves.TryGetValue(k[0],out var delta)){
     f.transform.position+=delta;shifted++;
    }
-   if(k[2]=="part"&&counters.TryGetValue(k[0],out var dims)&&Counter106(f,dims))tops++;
+   if(k[2]=="part"&&counters.TryGetValue(k[0],out var dims)&&Counter106(f,dims)){
+    tops++;
+    if(supportRoot){
+     var fallback=supportRoot.transform.Find("Top_P105_"+k[0]);
+     if(fallback) fallback.gameObject.SetActive(false);
+    }
+   }
    if(k[2]=="ply"&&!board)board=f.GetComponent<MeshRenderer>()?.sharedMaterial;
    // Do not recreate a free-standing jamb after the build retired its doorway.
    if(k[2]=="window"||(k[2]=="door"&&f.gameObject.activeSelf))

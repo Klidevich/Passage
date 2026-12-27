@@ -101,7 +101,7 @@ internal static partial class LocalLibrary {
    int lamps=0;
    var rail=new System.Collections.Generic.List<CombineInstance>();
    Mesh cube=null;
-   void Part(Transform holder,PrimitiveType shape,Material m,P3 xyz,P3 sz){
+   MeshRenderer Part(Transform holder,PrimitiveType shape,Material m,P3 xyz,P3 sz){
     if(shape==PrimitiveType.Cube&&m==metal){
      if(!cube){
       var sample=GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -109,14 +109,15 @@ internal static partial class LocalLibrary {
       sample.SetActive(false);UnityEngine.Object.Destroy(sample);
      }
      rail.Add(new CombineInstance{mesh=cube,transform=Matrix4x4.TRS(xyz,Quaternion.identity,sz)});
-     return;
+     return null;
     }
     var go=Temp(GameObject.CreatePrimitive(shape));go.name=m.name;
     var col=go.GetComponent<Collider>();col.enabled=false;UnityEngine.Object.Destroy(col);
     go.transform.SetParent(holder,false);go.transform.localPosition=xyz;go.transform.localScale=sz;
     var mr=go.GetComponent<MeshRenderer>();mr.sharedMaterial=m;mr.shadowCastingMode=ShadowCastingMode.Off;
+    return mr;
    }
-   void Beam(string id,P3 at,P3 dir,Color tint,float power,float radius,float angle){
+   Light Beam(string id,P3 at,P3 dir,Color tint,float power,float radius,float angle){
     var l=Node("Passage120 "+id,service).AddComponent<Light>();
     l.transform.localPosition=at;l.color=tint;l.intensity=power;l.range=radius;
     l.cullingMask&=~(1<<19);
@@ -125,6 +126,7 @@ internal static partial class LocalLibrary {
      l.transform.localRotation=Quaternion.LookRotation(dir.normalized,P3.forward);
      l.shadows=LightShadows.Soft;l.shadowNearPlane=.06f;l.shadowBias=.009f;l.shadowNormalBias=.183f;
     }else{l.type=LightType.Point;l.shadows=LightShadows.None;}
+    return l;
    }
    void Cage(float x,float z,int mode,float yaw,float top=-.188f,float aim=.19f,float gain=1f,bool local=false){
     var at=new P3(x,top,z);
@@ -136,8 +138,8 @@ internal static partial class LocalLibrary {
      Part(holder,PrimitiveType.Cube,m,new P3(a,y,b),new P3(w,h,d));
     float size=mode==2?.59f:.29f;
     Box(metal,size+.07f,.076f,.195f,-.031f);
-    if(mode==2)Box(light,size,.057f,.131f,-.091f);
-    else Part(holder,PrimitiveType.Sphere,light,new P3(0,-.071f,0),new P3(size,.137f,.173f));
+    var lens=mode==2?Part(holder,PrimitiveType.Cube,light,new P3(0,-.091f,0),new P3(size,.057f,.131f)):
+     Part(holder,PrimitiveType.Sphere,light,new P3(0,-.071f,0),new P3(size,.137f,.173f));
     foreach(int sign in new[]{-1,1})Box(metal,size+.01f,.014f,.014f,-.133f,0,.068f*sign);
     for(int k=-1;k<=1;k++){
      Box(metal,.011f,.012f,.167f,-.144f,size*k*.37f);
@@ -148,8 +150,10 @@ internal static partial class LocalLibrary {
     holder.gameObject.AddComponent<MeshFilter>().sharedMesh=cage;
     var grille=holder.gameObject.AddComponent<MeshRenderer>();grille.sharedMaterial=metal;
     grille.shadowCastingMode=ShadowCastingMode.Off;
-    Beam("Emergency "+lamps,at-P3.up*.167f,holder.localRotation*new P3(aim,-1,0),tint,(mode==0?1.31f:mode==1?1.71f:1.04f)*gain,local?4.7f:5.75f,local?92:124);
-    Beam("Emergency "+lamps+" Base",at-P3.up*.231f,P3.down,tint,.115f,1.23f,0);
+    var main=Beam("Emergency "+lamps,at-P3.up*.167f,holder.localRotation*new P3(aim,-1,0),tint,(mode==0?1.31f:mode==1?1.71f:1.04f)*gain,local?4.7f:5.75f,local?92:124);
+    var spill=Beam("Emergency "+lamps+" Base",at-P3.up*.231f,P3.down,tint,.115f,1.23f,0);
+    spill.transform.SetParent(main.transform,true);
+    LinkLens130(main,lens,new[]{light},new[]{DarkLens130()});
    }
    // Different circuits. The switchbacks are legible, with dark stretches
    // along the straight runs. No light is placed behind a wall or above a slab.
@@ -224,10 +228,10 @@ internal static partial class LocalLibrary {
     Part(service,PrimitiveType.Sphere,fire,point,new P3(.011f,.027f,.011f));wick++;
    }
    var mint=new Color(.097f,.974f,.55f);
-   var electric=new Color(.21f,.631f,1f);
+   var electric=new Color(.16f,.61f,1f);
    var orange=new Color(1f,.409f,.081f);
    var cherry=new Color(1f,.084f,.051f);
-   var ice=new Color(.703f,.933f,1f);
+   var ice=new Color(.52f,.86f,1f);
    var stopper=Luminous("Наконечник",new Color(.09f,.11f,.097f),.02f);
    void Stick(float x,float z,float yaw,Color tint,float power,float span){
     var tube=Luminous("Колба "+x,tint,1.14f);
@@ -235,9 +239,9 @@ internal static partial class LocalLibrary {
     o.localPosition=new P3(x,-2.588f,z);o.localRotation=Quaternion.Euler(0,yaw,90);
     Part(o,PrimitiveType.Cylinder,tube,P3.zero,new P3(.018f,.081f,.018f));
     Part(o,PrimitiveType.Cylinder,stopper,P3.up*.085f,new P3(.022f,.009f,.022f));
-    // Raise the sample above the floor so grazing light reaches the concrete.
-    // The short range leaves darkness between stations.
-    Beam("Chemical "+x,new P3(x,-2.375f,z),P3.down,tint,power,span,0);
+    // Raise the point slightly above the tube to soften its grazing falloff.
+    bool blue=tint.b>tint.r&&tint.b>tint.g;
+    Beam("Chemical "+x,new P3(x,-2.39f,z),P3.down,tint,power*(blue?.90f:.92f),span*(blue?1.27f:1.115f),0);
    }
    Stick(-19.8f,5.08f,-34,mint,1.26f,2.23f);
    Stick(28.86f,32.96f,79,orange,1.23f,2.04f);

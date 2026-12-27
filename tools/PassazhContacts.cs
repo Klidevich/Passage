@@ -234,14 +234,18 @@ internal static class PassazhContacts
     {
         var path = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "../../../Data/anchors63.tsv"));
         var group = new GameObject("Passazh room equipment").transform;
-        int bases = 0, props = 0;
+        int bases = 0, props = 0, marked = 0;
         var ids = new HashSet<string>();
         foreach (var line in System.IO.File.ReadLines(path))
         {
             var row = line.Split('\t');
-            if (row.Length < 4 || !row[3].StartsWith("R130_", StringComparison.Ordinal)) continue;
+            if (row.Length < 4) continue;
+            bool supper = row[3] == "Watch_0";
+            bool rack = row[3] == "Watch_33" || row[3] == "P105_b:11-01";
+            bool book = row[3] == "Watch_13";
+            if (!supper && !rack && !book && !row[3].StartsWith("R130_", StringComparison.Ordinal)) continue;
             if (row.Length != 16 || !ids.Add(row[3])) throw new InvalidOperationException(line);
-            if (row[14] == "wall130" || row[14] == "low130") continue;
+            if (!rack && !book && (row[14] == "wall130" || row[14] == "low130")) continue;
             if (row[14] == "surface130")
             {
                 if (!ids.Contains(row[15])) throw new InvalidOperationException("Missing support " + row[3]);
@@ -252,7 +256,8 @@ internal static class PassazhContacts
             V pivot = new V(N(5), N(6), N(7));
             var yaw = Quaternion.Euler(0, N(8), 0);
             float w = N(9), d = N(10), h = N(11);
-            if (w < .15f || d < .14f || h < .15f) throw new InvalidOperationException(line);
+            if (book ? (row[2] != "notebook" || w < .18f || d < .12f || h < .02f)
+                     : (w < .15f || d < .14f || h < .15f)) throw new InvalidOperationException(line);
             var obj = new GameObject(row[3]) {layer = LayerMask.NameToLayer("Terrain")};
             obj.transform.SetParent(group, false);
             obj.transform.SetPositionAndRotation(pivot, yaw);
@@ -262,7 +267,7 @@ internal static class PassazhContacts
                 hit._typeOfMaterial = MaterialType.Plastic;
                 hit.SurfaceSound = BaseBallistic.ESurfaceSound.Plastic;
             }
-            else if (row[14] == "wood130")
+            else if (book || row[14] == "wood130")
             {
                 hit._typeOfMaterial = MaterialType.WoodThin;
                 hit.SurfaceSound = BaseBallistic.ESurfaceSound.Wood;
@@ -277,6 +282,37 @@ internal static class PassazhContacts
                 var box = obj.AddComponent<BoxCollider>();
                 box.center = new V(x, y, z);
                 box.size = new V(sx, sy, sz);
+            }
+            if (book)
+            {
+                // E1 lands on the notebook cover, 2 mm above the table at the binding.
+                Box(0, (h-.002f)/2, 0, w, h+.002f, d);
+                marked++;
+                continue;
+            }
+            if (supper)
+            {
+                // Watch_0 has a 22 mm top. Leave the space below the table open.
+                Box(0, h-.011f, 0, w-.02f, .022f, d-.02f);
+                marked++;
+                continue;
+            }
+            if (rack)
+            {
+                // Both racks use the same fitted 1.64 m model. Heights are the
+                // actual six shelf tops, measured from the foot of the uprights.
+                if (row[2] != "shelf_store_small_01" || Mathf.Abs(h-1.64f) > .001f)
+                    throw new InvalidOperationException("Unexpected marked room shelf " + row[3]);
+                foreach (float top in new[] { .2499f, .4822f, .7139f, .9456f, 1.1774f, 1.4092f })
+                    Box(0, top-.0042f, .0035f, w-.008f, .0084f, .331f);
+                for (int i = -1; i <= 1; i+=2)
+                    for (int j = -1; j <= 1; j+=2)
+                    {
+                        float post = j > 0 ? h : 1.417f;
+                        Box(i*(w/2-.014f), post/2, j*(d/2-.0195f), .028f, post, .039f);
+                    }
+                marked++;
+                continue;
             }
             bool table = row[2].StartsWith("Table_",StringComparison.Ordinal) || row[2]=="Office_Wood_Table_01" ||
                 row[2]=="Metal_table_01" || row[2]=="Coffee_table_02";
@@ -299,7 +335,31 @@ internal static class PassazhContacts
             }
             bases++;
         }
-        Debug.Log($"PASSAZH ROOMS total={ids.Count} contacts={bases} supported={props}");
+        if (marked != 4) throw new InvalidOperationException("Missing marked room furniture");
+        Debug.Log($"PASSAZH ROOMS total={ids.Count-marked} contacts={bases} supported={props}");
+    }
+
+    static void OpenMarkedCrate(Scene scene)
+    {
+        // PassazhFeedback replaces the old solid proxy with one stock box.
+        // Keep its plastic surface material and pose, but support loot inside.
+        var stock = scene.GetRootGameObjects().Single(r => r.name == "Stock collision");
+        var crate = stock.transform.Find("Stock V19_b:11_0413");
+        if (!crate || !crate.TryGetComponent<BoxCollider>(out var bottom))
+            throw new InvalidOperationException("Missing marked room crate");
+        V size = bottom.size;
+        const float floor = .052f, rim = .036f;
+        bottom.center = V.up*(floor*.5f);
+        bottom.size = new V(size.x, floor, size.z);
+        for (int sign = -1; sign <= 1; sign+=2)
+        {
+            var end = crate.gameObject.AddComponent<BoxCollider>();
+            end.center = new V(sign*(size.x-rim)*.5f, (size.y+floor)*.5f, 0);
+            end.size = new V(rim, size.y-floor, size.z);
+            var side = crate.gameObject.AddComponent<BoxCollider>();
+            side.center = new V(0, (size.y+floor)*.5f, sign*(size.z-rim)*.5f);
+            side.size = new V(size.x-2*rim, size.y-floor, rim);
+        }
     }
 
     static void Navigation()
@@ -376,6 +436,8 @@ internal static class PassazhContacts
             }
             if (!t.TryGetComponent<MeshFilter>(out var f) || !f.sharedMesh) continue;
             string key = f.sharedMesh.name;
+            // RoomFurniture130 replaces the old four-tier proxy with six decks.
+            if (key == "b:11-01|b:11|part") f.GetComponent<MeshCollider>().enabled = false;
             if (key == "a:04-04|a:04|part" || key == "a:17-02|a:17|part" || key == "a:17-03|a:17|part") {
                 // Low sacks replacing tall placeholder blocks.
                 var old = f.GetComponent<MeshCollider>();
@@ -418,6 +480,7 @@ internal static class PassazhContacts
         if (slabs != 234 || covers != 19 || vans != 3 || scales != 3 || clutter != 2 || cartons != 98 || cables != 1 || panels != 18)
             throw new InvalidOperationException("Unexpected scene geometry");
         PassazhFeedback.Apply(objects);
+        OpenMarkedCrate(scene);
         PassazhBreach.Build(scene);
         PassazhYard.Install(scene);
         PassazhEquipment.Install(scene);

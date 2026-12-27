@@ -1,6 +1,6 @@
-"""Build the Passazh alpha using a clean copy of Tushonka Mapping SDK. Does not install into SPT."""
+"""Build the Passazh beta using a clean copy of Tushonka Mapping SDK. Does not install into SPT."""
 from pathlib import Path
-import argparse, gzip, hashlib, json, os, shutil, subprocess, sys, zipfile
+import argparse, gzip, hashlib, json, math, os, shutil, subprocess, sys, zipfile
 
 ROOT = Path(__file__).resolve().parent
 TEMP = ROOT / ".build"
@@ -8,8 +8,8 @@ PRJ = TEMP / "Unity"
 DIST = ROOT / "dist"
 SDK_COMMIT = "033b527ba28908ae962da89d72622154215090f1"
 UNITY = "2022.3.43f1"
-VERSION = "0.6.5"
-PREFIX = "Passazh-" + VERSION + "-alpha"
+VERSION = "0.8.0-beta"
+PREFIX = "Passazh-" + VERSION
 SDK_FILES = ("Audio", "Files", "Index", "Models", "Scripts", "TypeTrees")
 PLUGIN_FILES = ("anchors63.tsv", "placement.json", "requests.txt", "scene-links.tsv",
                 "SDK-LICENSE", "surface63.tsv", "wet63.tsv")
@@ -69,8 +69,13 @@ def prepare(sdk):
     for key in SDK_FILES:
         name = "TarkovGame" + key + ".cs"
         text = (src / "Assets/TarkovSDK/Editor" / name).read_text(encoding="utf-8-sig")
+        if key == "Index":
+            declaration = "public sealed class GameSceneTree"
+            require(text.count(declaration) == 1, "Unsupported SDK scene reader")
+            text = text.replace(declaration, "public sealed partial class GameSceneTree")
         (readers / name).write_text(text, encoding="utf-8", newline="\n")
-    run("git", "apply", "--no-index", "--directory=.build/readers", "tools/TarkovGameModels.patch")
+    run("git", "apply", "--no-index", "--directory=.build/readers", "tools/TarkovGameModels.patch",
+        "tools/TarkovGameFiles.patch")
     require("Normal27" in (readers / "TarkovGameModels.cs").read_text(encoding="utf-8"),
             "The local SDK reader patch was not applied")
 
@@ -80,13 +85,47 @@ def unity_build(editor):
     run(editor, "-batchmode", "-nographics", "-quit", "-projectPath", PRJ, "-buildTarget",
         "Win64", "-executeMethod", "PassazhBuild.Build", "-logFile", log)
     data = log.read_text(encoding="utf-8-sig", errors="replace")
-    require("PASSAZH 0.6.5 BUILT" in data and "Shader error in" not in data and "error CS" not in data,
+    require(f"PASSAZH {VERSION} BUILT" in data and "Shader error in" not in data and "error CS" not in data,
             "Incomplete Unity build. Inspect " + str(log))
     print(next(s for s in data.splitlines() if s.startswith("PASSAZH CHECK")))
 
 def runtime(game):
-    run("dotnet", "build", "Runtime/Passage.csproj", "-c", "Release", "-p:GameRoot=" + str(game),
-        "--nologo", "-v:q")
+    for project in ("Runtime/Passage.csproj", "Server/PassazhLoot.csproj"):
+        run("dotnet", "build", project, "-c", "Release", "-p:GameRoot=" + str(game),
+            "--nologo", "-v:q")
+
+def check_loot(points):
+    require(len({x["Id"] for x in points}) == len(points) == 580, "Unexpected or duplicate loot markers")
+    prefix = "Passage b:11-"
+    room = {x["Id"][len(prefix):].split()[0]: x for x in points if x["Id"].startswith(prefix)}
+    require(sum(bool(p['AlwaysSpawn']) for p in points) == 1 and
+            abs(sum(float(p['Probability']) for p in points) - 75) < .005, "Unexpected loot budget")
+    for p in points:
+        require(p["Items"] and 0 < p["Probability"] <= 1 and p["UseGravity"],"Bad loose point " + p["Id"])
+    # These are CML weights calibrated for the 580-point pool.
+    rates = {'A': (3, 0.88468), 'B': (2, 0.70983), 'C': (4, 0.4384), 'D': (4, 0.18186), 'E': (2, 0.15994), 'F': (1, 0.04641)}
+    expected = {group + str(i+1): rate for group, (count, rate) in rates.items() for i in range(count)}
+    require(room.keys() == expected.keys() and sum(x["Id"].startswith(prefix) for x in points) == 16,
+            "Expected 16 distinct marked room slots")
+    for name, point in room.items():
+        require(point["Probability"] == expected[name] and not point["AlwaysSpawn"]
+                and point["UseGravity"] and not point["RandomRotation"], "Invalid marked spawn " + name)
+        options = point["Items"]
+        require(options and len({v["Template"] for v in options}) == len(options)
+                and all(len(v["Template"]) == 24 and all(c in "0123456789abcdef" for c in v["Template"])
+                        and v["Weight"] > 0 and v["StackCount"] > 0 for v in options),
+                "Invalid marked loot pool " + name)
+    # Match the tabletop and notebook colliders created in PassazhContacts.
+    props = {row[3]: row for line in (ROOT / "Data/anchors63.tsv").read_text(encoding="utf-8-sig").splitlines()
+             if len(row := line.split("\t")) == 16 and row[3] in ("Watch_0", "Watch_13")}
+    for name, anchor in (("D1", "Watch_0"), ("D2", "Watch_0"), ("E1", "Watch_13")):
+        row = props[anchor]
+        pos = room[name]["Position"]
+        x, y, z, yaw, width, depth, height = map(float, row[5:12])
+        dx, dz = pos["x"] - x, pos["z"] - z
+        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        require(abs(dx*c - dz*s) < width/2 and abs(dx*s + dz*c) < depth/2
+                and 0 < pos["y"] - (y + height) < .08, f"{name} must land on {anchor}")
 
 def check_exits(exits):
     walking = {"Passage_Square", "Passage_East", "Passage_Rear"}
@@ -106,28 +145,82 @@ def check_exits(exits):
         for key, value in fields.items():
             require(point.get(key) == value, f"Unexpected {key} for {point['Name']}")
 
+def check_spawns(points, settings):
+    require(len(points) == 76 and len({pt["Id"] for pt in points}) == 76,
+            "Expected one player, 35 PMC and 40 Scav markers with unique IDs")
+    entry, = [pt for pt in points if pt["Categories"] == ["Player"]]
+    position = lambda pt: tuple(pt["Position"][a] for a in "xyz")
+    positions = []
+    for category, sides, count, distance in (("BotPmc", ["All"], 35, 45), ("Bot", ["Savage"], 40, 26)):
+        chosen = [pt for pt in points if pt["Categories"] == [category]]
+        require(len(chosen) == count, "Unexpected number of " + category + " starts")
+        for pt in chosen:
+            pos = position(pt)
+            require(pt["BotZoneName"] == "ZoneMain" and pt["Sides"] == sides
+                    and math.dist(pos, position(entry)) >= distance
+                    and all(math.dist(pos, v) >= 5 for v in positions),
+                    "Invalid spawn " + pt["Id"])
+            positions.append(pos)
+    bosses = settings["BossLocationSpawn"]
+    require(len(bosses) == 6 and {x["BossName"]: x["BossChance"] for x in bosses
+            if x["BossName"].startswith("boss")} == {"bossKilla": 40, "bossTagilla": 30},
+            "Unexpected boss configuration")
+    for role in ("pmcUSEC", "pmcBEAR"):
+        squads = [x for x in bosses if x["BossName"] == role]
+        require(sorted((x["BossChance"], x["BossEscortAmount"]) for x in squads) ==
+                [(75, "0,0,0,1"), (100, "1")] and all(
+                    x["Time"] == -1 and x["BossZone"] == "ZoneMain" and x["BossEscortType"] == role
+                    and not x["TriggerName"] and not x["Supports"] for x in squads),
+                "Unexpected start groups for " + role)
+    waves = settings["waves"]
+    require(settings["OldSpawn"] and settings["OfflineOldSpawn"] and
+            not settings["NewSpawn"] and not settings["OfflineNewSpawn"] and len(waves) == 8,
+            "Expected eight scheduled Scav waves only")
+    end = min(settings["BotStop"], 60 * settings["EscapeTimeLimitPVE"])
+    previous = -2
+    for i, wave in enumerate(waves):
+        require(wave["number"] == i and wave["WildSpawnType"] == "assault"
+                and wave["BotSide"] == "Savage" and wave["SpawnPoints"] == "ZoneMain"
+                and 0 < wave["slots_min"] < wave["slots_max"]
+                and previous < wave["time_min"] <= wave["time_max"] < end
+                and (wave["time_max"] == -1 if i == 0 else wave["time_min"] > 0),
+                "Invalid Scav wave " + str(i))
+        previous = wave["time_max"]
+
 def package():
     maps = TEMP / "bundles/maps"
     export = read(maps / "passazh/sdk_export.json")
-    require(export["MapId"] == "passazh" and len(export["SpawnPointParams"]) == 11,
-            "Unexpected SDK map or spawn markers")
+    require(export["MapId"] == "passazh", "Unexpected SDK map")
     check_exits(export["Exits"])
+    check_spawns(export["SpawnPointParams"], read(ROOT / "Server/base.json"))
+    bindings = read(ROOT / "Assets/Editor/Bindings.json")
+    expected = {b["id"]:b["template"] for b in bindings}
+    corpses = {b["anchor"] for b in bindings if b["kind"] == "corpse"}
+    require(corpses == {"After_41","W81_09_025","Hub81_15","Late82_14","Late82_13","Late82_15"}
+            and all(b["anchor"] != "Watch_25" and b["zone"] != "b:11"
+                    and "bagdead" not in b["model"].lower() for b in bindings), "Wrong bodies")
+    registered = export["Containers"]
+    require(len(registered) == len(expected) == len(bindings) == 150 and
+            len(export["ContainerGroups"]) == 4 and
+            sum(1 for c in registered if c["AlwaysSpawn"]) == 73 and
+            all(c["AlwaysSpawn"] == (not c["Group"]) and c["Probability"] == (.5 if c["Group"] else 1) for c in registered) and
+            expected == {c["Id"]:c["Template"] for c in registered}, "Wrong search bindings")
     export["LootSpawns"] = read(ROOT / "Server/LootSpawns.json")
-    require(len({x["Id"] for x in export["LootSpawns"]}) == len(export["LootSpawns"]) == 47,
-            "Unexpected or duplicate loot markers")
+    check_loot(export["LootSpawns"])
     write_json(TEMP / "sdk_export.json", export)
     files = {}
     server = "SPT_Runtime/user/mods/CustomMapLoader/maps/passazh/"
     for name in ("base.json", "locale.json", "menu.json"):
         files[server + name] = ROOT / "Server" / name
     files[server + "sdk_export.json"] = TEMP / "sdk_export.json"
+    files["SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll"] = ROOT / "Server/bin/Release/net10.0/PassazhLoot.dll"
     for name in BUNDLES:
         files["BepInEx/plugins/CustomMapLoader/bundles/maps/" + name] = maps / name
     plugin = "BepInEx/plugins/Passage/"
     files[plugin + "Passage.Runtime.dll"] = ROOT / "Runtime/bin/Release/netstandard2.1/Passage.Runtime.dll"
     for name in PLUGIN_FILES:
         files[plugin + name] = ROOT / "Data" / name
-    require(len(files) == 15 and all(f.is_file() and f.stat().st_size for f in files.values()),
+    require(len(files) == 16 and all(f.is_file() and f.stat().st_size for f in files.values()),
             "Missing build outputs")
     DIST.mkdir(exist_ok=True)
     package = DIST / (PREFIX + ".zip")
@@ -139,7 +232,7 @@ def package():
         require(set(archive.namelist()) == set(files) and archive.testzip() is None, "ZIP check failed")
     write_json(DIST / "files.json", {name: sha(file) for name, file in sorted(files.items())})
     (DIST / "SHA256SUMS.txt").write_text(sha(package) + "  " + package.name + "\n", encoding="ascii")
-    print("Verified 15 files:", package)
+    print("Verified 16 files:", package)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

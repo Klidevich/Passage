@@ -19,7 +19,7 @@ internal static partial class LocalLibrary {
     GameObject host=null;
     try{
      if(!loaded.TryGetValue(index,out var refModel)){
-      var tree=GameSceneCache.Get(files,scene);var n=tree.Get(index);
+      var tree=GameSceneTree.ForPlacement(files,scene,new long[]{index});var n=tree.Get(index);
       if(n==null||!(n.Name==name||n.Name.StartsWith(name+" (",StringComparison.Ordinal)))
        throw new InvalidOperationException("Unexpected source "+name);
       if(!System.Numerics.Matrix4x4.Decompose(n.World,out _,out var rot,out _))

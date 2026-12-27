@@ -10,20 +10,26 @@ internal sealed class District93 {
  sealed class Lamp119 {
   const float ShadowStart=10f,ShadowEnd=16f;
   const float LightStart=30f,LightEnd=38f,BaseStart=10f,BaseEnd=20f;
-  readonly Light light;
+  readonly Light light,owner;
+  readonly bool dependent;
+  readonly LocalLibrary.Diffuser130 lens;
   readonly Vector3 position;
   readonly float intensity,strength,start,end;
   readonly LightShadows shadows;
-  readonly bool fill;
+  readonly bool fill,chemical;
   float prior=-1f,priorShadow=-1f;
-  public Lamp119(Light source){
+  public Lamp119(Light source,Light primary=null){
    // Fixed fixtures created under this map's root. Player lights and
    // moving equipment are never registered with this controller.
    position=source.transform.position;
    light=source;intensity=light.intensity;strength=light.shadowStrength;shadows=light.shadows;
+   owner=primary;dependent=primary!=null;
+   lens=LocalLibrary.FindDiffuser130(source);
    bool small=source.name.EndsWith(" Base",StringComparison.Ordinal);
+   chemical=IsChemical(source);
    fill=IsFill(source);
-   start=small?BaseStart:fill?18f:LightStart;end=small?BaseEnd:fill?30f:LightEnd;
+   start=chemical?12f:small?BaseStart:fill?18f:LightStart;
+   end=chemical?20f:small?BaseEnd:fill?30f:LightEnd;
   }
   static float Fade(float distance2,float a,float b){
    float t=Mathf.Clamp01((distance2-a*a)/(b*b-a*a));
@@ -32,13 +38,21 @@ internal sealed class District93 {
   public void Tick(Vector3 eye){
    float distance=(eye-position).sqrMagnitude;
    if(distance>=end*end&&prior==0f)return;
-   if(!light)return;
-   float value=fill&&Bounce129.Bypass?0f:Fade(distance,start,end);
+   if(!light){lens?.Show(false);return;}
+   // Do not undo an independent power cut when the player walks past.
+   if(lens!=null&&prior>0f&&(!light.isActiveAndEnabled||light.intensity<=0f)){
+    lens.Show(false);
+    return;
+   }
+   bool cut=dependent&&(!owner||!owner.isActiveAndEnabled||owner.intensity<=0f);
+   float value=cut||(fill&&Bounce129.Bypass)?0f:Fade(distance,start,end);
    if(value!=prior){
     light.enabled=value>0;light.intensity=intensity*value;prior=value;
    }
+   if(lens!=null)lens.Show(value>0f&&light.isActiveAndEnabled&&light.intensity>0f);
    if(shadows==LightShadows.None)return;
-   float shade=Fade(distance,ShadowStart,ShadowEnd);
+   // A shadowed point renders six faces. Only nearby tubes need them.
+   float shade=chemical?Fade(distance,4f,7f):Fade(distance,ShadowStart,ShadowEnd);
    if(shade!=priorShadow){
     light.shadows=shade>0?shadows:LightShadows.None;
     light.shadowStrength=strength*shade;priorShadow=shade;
@@ -64,8 +78,16 @@ internal sealed class District93 {
   return Mathf.Max(.01f,clear);
  }
 
- static bool IsFill(Light l)=>l.name.StartsWith("Fill119 ",StringComparison.Ordinal)||
+ internal static bool IsFill(Light l)=>l.name.StartsWith("Fill119 ",StringComparison.Ordinal)||
     l.name.StartsWith("Fill120 ",StringComparison.Ordinal)||l.name.StartsWith("Bounce ",StringComparison.Ordinal);
+ internal static bool IsChemical(Light l)=>l.name.StartsWith("Passage120 Chemical ",StringComparison.Ordinal);
+ internal static bool IsPractical(Light l){
+  string name=l.name;
+  if(name.StartsWith("Passage120 Emergency ",StringComparison.Ordinal))return true;
+  if(name.StartsWith("Window120 ",StringComparison.Ordinal)||name.StartsWith("Passage120 Yard ",StringComparison.Ordinal))return false;
+  var room=FixturePlan130.Room(name);
+  return room!=null&&room[0]!='r'&&room!="b:11";
+ }
 
  static void ReturnLight(Light key){
   var p=key.transform.position;
@@ -117,24 +139,52 @@ internal sealed class District93 {
   Physics.SyncTransforms();
   var direct=new List<Light>();
   int count=0,yard=0;
-  foreach(var l in root.GetComponentsInChildren<Light>(true)){
-   if(l.name.StartsWith("Passage120 Yard ",StringComparison.Ordinal)&&l.intensity>0f){ReturnLight(l);yard++;}
+  var secondary=new List<Lamp119>();
+  void Register(Light l){
+   Light owner=null;
+   if(IsFill(l)||l.name.EndsWith(" Base",StringComparison.Ordinal)){
+    var p=l.transform.parent;
+    if(p&&!p.TryGetComponent<Light>(out owner)&&p.name.StartsWith("Plafond119 ",StringComparison.Ordinal))
+     foreach(var other in p.GetComponentsInChildren<Light>(true))
+      if(other.type==LightType.Spot&&other.name.EndsWith(" MainSpot",StringComparison.Ordinal)){owner=other;break;}
+   }
+   if(owner)secondary.Add(new Lamp119(l,owner));
+   else controlled119.Add(new Lamp119(l));
   }
   foreach(var l in root.GetComponentsInChildren<Light>(true)){
-   if(!FixturePlan130.Powered(l.name)||l.intensity<=0f){l.enabled=false;continue;}
+   if(l.name.StartsWith("Passage120 Yard ",StringComparison.Ordinal)&&l.isActiveAndEnabled&&l.intensity>0f){ReturnLight(l);yard++;}
+  }
+  foreach(var l in root.GetComponentsInChildren<Light>(true)){
+   if(!FixturePlan130.Powered(l.name)||l.intensity<=0f||!l.isActiveAndEnabled){l.enabled=false;continue;}
    if(IsFill(l)){
     ConfigureFill(l);count++;
-    controlled119.Add(new Lamp119(l));
+    Register(l);
    }else if(l.name=="Теплообменники • боковой отражатель"||
      l.name.StartsWith("Window120 ",StringComparison.Ordinal)||
      l.name.StartsWith("Passage120 ",StringComparison.Ordinal)||
      l.name.StartsWith("Passage119 ",StringComparison.Ordinal)||
      (l.enabled&&l.type==LightType.Spot&&l.shadows==LightShadows.Soft&&l.transform.Find("Светильник"))){
-    if(l.type==LightType.Spot)direct.Add(l);
-    controlled119.Add(new Lamp119(l));
+    if(l.type==LightType.Spot){
+     if(IsPractical(l)){
+      // Trade some axial intensity for a wider penumbra, keeping the
+      // authored hot spot and the original throw of window/yard lights.
+      l.range*=Mathf.Lerp(1.075f,1.04f,Mathf.InverseLerp(2f,4.6f,l.intensity));
+      l.intensity*=.90f;
+      l.spotAngle=Mathf.Min(l.spotAngle+4f,150f);
+     }
+     direct.Add(l);
+    }else if(l.type==LightType.Point&&IsChemical(l)){
+     l.shadows=LightShadows.Soft;l.shadowStrength=.64f;
+     l.shadowNearPlane=.045f;l.shadowBias=.009f;l.shadowNormalBias=.16f;
+     l.shadowCustomResolution=256;
+     direct.Add(l);
+    }
+    Register(l);
    }
    if(l.type!=LightType.Directional)l.enabled=false;
   }
+  // Tick spill only after its source, including on the first frame in range.
+  controlled119.AddRange(secondary);
   try{
    string status=bounce.Build(root,direct,DirectMask);
    PassageClimate.Log.LogInfo($"PASSAZH LIGHT fills={count} yard={yard} {status}");
@@ -175,5 +225,6 @@ internal sealed class District93 {
   }
   var position=eye.transform.position;
   foreach(var controlled in controlled119)controlled.Tick(position);
+  bounce.Sync();
  }
 }

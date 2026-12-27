@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EFT;
+using EFT.Bots;
+using EFT.Game.Spawning;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.AI;
@@ -15,7 +17,10 @@ internal sealed class PassazhBossFloors : MonoBehaviour
     readonly Harmony hooks = new Harmony("local.passage.runtime.boss-floors");
     readonly List<Guard> guards = new List<Guard>(2);
 
-    // First point of each route is the corresponding existing SDK spawn.
+    readonly List<V> squads = new List<V>(4);
+    readonly HashSet<V> placed = new HashSet<V>();
+
+    // Boss entry anchors are independent of Scav and PMC starts.
     // The other points are on the two cross corridors and the tunnel to S7.
     static readonly V[] Upper = {
         new V(13.7f,4.25f,-2.54f), new V(24,4.25f,11.5f),
@@ -41,6 +46,14 @@ internal sealed class PassazhBossFloors : MonoBehaviour
                 postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(Track)));
             hooks.Patch(AccessTools.Method(typeof(BotPathController), nameof(BotPathController.SetCurPath)),
                 prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(CheckPath)));
+            hooks.Patch(AccessTools.Method(typeof(SpawnSystem.SpawnPointsFilteredCollection),
+                nameof(SpawnSystem.SpawnPointsFilteredCollection.ClampPointsCountToMaximum)),
+                prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(SpreadSquads)));
+            hooks.Patch(AccessTools.Method(typeof(SpawnPoint), nameof(SpawnPoint.IsInPlayersIndividualLimits)),
+                postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(ScavStarts)));
+            hooks.Patch(AccessTools.Method(typeof(LocalGame), nameof(LocalGame.ModifySettings)),
+                prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(SaveWaves)),
+                postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(RestoreWaves)));
             PassageClimate.Log.LogInfo("PASSAZH BOSSES ready ZoneMain, floor guards enabled");
         }
         catch(Exception ex) {
@@ -56,13 +69,100 @@ internal sealed class PassazhBossFloors : MonoBehaviour
         guards.Clear();
     }
 
+    // The AI selector checks Side but omits Category for normal waves.
+    // PMC squads use a separate selector and their own BotPmc markers.
+    static void ScavStarts(SpawnPoint __instance, BotCreationData __0, ref bool __result)
+    {
+        if (!active || !__result || __instance.Categories == ESpawnCategoryMask.Bot) return;
+        if (__0?._profileData is GetProfileDataParams profile &&
+            (profile.Role == WildSpawnType.assault || profile.Role == WildSpawnType.cursedAssault))
+            __result = false;
+    }
+
+    // LocalGame reduces the range to a single count before WavesSpawnScenario
+    // rolls it. Keep the map's authored ranges only on the default AI setting.
+    static void SaveWaves(WavesSettings __0, WildSpawnWave[] __1, out int[] __state)
+    {
+        __state = null;
+        if (!active || __0.BotAmount != EBotAmount.AsOnline || __1?.Length != 8) return;
+        var counts = new int[__1.Length * 2];
+        for (int i = 0; i < __1.Length; i++)
+        {
+            var wave = __1[i];
+            if (wave.SpawnPoints != "ZoneMain" || wave.WildSpawnType != WildSpawnType.assault) return;
+            counts[2*i] = wave.slots_min;
+            counts[2*i+1] = wave.slots_max;
+        }
+        __state = counts;
+    }
+
+    static void RestoreWaves(WildSpawnWave[] __result, int[] __state)
+    {
+        if (__state == null || __result == null || __state.Length != __result.Length * 2) return;
+        for (int i = 0; i < __result.Length; i++)
+        {
+            __result[i].slots_min = __state[2*i];
+            __result[i].slots_max = __state[2*i+1];
+        }
+        PassageClimate.Log.LogInfo($"PASSAZH scheduled Scav waves={__result.Length} AsOnline");
+    }
+
+    // Called after the engine has rejected blocked and occupied points. With
+    // one human entry its default distance sort otherwise picks the same corner.
+    static void SpreadSquads(SpawnSystem.SpawnPointsFilteredCollection __instance)
+    {
+        if (!active || __instance.ValidPointsCount == 0) return;
+        var eligible = __instance.ValidPointsAlloc;
+        foreach (var p in eligible) if (p.Categories != ESpawnCategoryMask.BotPmc) return;
+        var chosen = eligible[0];
+        float best = -1;
+        foreach (var point in eligible)
+        {
+            float spacing = 32f;
+            foreach (V earlier in active.squads)
+                spacing = Mathf.Min(spacing, V.Distance(earlier,point.Position));
+            float score = spacing + UnityEngine.Random.value;
+            if (score > best) { best = score; chosen = point; }
+        }
+        active.squads.Add(chosen.Position);
+        __instance.ApplySorting(p => p == chosen ? 0 : 1);
+    }
+
+    // EFT duplicates a group's anchor. Place the partner on open ground
+    // adjacent to the leader, never through a wall or on a different floor.
+    static void SeparatePartner(ref V position)
+    {
+        float angle = UnityEngine.Random.Range(0f,360f);
+        foreach (float radius in new[]{2f,1.35f,2.7f})
+        for (int i=0; i<12; ++i)
+        {
+            V target = position + Quaternion.Euler(0,angle+i*30f,0)*V.forward*radius;
+            if (!NavMesh.SamplePosition(target,out var hit,.30f,NavMesh.AllAreas) ||
+                Mathf.Abs(hit.position.y-position.y)>.2f ||
+                NavMesh.Raycast(position,hit.position,out _,NavMesh.AllAreas) ||
+                Physics.CheckCapsule(hit.position+V.up*.5f,hit.position+V.up*1.52f,
+                    .4f,~0,QueryTriggerInteraction.Ignore)) continue;
+            position = hit.position + V.up*.02f;
+            return;
+        }
+    }
+
     static bool IsBoss(WildSpawnType role) =>
         role==WildSpawnType.bossKilla || role==WildSpawnType.bossTagilla;
 
     // Do this before activation, not as a teleport from a visible street spawn.
     static void Place(BotCreationData __instance, ref V __0)
     {
-        if(!active || !(__instance._profileData is GetProfileDataParams profile) || !IsBoss(profile.Role))return;
+        if(!active || !(__instance._profileData is GetProfileDataParams profile))return;
+        if(profile.Role==WildSpawnType.pmcUSEC || profile.Role==WildSpawnType.pmcBEAR)
+        {
+            // The leader and escort can arrive as separate BotCreationData objects.
+            bool partner = !active.placed.Add(__0);
+            if (partner) SeparatePartner(ref __0);
+            PassageClimate.Log.LogInfo($"PASSAZH squad {profile.Role} partner={partner} at {__0}");
+            return;
+        }
+        if(!IsBoss(profile.Role))return;
         bool upper=profile.Role==WildSpawnType.bossKilla;
         var choices=upper?Upper:Lower;
         int start=UnityEngine.Random.Range(0,choices.Length);

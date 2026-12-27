@@ -509,13 +509,13 @@ internal static partial class LocalLibrary {
     yardLeaves++;
    }
    if(mode!="warm"&&mode!="cool")return;
-   RememberYardLamp130(host,row[3]);
    // Register with District93's distance controller like the other practicals.
    var lamp=Node("Passage120 Yard "+row[3],host.transform);
    bool entrance=row[3].StartsWith("YardPorch_",StringComparison.Ordinal);
    lamp.transform.position=host.transform.position+Vector3.down*.075f;
    lamp.transform.rotation=Quaternion.LookRotation(Vector3.down,Vector3.forward);
    var light=lamp.AddComponent<Light>();
+   RememberYardLamp130(host,row[3],light);
    light.type=LightType.Spot;
    light.color=mode=="warm"?new Color(1f,.77f,.47f):new Color(.78f,.91f,1f);
    light.range=entrance?4.95f:6.45f;

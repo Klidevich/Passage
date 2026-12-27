@@ -58,7 +58,42 @@ internal static partial class LocalLibrary {
  internal static string FitLamps130(GameObject root) =>
   linkSet==null?"standard fittings":linkSet.FitLamps130(root);
 
+ // One set per live source. Keep all submeshes in place and switch only the
+ // glass slots, without allocating per-frame materials or editing shared assets.
+ internal sealed class Diffuser130 {
+  readonly List<(MeshRenderer mesh,Material[] on,Material[] off)> parts=
+   new List<(MeshRenderer,Material[],Material[])>();
+  bool lit;
+  internal void Add(MeshRenderer mesh,Material[] on,Material[] off){
+   parts.Add((mesh,on,off));
+   mesh.sharedMaterials=off;
+  }
+  internal void Show(bool value){
+   if(value==lit)return;
+   lit=value;
+   foreach(var part in parts)if(part.mesh)part.mesh.sharedMaterials=value?part.on:part.off;
+  }
+ }
+ internal static Diffuser130 FindDiffuser130(Light source)=>linkSet?.LookupDiffuser130(source);
+
  sealed partial class LocalSet09 {
+  readonly Dictionary<Light,Diffuser130> diffusers130=new Dictionary<Light,Diffuser130>();
+  Material darkLens130;
+  Material DarkLens130(){
+   if(darkLens130)return darkLens130;
+   darkLens130=Temp(new Material(Lookup("Passage/Local09")){name="Unlit diffuser"});
+   darkLens130.SetColor("_Tint",new Color(.31f,.30f,.267f));
+   darkLens130.SetFloat("_VExPower",0f);
+   darkLens130.DisableKeyword("PASSAGE_RIGID102");
+   return darkLens130;
+  }
+  internal Diffuser130 LookupDiffuser130(Light source)=>
+   diffusers130.TryGetValue(source,out var group)?group:null;
+  void LinkLens130(Light main,MeshRenderer mesh,Material[] on,Material[] off){
+   if(!main){mesh.sharedMaterials=off;return;}
+   if(!diffusers130.TryGetValue(main,out var group))diffusers130.Add(main,group=new Diffuser130());
+   group.Add(mesh,on,off);
+  }
   // Existing local reader normalises the longest horizontal axis to X.
   // Use only the client's mesh and material references for each variant.
   enum Shade130 { Linear, Twin, Grid, Dome, Brass, Spot, Pendant }
@@ -126,7 +161,7 @@ internal static partial class LocalLibrary {
    }
   }
 
-  void RememberYardLamp130(GameObject host,string id) {
+  void RememberYardLamp130(GameObject host,string id,Light main) {
    var type=YardShade130(id);
    var pieces=new List<ShadePart130>();
    foreach(var filter in host.GetComponentsInChildren<MeshFilter>()){
@@ -137,9 +172,9 @@ internal static partial class LocalLibrary {
     bool diffuser=false;
     for(int i=0;i<off.Length;i++){
      if(!yardGlow||!Lens130(type,filter.sharedMesh.name,off[i]?off[i].name:""))continue;
-     on[i]=yardGlow;diffuser=true;
+     on[i]=yardGlow;off[i]=DarkLens130();diffuser=true;
     }
-    if(diffuser)renderer.sharedMaterials=on;
+    if(diffuser)LinkLens130(main,renderer,on,off);
     if(diffuser&&on.Length==1)renderer.shadowCastingMode=ShadowCastingMode.Off;
     pieces.Add(new ShadePart130{source=filter,off=off,on=on,diffuser=diffuser});
    }
@@ -194,7 +229,7 @@ internal static partial class LocalLibrary {
    }
   }
 
-  bool Replace130(Transform parent,string room,Vector3 basePoint,float cap,bool compact,bool powered,Material steel) {
+  bool Replace130(Transform parent,string room,Vector3 basePoint,float cap,bool compact,Light main,Material steel) {
    var type=InteriorShade130(room,compact);
    if(!styles130.TryGetValue(type,out var source)||source.Count==0)return false;
    var spec=lamps130[(int)type];
@@ -222,8 +257,9 @@ internal static partial class LocalLibrary {
     piece.transform.localScale=tr.localScale;
     piece.AddComponent<MeshFilter>().sharedMesh=item.source.sharedMesh;
     var mesh=piece.AddComponent<MeshRenderer>();
-    mesh.sharedMaterials=powered?item.on:item.off;
-    mesh.shadowCastingMode=powered&&item.diffuser&&item.on.Length==1?ShadowCastingMode.Off:ShadowCastingMode.TwoSided;
+    if(item.diffuser)LinkLens130(main,mesh,item.on,item.off);
+    else mesh.sharedMaterials=item.off;
+    mesh.shadowCastingMode=main&&item.diffuser&&item.on.Length==1?ShadowCastingMode.Off:ShadowCastingMode.TwoSided;
    }
    Stems130(mounting.transform,cap-basePoint.y,size,steel);
    return true;
@@ -279,7 +315,7 @@ internal static partial class LocalLibrary {
      if(main){main.enabled=false;main.intensity=0;}
      duplicates++;
     }else{
-     if(!Replace130(parent,room,p,cap,compact,powered,steel)){missing++;return;}
+     if(!Replace130(parent,room,p,cap,compact,powered?main:null,steel)){missing++;return;}
      replaced++;
      if(powered)lit++;
     }

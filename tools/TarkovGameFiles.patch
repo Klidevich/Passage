@@ -1,0 +1,53 @@
+--- a/TarkovGameFiles.cs
++++ b/TarkovGameFiles.cs
+@@ -536,14 +536,45 @@
+                 }
+                 TypeTrees.Add(tree);
+             }
++            // The v22 object directory is a sequence of 24-byte entries. Align once:
++            // seeking a FileStream for every row throws away buffered reads on Mono.
+             int objectCount = r.I32();
+-            for (int i = 0; i < objectCount; i++)
++            const int stride = 24;
++            if (objectCount < 0)
++                throw new InvalidDataException("negative object count");
++            if (objectCount != 0)
+             {
+                 r.Align();
+-                var info = new GameObjectInfo { PathId = r.I64(), Start = r.I64() + DataOffset, Size = r.U32(), TypeIndex = r.I32() };
+-                info.ClassId = info.TypeIndex >= 0 && info.TypeIndex < TypeClassIds.Count ? TypeClassIds[info.TypeIndex] : -1;
+-                Objects[info.PathId] = info;
+-                ObjectList.Add(info);
++                if ((long)objectCount * stride > DataOffset - r.Position)
++                    throw new InvalidDataException("object directory exceeds metadata");
++                var block = new byte[Math.Min(objectCount, 2048) * stride];
++                ObjectList.Capacity = objectCount;
++                for (int left = objectCount; left > 0;)
++                {
++                    int rows = Math.Min(left, block.Length / stride);
++                    int size = rows * stride;
++                    for (int at = 0; at < size;)
++                    {
++                        int n = _stream.Read(block, at, size - at);
++                        if (n <= 0) throw new EndOfStreamException();
++                        at += n;
++                    }
++                    for (int p = 0; p < size; p += stride)
++                    {
++                        int type = BitConverter.ToInt32(block, p + 20);
++                        var info = new GameObjectInfo
++                        {
++                            PathId = BitConverter.ToInt64(block, p),
++                            Start = BitConverter.ToInt64(block, p + 8) + DataOffset,
++                            Size = BitConverter.ToUInt32(block, p + 16),
++                            TypeIndex = type,
++                            ClassId = type >= 0 && type < TypeClassIds.Count ? TypeClassIds[type] : -1
++                        };
++                        Objects[info.PathId] = info;
++                        ObjectList.Add(info);
++                    }
++                    left -= rows;
++                }
+             }
+             int scriptCount = r.I32();
+             for (int i = 0; i < scriptCount; i++)

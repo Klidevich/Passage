@@ -11,7 +11,7 @@ public sealed class RainLight99:MonoBehaviour {
  float lookup;
  bool oldRange=false;
  readonly Loot130 loot=new Loot130();
- readonly Actor127 actor=new Actor127();
+ readonly RaidActors127 actors=new RaidActors127();
  bool inventoryLogged;
  readonly List<Light> neighbours=new List<Light>();
  readonly List<float> saved=new List<float>();
@@ -28,7 +28,7 @@ public sealed class RainLight99:MonoBehaviour {
   foreach(var cam in Camera.allCameras)if(IsPortrait(cam))ProtectPreview(cam);
  }
  public void Setup(){
-  actor.Setup(gameObject);
+  actors.Setup(gameObject);
   foreach(var l in GetComponentsInChildren<Light>(true)){
    if(!l.enabled||l.type==LightType.Directional||l.shadows!=LightShadows.None)continue;
    if(l.range<1f)continue;
@@ -92,13 +92,10 @@ public sealed class RainLight99:MonoBehaviour {
  }
  void UpdateActor(){
   var cam=Camera.main;
-  if(!cam||cam.orthographic)return;
-  var local=Comfort.Common.Singleton<EFT.GameWorld>.Instance?.MainPlayer;
-  // EFT keeps the current weapon in its own container, separate from the hands.
-  var controller=local?local.HandsController:null;
-  var item=controller!=null&&!controller.Destroyed?controller.ControllerGameObject:null;
+  if(!cam||cam.orthographic){actors.Restore();return;}
+  if(Probe==127)actors.Restore();
+  else actors.Update(Comfort.Common.Singleton<EFT.GameWorld>.Instance,cam);
   loot.Tick();
-  actor.Update(local&&Probe!=127?local.GetComponent<Transform>():null,item?item.transform:null,cam);
  }
  void ApplyDay(){
   if(SceneManager.GetActiveScene().handle!=gameObject.scene.handle)return;
@@ -143,7 +140,7 @@ public sealed class RainLight99:MonoBehaviour {
  void OnDisable(){
   Camera.onPreCull-=Begin;
   loot.Restore();
-  actor.Restore();
+  actors.Restore();
   RestorePreview();
  }
  void OnDestroy(){

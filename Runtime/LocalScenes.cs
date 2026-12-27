@@ -175,13 +175,18 @@ internal static partial class LocalLibrary {
    var rows=File.ReadAllLines(linkFile).Where(l=>l.Length>0).Select(l=>l.Split('\t')).ToArray();
    rows=rows.Where(r=>!IsLoot104(r[2]))
     .Concat(anchors63.Where(r=>r[0]!="bundle")).Concat(YardRows(root)).ToArray();
+   // Resolve only the marker children for removable containers in this map.
+   var views = new Dictionary<string,Transform>(StringComparer.Ordinal);
+   var markers = GameObject.Find("Passazh_SearchBindings");
+   if(markers) foreach(var tr in markers.GetComponentsInChildren<Transform>(true))
+    if(tr.name.StartsWith("View_S150_", StringComparison.Ordinal)) views[tr.name.Substring(5)]=tr;
    int drawn=0,roomsPlaced=0;
    try{
     using var files=new GameFiles(path);
     InstallInk(root.go.transform,files);
     foreach(var level in rows.GroupBy(r=>int.Parse(r[0])).OrderBy(g=>g.Key)){
      GameSceneCache.Clear();
-     var tree=GameSceneCache.Get(files,level.Key);
+     var tree=GameSceneTree.ForPlacement(files,level.Key,level.Select(r=>long.Parse(r[1])).Distinct());
      foreach(var group in level.GroupBy(r=>r[1])){
       var src=group.First();
       try{
@@ -193,7 +198,15 @@ internal static partial class LocalLibrary {
        if(model.Parts.Count==0)throw new IOException("no parts "+model.Error);
        foreach(var r in group){
         var host=Node(r[3]+" · "+r[2],loose.transform);
-        try{Spawn(host,model,Q(up),r);drawn++;if(r[3].StartsWith("R130_",StringComparison.Ordinal))roomsPlaced++;if(r[4]=="yard")yardBuilt++;}
+        try{
+         bool optional = r[3].StartsWith("S150_",StringComparison.Ordinal);
+         if(optional && (!views.TryGetValue(r[3],out var view) || !view)){
+          // Already removed by the raid roll. No static replacement.
+          Object.Destroy(host);drawn++;yardBuilt++;continue;
+         }
+         Spawn(host,model,Q(up),r);
+         if(optional)host.transform.SetParent(views[r[3]],true);
+         drawn++;if(r[3].StartsWith("R130_",StringComparison.Ordinal))roomsPlaced++;if(r[4]=="yard")yardBuilt++;}
         catch(Exception ex){host.SetActive(false);report.Add("skip\t"+r[3]+"\t"+r[2]+"\t"+ex.Message);}
        }
       }catch(Exception ex){report.Add("skip\t"+src[2]+"\t"+ex.Message);}

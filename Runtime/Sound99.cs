@@ -11,6 +11,7 @@ public sealed class PassageSound99 : MonoBehaviour {
   public float cutoff=20000;
   public float gain, target, retry;
   public int family;
+  public Audio.SpatialSystem.ISpatialAudioRoom room;
  }
  readonly List<Point99> points=new List<Point99>();
  readonly List<AudioClip> made=new List<AudioClip>();
@@ -107,6 +108,8 @@ public sealed class PassageSound99 : MonoBehaviour {
   if(glass==null)return;
   var s=glass[channel++%glass.Length];s.transform.position=position;
   float transmission=Path104(Ear99,position,out float cutoff);
+  Audio.SpatialSystem.ISpatialAudioRoom room=null;
+  PassazhAmbientPath.Resolve(Ear99,position,ref room,ref transmission,ref cutoff);
   s.GetComponent<AudioLowPassFilter>().cutoffFrequency=cutoff;
   s.pitch=.9f+(float)random.NextDouble()*.2f;s.volume=.42f*transmission;s.Play();
  }
@@ -115,7 +118,7 @@ public sealed class PassageSound99 : MonoBehaviour {
  // Small aperture at the source. A difference in elevation alone does
  // not imply a ceiling (e.g. stairwells, balconies and the courtyard).
  float Path104(Vector3 ear,Vector3 position,out float cutoff){
-  if(obstacleMask==0)obstacleMask=LayerMask.GetMask("Terrain","HighPolyCollider","LowPolyCollider");
+  if(obstacleMask==0)obstacleMask=LayerMask.GetMask("Terrain","HighPolyCollider","LowPolyCollider","TransparentCollider","DoorLowPolyCollider");
   var delta=position-ear;
   if(delta.sqrMagnitude<.36f){cutoff=20000;return 1;}
   var right=Vector3.Cross(Vector3.up,delta);
@@ -151,6 +154,7 @@ public sealed class PassageSound99 : MonoBehaviour {
     var d=delta.magnitude;
     if(d>=p.src.maxDistance){p.target=0;continue;}
     float transmission=Path104(ear,p.src.transform.position,out p.cutoff);
+    PassazhAmbientPath.Resolve(ear,p.src.transform.position,ref p.room,ref transmission,ref p.cutoff);
     p.target=p.gain*transmission*(p.family==2?wet*(dry?.37f:1f):p.family==3?.6f+.4f*wet:1f);
    }
   }

@@ -10,14 +10,19 @@ internal sealed class Loot130 {
   internal Material material;
   internal int slot;
   readonly MaterialPropertyBlock saved=new MaterialPropertyBlock(), block=new MaterialPropertyBlock();
+  internal readonly WeaponReflections weapon;
   float applied=-1;
   readonly LightProbeUsage light;
   readonly ReflectionProbeUsage reflection;
   internal int frame;
-  internal Entry(Renderer r,int i,Material m,Entry sibling){
+  internal Entry(Renderer r,int i,Material m,Entry sibling,bool gun){
    renderer=r;material=m;slot=i;
    light=sibling?.light??r.lightProbeUsage;reflection=sibling?.reflection??r.reflectionProbeUsage;
    r.GetPropertyBlock(saved,i);
+   if(gun){
+    if(saved.isEmpty)r.GetPropertyBlock(block);
+    weapon=new WeaponReflections(m,saved.isEmpty?block:saved);
+   }
   }
   internal void Shade(float amount){
    var r=renderer;
@@ -28,6 +33,12 @@ internal sealed class Loot130 {
     // Always tint from the unmodified slot, even if a drop changes rooms.
     r.SetPropertyBlock(saved,slot);
     r.GetPropertyBlock(block,slot);
+   }
+   // Outside, only change the packed reflection values of a dropped gun.
+   if(amount==1f){
+    weapon.Apply(block,.51f);
+    r.SetPropertyBlock(block,slot);
+    return;
    }
    foreach(var id in channels){
     if(!material.HasProperty(id))continue;
@@ -42,11 +53,12 @@ internal sealed class Loot130 {
      block.SetFloat(id,amount*(block.HasFloat(id)?block.GetFloat(id):material.GetFloat(id)));
    }
 
+   weapon?.Apply(block,.084f);
    r.SetPropertyBlock(block,slot);
   }
-  internal void DisableProbes(){
-   renderer.lightProbeUsage=LightProbeUsage.Off;
-   renderer.reflectionProbeUsage=ReflectionProbeUsage.Off;
+  internal void SetSheltered(bool sheltered){
+   renderer.lightProbeUsage=sheltered?LightProbeUsage.Off:light;
+   renderer.reflectionProbeUsage=sheltered?ReflectionProbeUsage.Off:reflection;
   }
   internal void Restore(){
    if(!renderer)return;
@@ -74,8 +86,10 @@ internal sealed class Loot130 {
    if(!item||!item.gameObject.activeInHierarchy)continue;
    var pos=item.transform.position;
    bool closed=Interior108.Closed(pos);
-   if(!closed&&!Roof92.Dry(pos))continue;
-   float amount=closed?.32f:pos.y<0?.37f:.49f;
+   bool firearm=item.Item is EFT.InventoryLogic.Weapon;
+   bool sheltered=closed||Roof92.Dry(pos);
+   if(!sheltered&&!firearm)continue;
+   float amount=!sheltered?1f:closed?.32f:pos.y<0?.37f:.49f;
    item.GetComponentsInChildren<Renderer>(false,renderers);
    foreach(var r in renderers){
     if(!r.enabled||!(r is MeshRenderer || r is SkinnedMeshRenderer)||r.gameObject.layer==19)continue;
@@ -84,17 +98,19 @@ internal sealed class Loot130 {
     for(int i=0;i<mats.Count;i++){
      var m=mats[i];
      if(!m||!m.shader||m.renderQueue>2500)continue;
+     bool gun=firearm&&WeaponReflections.Supports(m);
+     if(!gun&&!sheltered)continue;
      var key=(r,i);
-     if(!edits.TryGetValue(key,out var e)||e.material!=m){
+     if(!edits.TryGetValue(key,out var e)||e.material!=m||(e.weapon!=null)!=gun){
       e?.Restore();
-      edits[key]=e=new Entry(r,i,m,sibling??e);
+      edits[key]=e=new Entry(r,i,m,sibling??e,gun);
      }
      sibling=e;
      e.frame=frame;
      if(closed)dark++;
      e.Shade(amount);
     }
-    sibling?.DisableProbes();
+    sibling?.SetSheltered(sheltered);
    }
   }
   foreach(var pair in edits)if(pair.Value.frame!=frame){
@@ -103,7 +119,7 @@ internal sealed class Loot130 {
   foreach(var id in expired)edits.Remove(id);
   expired.Clear();renderers.Clear();mats.Clear();
   if(!reported&&edits.Count>0){
-   PassageClimate.Log.LogInfo($"PASSAZH LOOT world={list.Count} indoorSlots={edits.Count} unlitSlots={dark}");
+   PassageClimate.Log.LogInfo($"PASSAZH LOOT world={list.Count} shadedSlots={edits.Count} unlitSlots={dark}");
    reported=true;
   }
  }

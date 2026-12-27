@@ -184,6 +184,9 @@ internal static class PassageClimate {
  }
  [HarmonyPatch(typeof(GameWorld),nameof(GameWorld.OnGameStarted))]
  internal static class Clock {
-   static void Postfix(GameWorld __instance){ StartTime(__instance); }
+   static void Postfix(GameWorld __instance){
+     StartTime(__instance);
+     PassazhSearchSelection.Apply(__instance);
+   }
  }
 }

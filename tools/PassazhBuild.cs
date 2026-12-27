@@ -19,7 +19,12 @@ public static class PassazhBuild
         // Opening a scene unloads unreferenced ScriptableObjects, including the map definition.
         var scene = EditorSceneManager.OpenScene(ScenePath);
         PassazhContacts.Apply(scene);
+        PassazhAcousticGraph.Install(scene);
+        PassazhWeatherAudio.Apply(scene);
+        PassazhLootSupports.Install(scene);
+        PassazhSearch.Install(scene);
         PassazhVehicleExtract.Install(scene);
+        PassazhSpawns.Install(scene);
         var def = AssetDatabase.LoadAssetAtPath<TarkovMapDefinition>(Folder + "passazh.asset");
         if (!def || def.MapId != "passazh" || def.Scenes.Count != 1 ||
             AssetDatabase.GetAssetPath(def.Scenes[0]) != ScenePath)
@@ -43,6 +48,8 @@ public static class PassazhBuild
         if (scene.isDirty && !EditorSceneManager.SaveScene(scene))
             throw new InvalidOperationException("Could not save the working copy.");
         if (!TarkovMapBuilder.Build(def)) throw new InvalidOperationException("SDK build failed.");
-        Debug.Log("PASSAZH 0.6.5 BUILT");
+        PassazhAcousticGraph.VerifyBake();
+        PassazhSearch.VerifyExport(def.OutputFolder);
+        Debug.Log("PASSAZH 0.8.0-beta BUILT");
     }
 }

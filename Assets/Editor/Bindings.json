@@ -1,0 +1,4305 @@
+[
+  {
+    "id": "passazh_search_grove_109_bag_sport",
+    "zone": "s:12",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "Grove_109_bag_sport",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -59.94,
+      0.041,
+      -42.09
+    ],
+    "previous": [
+      -59.45,
+      -0.036,
+      -43.27
+    ],
+    "yaw": 27.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_loadingwatch_09",
+    "zone": "r:13",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "Roof_LoadingWatch_09",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      26.73,
+      8.901,
+      6.58
+    ],
+    "previous": [
+      26.73,
+      8.901,
+      6.58
+    ],
+    "yaw": 15.0,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_after_41",
+    "zone": "b:46",
+    "table": "PMC_dead",
+    "template": "6582e6d7b14c3f72eb071420",
+    "anchor": "After_41",
+    "model": "Corpse_Usec_var_03",
+    "kind": "corpse",
+    "xyz": [
+      28.707,
+      -2.601,
+      29.77
+    ],
+    "previous": [
+      28.707,
+      -2.601,
+      29.77
+    ],
+    "yaw": 271.0,
+    "wdh": [
+      1.905,
+      0.933,
+      0.468
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_hub81_15",
+    "zone": "b:10",
+    "table": "PMC_dead",
+    "template": "6582e6d7b14c3f72eb071420",
+    "anchor": "Hub81_15",
+    "model": "Corpse_Bear_var_02",
+    "kind": "corpse",
+    "xyz": [
+      -11.28,
+      -2.597,
+      3.349
+    ],
+    "previous": [
+      -11.28,
+      -2.597,
+      3.349
+    ],
+    "yaw": 165.0,
+    "wdh": [
+      1.679,
+      0.732,
+      0.432
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_late82_13",
+    "zone": "b:10",
+    "table": "scavDead",
+    "template": "5909e4b686f7747f5b744fa4",
+    "anchor": "Late82_13",
+    "model": "Corpse_Civilian_02",
+    "kind": "corpse",
+    "xyz": [
+      -21.261,
+      -1.612,
+      5.75
+    ],
+    "previous": [
+      -21.261,
+      -1.612,
+      5.75
+    ],
+    "yaw": 81.0,
+    "wdh": [
+      1.795,
+      0.654,
+      0.296
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_late82_14",
+    "zone": "b:10",
+    "table": "PMC_dead",
+    "template": "6582e6d7b14c3f72eb071420",
+    "anchor": "Late82_14",
+    "model": "Corpse_Bear_var_03",
+    "kind": "corpse",
+    "xyz": [
+      -12.249,
+      -2.597,
+      7.625
+    ],
+    "previous": [
+      -12.249,
+      -2.597,
+      7.625
+    ],
+    "yaw": -91.0,
+    "wdh": [
+      1.27,
+      0.888,
+      0.837
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_late82_15",
+    "zone": "b:10",
+    "table": "scavDead",
+    "template": "5909e4b686f7747f5b744fa4",
+    "anchor": "Late82_15",
+    "model": "corpse_scav_04",
+    "kind": "corpse",
+    "xyz": [
+      -19.165,
+      -2.597,
+      3.54
+    ],
+    "previous": [
+      -19.165,
+      -2.597,
+      3.54
+    ],
+    "yaw": 169.0,
+    "wdh": [
+      1.822,
+      0.918,
+      0.493
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_w81_09_025",
+    "zone": "b:09",
+    "table": "PMC_dead",
+    "template": "6582e6d7b14c3f72eb071420",
+    "anchor": "W81_09_025",
+    "model": "Corpse_Usec_var_02",
+    "kind": "corpse",
+    "xyz": [
+      -11.43,
+      -2.6465,
+      18.859
+    ],
+    "previous": [
+      -11.43,
+      -2.6465,
+      18.859
+    ],
+    "yaw": 90.0,
+    "wdh": [
+      1.504,
+      0.73,
+      0.936
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_grove_092_bag_sport",
+    "zone": "s:12",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "Grove_092_bag_sport",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -65.48,
+      0.511,
+      -48.3
+    ],
+    "previous": [
+      -65.48,
+      0.511,
+      -48.3
+    ],
+    "yaw": 0.0,
+    "wdh": [
+      0.524,
+      0.36,
+      0.32
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_motor_052_bag_sport",
+    "zone": "s:13",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "Motor_052_bag_sport",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -19.21,
+      0.003,
+      -57.24
+    ],
+    "previous": [
+      -19.21,
+      0.003,
+      -57.24
+    ],
+    "yaw": -26.0,
+    "wdh": [
+      0.652,
+      0.437,
+      0.371
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_streetlife_048_bag_sport",
+    "zone": "s:19",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "StreetLife_048_bag_sport",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -23.62,
+      -0.031,
+      -19.35
+    ],
+    "previous": [
+      -23.62,
+      -0.031,
+      -19.35
+    ],
+    "yaw": 139.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_streetlife_078_bag_sport",
+    "zone": "s:15",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "StreetLife_078_bag_sport",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      63.64,
+      -0.031,
+      -55.88
+    ],
+    "previous": [
+      63.64,
+      -0.031,
+      -55.88
+    ],
+    "yaw": -42.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_transit_019_bag_sport",
+    "zone": "s:15",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "Transit_019_bag_sport",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      45.52,
+      0.07,
+      -58.58
+    ],
+    "previous": [
+      45.52,
+      0.07,
+      -58.58
+    ],
+    "yaw": -17.0,
+    "wdh": [
+      0.51,
+      0.35,
+      0.29
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_transit_035_bag_sport",
+    "zone": "s:15",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "Transit_035_bag_sport",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      51.17,
+      0.688,
+      -53.27
+    ],
+    "previous": [
+      51.17,
+      0.688,
+      -53.27
+    ],
+    "yaw": -8.0,
+    "wdh": [
+      0.42,
+      0.31,
+      0.25
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_fan_02",
+    "zone": "r:09",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Roof_Fan_02",
+    "model": "PTOR_toolbox2",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      23.81,
+      8.901,
+      1.1
+    ],
+    "previous": [
+      23.81,
+      8.901,
+      1.1
+    ],
+    "yaw": 85.0,
+    "wdh": [
+      1.13,
+      0.645,
+      1.269
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "r:09-N5"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_northplant_03",
+    "zone": "r:10",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Roof_NorthPlant_03",
+    "model": "PTOR_toolbox2",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      -11.35,
+      8.901,
+      22.94
+    ],
+    "previous": [
+      -11.35,
+      8.901,
+      22.94
+    ],
+    "yaw": 1.0,
+    "wdh": [
+      1.13,
+      0.645,
+      1.269
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "r:10-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_radio_06",
+    "zone": "r:12",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Roof_Radio_06",
+    "model": "PTOR_toolbox1",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      43.75,
+      8.901,
+      16.63
+    ],
+    "previous": [
+      43.75,
+      8.901,
+      16.63
+    ],
+    "yaw": -6.0,
+    "wdh": [
+      0.648,
+      0.645,
+      0.937
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "r:12-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_stock_03",
+    "zone": "r:11",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Roof_Stock_03",
+    "model": "PTOR_toolbox1",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      -1.36,
+      8.901,
+      8.29
+    ],
+    "previous": [
+      -1.36,
+      8.901,
+      8.29
+    ],
+    "yaw": 11.0,
+    "wdh": [
+      0.648,
+      0.645,
+      0.937
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "r:11-N2"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_westplant_04",
+    "zone": "r:08",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Roof_WestPlant_04",
+    "model": "PTOR_toolbox2",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      -50.86,
+      8.901,
+      0.97
+    ],
+    "previous": [
+      -50.86,
+      8.901,
+      0.97
+    ],
+    "yaw": 2.0,
+    "wdh": [
+      1.13,
+      0.645,
+      1.269
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "r:08-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_tyre_26_ptor_toolbox1",
+    "zone": "a:18",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Tyre_26_PTOR_toolbox1",
+    "model": "PTOR_toolbox1",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      55.16,
+      0.0,
+      24.783
+    ],
+    "previous": [
+      55.16,
+      0.0,
+      24.783
+    ],
+    "yaw": -6.0,
+    "wdh": [
+      0.648,
+      0.645,
+      0.937
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_tyre_33_ptor_toolbox2",
+    "zone": "a:19",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Tyre_33_PTOR_toolbox2",
+    "model": "PTOR_toolbox2",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      47.676,
+      0.0,
+      35.492
+    ],
+    "previous": [
+      47.676,
+      0.0,
+      35.492
+    ],
+    "yaw": 180.0,
+    "wdh": [
+      1.13,
+      0.645,
+      1.269
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_yard_156_ptor_toolbox2",
+    "zone": "a:11",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Yard_156_PTOR_toolbox2",
+    "model": "PTOR_toolbox2",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      37.26,
+      0.0,
+      53.18
+    ],
+    "previous": [
+      37.26,
+      0.0,
+      53.18
+    ],
+    "yaw": -74.0,
+    "wdh": [
+      1.13,
+      0.645,
+      1.269
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "a:11-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_yard_157_ptor_toolbox1",
+    "zone": "a:11",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Yard_157_PTOR_toolbox1",
+    "model": "PTOR_toolbox1",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      42.98,
+      0.0,
+      60.38
+    ],
+    "previous": [
+      42.98,
+      0.0,
+      60.38
+    ],
+    "yaw": 24.0,
+    "wdh": [
+      0.648,
+      0.645,
+      0.937
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "a:11-N2"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_yard_192_ptor_toolbox1",
+    "zone": "a:18",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Yard_192_PTOR_toolbox1",
+    "model": "PTOR_toolbox1",
+    "kind": "rolling_tool_chest",
+    "xyz": [
+      51.65,
+      0.0,
+      29.24
+    ],
+    "previous": [
+      51.65,
+      0.0,
+      29.24
+    ],
+    "yaw": 18.0,
+    "wdh": [
+      0.648,
+      0.645,
+      0.937
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "a:18-N2"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_r130_1_22_0168",
+    "zone": "1:22",
+    "table": "Safe",
+    "template": "578f8782245977354405a1e3",
+    "anchor": "R130_1:22_0168",
+    "model": "safe_01_A",
+    "kind": "safe",
+    "xyz": [
+      21.345,
+      0.001,
+      7.993
+    ],
+    "previous": [
+      21.345,
+      0.001,
+      7.993
+    ],
+    "yaw": 90.0,
+    "wdh": [
+      0.63,
+      0.63,
+      0.92
+    ],
+    "collider": "room_box",
+    "topLoot": [
+      "1:22-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_r130_1_23_0180",
+    "zone": "1:23",
+    "table": "Safe",
+    "template": "578f8782245977354405a1e3",
+    "anchor": "R130_1:23_0180",
+    "model": "safe_01_A",
+    "kind": "safe",
+    "xyz": [
+      22.655,
+      0.001,
+      7.207
+    ],
+    "previous": [
+      22.655,
+      0.001,
+      7.207
+    ],
+    "yaw": 270.0,
+    "wdh": [
+      0.63,
+      0.63,
+      0.92
+    ],
+    "collider": "room_box",
+    "topLoot": [
+      "1:23-N2"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_r130_2_29_0466",
+    "zone": "2:29",
+    "table": "Safe",
+    "template": "578f8782245977354405a1e3",
+    "anchor": "R130_2:29_0466",
+    "model": "safe_01_A",
+    "kind": "safe",
+    "xyz": [
+      16.97394,
+      4.201,
+      -7.33504
+    ],
+    "previous": [
+      16.97394,
+      4.201,
+      -7.33504
+    ],
+    "yaw": 19.99824,
+    "wdh": [
+      0.63,
+      0.63,
+      0.92
+    ],
+    "collider": "room_box",
+    "topLoot": [
+      "2:29-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_storage_37_safe_01_a",
+    "zone": "a:17",
+    "table": "Safe",
+    "template": "578f8782245977354405a1e3",
+    "anchor": "Storage_37_safe_01_A",
+    "model": "safe_01_A",
+    "kind": "safe",
+    "xyz": [
+      -15.35,
+      0.0,
+      55.782
+    ],
+    "previous": [
+      -15.35,
+      0.0,
+      55.782
+    ],
+    "yaw": 86.0,
+    "wdh": [
+      0.804,
+      0.551,
+      0.826
+    ],
+    "collider": "yard_box",
+    "topLoot": [
+      "a:17-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_grove_108_suitcase_02",
+    "zone": "s:12",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "Grove_108_Suitcase_02",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      -59.7,
+      -0.024,
+      -42.98
+    ],
+    "previous": [
+      -59.7,
+      -0.024,
+      -42.98
+    ],
+    "yaw": 14.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_motor_051_suitcase_02",
+    "zone": "s:13",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "Motor_051_Suitcase_02",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      -19.32,
+      0.002,
+      -57.96
+    ],
+    "previous": [
+      -19.32,
+      0.002,
+      -57.96
+    ],
+    "yaw": 19.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_streetlife_077_suitcase_02",
+    "zone": "s:15",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "StreetLife_077_Suitcase_02",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      62.81,
+      0.0,
+      -55.97
+    ],
+    "previous": [
+      62.81,
+      0.0,
+      -55.97
+    ],
+    "yaw": 17.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_transit_018_suitcase_01",
+    "zone": "s:15",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "Transit_018_Suitcase_01",
+    "model": "Suitcase_01",
+    "kind": "suitcase",
+    "xyz": [
+      44.99,
+      0.07,
+      -58.96
+    ],
+    "previous": [
+      44.99,
+      0.07,
+      -58.96
+    ],
+    "yaw": 15.0,
+    "wdh": [
+      0.446,
+      0.276,
+      0.796
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_transit_020_suitcase_02",
+    "zone": "s:15",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "Transit_020_Suitcase_02",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      41.17,
+      0.07,
+      -58.88
+    ],
+    "previous": [
+      41.17,
+      0.07,
+      -58.88
+    ],
+    "yaw": 21.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_northwatch_05",
+    "zone": "r:10",
+    "table": "tools&other",
+    "template": "5d6fd45b86f774317075ed43",
+    "anchor": "Roof_NorthWatch_05",
+    "model": "container_supplyBox (5)",
+    "kind": "supply_crate",
+    "xyz": [
+      -20.47,
+      8.901,
+      32.46
+    ],
+    "previous": [
+      -20.47,
+      8.901,
+      32.46
+    ],
+    "yaw": 3.0,
+    "wdh": [
+      2.007,
+      1.051,
+      1.005
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_cargo_005_toolbox",
+    "zone": "s:10",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Cargo_005_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -57.91,
+      0.291,
+      34.8
+    ],
+    "previous": [
+      -57.91,
+      0.291,
+      34.8
+    ],
+    "yaw": -11.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_loading_32_toolbox",
+    "zone": "s:11",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Loading_32_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      30.445,
+      1.15,
+      34.91
+    ],
+    "previous": [
+      30.445,
+      1.15,
+      34.91
+    ],
+    "yaw": 5.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_market_040_toolbox",
+    "zone": "s:14",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Market_040_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      52.84,
+      0.0,
+      -11.64
+    ],
+    "previous": [
+      52.84,
+      0.0,
+      -11.64
+    ],
+    "yaw": 4.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_market_060_toolbox",
+    "zone": "s:14",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Market_060_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      37.133,
+      0.857,
+      -29.191
+    ],
+    "previous": [
+      37.133,
+      0.857,
+      -29.191
+    ],
+    "yaw": -1.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_market_117_toolbox",
+    "zone": "s:14",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Market_117_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      41.88123,
+      0.782,
+      -23.7973
+    ],
+    "previous": [
+      41.88123,
+      0.782,
+      -23.7973
+    ],
+    "yaw": -6.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_market_134_toolbox",
+    "zone": "s:14",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Market_134_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      44.13,
+      0.0,
+      -19.47
+    ],
+    "previous": [
+      44.13,
+      0.0,
+      -19.47
+    ],
+    "yaw": 6.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_motor_057_toolbox",
+    "zone": "s:13",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "Motor_057_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -35.76,
+      0.004,
+      -56.19
+    ],
+    "previous": [
+      -35.76,
+      0.004,
+      -56.19
+    ],
+    "yaw": 107.0,
+    "wdh": [
+      0.495,
+      0.26,
+      0.23
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_streetlife_018_toolbox",
+    "zone": "s:26",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "StreetLife_018_Toolbox",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      52.34,
+      0.0,
+      50.28
+    ],
+    "previous": [
+      52.34,
+      0.0,
+      50.28
+    ],
+    "yaw": 5.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "none",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_roof_cable_04",
+    "zone": "r:11",
+    "table": "terraWBoxLong",
+    "template": "5909d5ef86f77467974efbd8",
+    "anchor": "Roof_Cable_04",
+    "model": "Weapon_box_01",
+    "kind": "weapon_crate",
+    "xyz": [
+      -12.93,
+      8.901,
+      1.12
+    ],
+    "previous": [
+      -12.93,
+      8.901,
+      1.12
+    ],
+    "yaw": 79.0,
+    "wdh": [
+      1.271,
+      0.513,
+      0.426
+    ],
+    "collider": "yard_box",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0
+  },
+  {
+    "id": "passazh_search_r130_1_24_0181",
+    "zone": "1:24",
+    "table": "MedBox",
+    "template": "5909d4c186f7746ad34e805a",
+    "anchor": "R130_1:24_0181",
+    "model": "Medicine_Cabinet_wooden",
+    "kind": "medicine_cabinet",
+    "xyz": [
+      30.25568,
+      0.001,
+      5.555
+    ],
+    "previous": [
+      30.25568,
+      0.001,
+      5.555
+    ],
+    "yaw": 180.0,
+    "wdh": [
+      0.79,
+      0.47,
+      1.6
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "1:24-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_v19_1_24_0932",
+    "zone": "1:24",
+    "table": "MedBox",
+    "template": "5909d4c186f7746ad34e805a",
+    "anchor": "V19_1:24_0932",
+    "model": "Medical_cabinet_1",
+    "kind": "medicine_cabinet",
+    "xyz": [
+      27.3811,
+      0.0,
+      7.925
+    ],
+    "previous": [
+      27.3811,
+      0.0,
+      7.925
+    ],
+    "yaw": 270.0,
+    "wdh": [
+      1.16,
+      0.54,
+      1.98
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_v19_1_24_0937",
+    "zone": "1:24",
+    "table": "MedBox",
+    "template": "5909d4c186f7746ad34e805a",
+    "anchor": "V19_1:24_0937",
+    "model": "Medical_cabinet_1",
+    "kind": "medicine_cabinet",
+    "xyz": [
+      32.53522,
+      0.003,
+      5.75966
+    ],
+    "previous": [
+      32.53522,
+      0.003,
+      5.75966
+    ],
+    "yaw": 90.0,
+    "wdh": [
+      0.96,
+      0.4,
+      1.92
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_v19_2_05_1163",
+    "zone": "2:05",
+    "table": "MedBox",
+    "template": "5909d4c186f7746ad34e805a",
+    "anchor": "V19_2:05_1163",
+    "model": "Medicine_Cabinet_wooden",
+    "kind": "medicine_cabinet",
+    "xyz": [
+      -22.6189,
+      4.2,
+      36.1
+    ],
+    "previous": [
+      -22.6189,
+      4.2,
+      36.1
+    ],
+    "yaw": 270.0,
+    "wdh": [
+      1.16,
+      0.54,
+      1.98
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_v19_2_15_1282",
+    "zone": "2:15",
+    "table": "MedBox",
+    "template": "5909d4c186f7746ad34e805a",
+    "anchor": "V19_2:15_1282",
+    "model": "Medicine_Cabinet_wooden",
+    "kind": "medicine_cabinet",
+    "xyz": [
+      24.9,
+      4.2,
+      17.6189
+    ],
+    "previous": [
+      24.9,
+      4.2,
+      17.6189
+    ],
+    "yaw": 0.0,
+    "wdh": [
+      1.16,
+      0.54,
+      1.98
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_v19_2_18_1312",
+    "zone": "2:18",
+    "table": "MedBox",
+    "template": "5909d4c186f7746ad34e805a",
+    "anchor": "V19_2:18_1312",
+    "model": "Medicine_Cabinet_wooden",
+    "kind": "medicine_cabinet",
+    "xyz": [
+      40.3811,
+      4.2,
+      17.025
+    ],
+    "previous": [
+      40.3811,
+      4.2,
+      17.025
+    ],
+    "yaw": 270.0,
+    "wdh": [
+      1.16,
+      0.54,
+      1.98
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_v19_2_25_1386",
+    "zone": "2:25",
+    "table": "MedBox",
+    "template": "5909d4c186f7746ad34e805a",
+    "anchor": "V19_2:25_1386",
+    "model": "Medicine_Cabinet_wooden",
+    "kind": "medicine_cabinet",
+    "xyz": [
+      46.6189,
+      4.2,
+      5.975
+    ],
+    "previous": [
+      46.6189,
+      4.2,
+      5.975
+    ],
+    "yaw": 90.0,
+    "wdh": [
+      1.16,
+      0.54,
+      1.98
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_cargo_010_woodbox_small_update",
+    "zone": "s:10",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Cargo_010_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      -44.0,
+      0.153,
+      24.39
+    ],
+    "previous": [
+      -44.0,
+      0.153,
+      24.39
+    ],
+    "yaw": 2.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_cargo_044_woodbox_small_update",
+    "zone": "s:10",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Cargo_044_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      -36.14,
+      0.0,
+      36.04
+    ],
+    "previous": [
+      -36.14,
+      0.0,
+      36.04
+    ],
+    "yaw": 4.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_e81_15_01",
+    "zone": "b:15",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "E81_15_01",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      25.47,
+      -2.597,
+      16.885
+    ],
+    "previous": [
+      25.47,
+      -2.597,
+      16.885
+    ],
+    "yaw": 267.0,
+    "wdh": [
+      0.67,
+      0.65,
+      0.74
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_late82_1",
+    "zone": "b:22",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Late82_1",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      17.487,
+      -2.597,
+      8.631
+    ],
+    "previous": [
+      17.487,
+      -2.597,
+      8.631
+    ],
+    "yaw": -13.0,
+    "wdh": [
+      0.69,
+      0.66,
+      0.738
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_loading_09_woodbox_small_update",
+    "zone": "s:11",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Loading_09_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      33.121,
+      0.0,
+      26.509
+    ],
+    "previous": [
+      33.121,
+      0.0,
+      26.509
+    ],
+    "yaw": 7.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "s:11-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_loading_10_woodbox_small_update",
+    "zone": "s:11",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Loading_10_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      33.087,
+      0.0,
+      25.493
+    ],
+    "previous": [
+      33.087,
+      0.0,
+      25.493
+    ],
+    "yaw": -4.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_loading_20_woodbox_small_update",
+    "zone": "s:11",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Loading_20_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      27.401,
+      1.15,
+      34.562
+    ],
+    "previous": [
+      27.401,
+      1.15,
+      34.562
+    ],
+    "yaw": -3.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_loading_21_woodbox_small_update",
+    "zone": "s:11",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Loading_21_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      26.348,
+      1.15,
+      34.658
+    ],
+    "previous": [
+      26.348,
+      1.15,
+      34.658
+    ],
+    "yaw": 2.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_market_031_woodbox_small_update",
+    "zone": "s:14",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Market_031_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      42.76,
+      0.0,
+      -11.34
+    ],
+    "previous": [
+      42.76,
+      0.0,
+      -11.34
+    ],
+    "yaw": 2.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "s:14-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_market_049_woodbox_small_update",
+    "zone": "s:14",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Market_049_WoodBox_small_Update",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      56.97,
+      0.0,
+      -13.87
+    ],
+    "previous": [
+      56.97,
+      0.0,
+      -13.87
+    ],
+    "yaw": -7.0,
+    "wdh": [
+      0.976,
+      0.943,
+      1.076
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "s:14-N6"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_r130_b_17_0653",
+    "zone": "b:17",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "R130_b:17_0653",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      36.665,
+      -2.599,
+      17.08567
+    ],
+    "previous": [
+      36.665,
+      -2.599,
+      17.08567
+    ],
+    "yaw": 270.0,
+    "wdh": [
+      0.67,
+      0.65,
+      0.74
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "b:17-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_r130_b_29_0691",
+    "zone": "b:29",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "R130_b:29_0691",
+    "model": "WoodBox_small_Update",
+    "kind": "wooden_crate",
+    "xyz": [
+      -45.351,
+      -2.599,
+      3.385
+    ],
+    "previous": [
+      -45.351,
+      -2.599,
+      3.385
+    ],
+    "yaw": 0.0,
+    "wdh": [
+      0.67,
+      0.65,
+      0.74
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "b:29-N1"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_roof_fan_05",
+    "zone": "r:09",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Roof_Fan_05",
+    "model": "small_wooden_box_2",
+    "kind": "wooden_crate",
+    "xyz": [
+      24.26,
+      8.901,
+      -0.37
+    ],
+    "previous": [
+      24.26,
+      8.901,
+      -0.37
+    ],
+    "yaw": 110.0,
+    "wdh": [
+      1.005,
+      0.65,
+      0.477
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "r:09-N2"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_roof_westrest_02",
+    "zone": "r:08",
+    "table": "WeaponCrate",
+    "template": "578f87ad245977356274f2cc",
+    "anchor": "Roof_WestRest_02",
+    "model": "small_wooden_box_2",
+    "kind": "wooden_crate",
+    "xyz": [
+      -47.92,
+      8.901,
+      -14.17
+    ],
+    "previous": [
+      -47.92,
+      8.901,
+      -14.17
+    ],
+    "yaw": -14.0,
+    "wdh": [
+      1.005,
+      0.65,
+      0.477
+    ],
+    "collider": "interaction",
+    "topLoot": [
+      "r:08-N2"
+    ],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": null
+  },
+  {
+    "id": "passazh_search_s150_b_03",
+    "zone": "b:03",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_b_03",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -22.127,
+      -2.6,
+      15.948
+    ],
+    "previous": null,
+    "yaw": 180.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом с улиткой вентилятора в венткамере"
+  },
+  {
+    "id": "passazh_search_s150_b_04",
+    "zone": "b:04",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_b_04",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -9.659,
+      -2.6,
+      16.723
+    ],
+    "previous": null,
+    "yaw": 180.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У соединения труб теплообменника"
+  },
+  {
+    "id": "passazh_search_s150_b_05",
+    "zone": "b:05",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "S150_b_05",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      -20.3049,
+      -2.6,
+      32.394
+    ],
+    "previous": null,
+    "yaw": 90.0,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле открытого шкафа электрощитовой"
+  },
+  {
+    "id": "passazh_search_s150_b_06",
+    "zone": "b:06",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "S150_b_06",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      -21.278,
+      -2.6,
+      30.0916
+    ],
+    "previous": null,
+    "yaw": 90.0,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У металлического шкафа в мастерской КИП"
+  },
+  {
+    "id": "passazh_search_s150_b_07",
+    "zone": "b:07",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_b_07",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -9.659,
+      -2.6,
+      32.347
+    ],
+    "previous": null,
+    "yaw": 0.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У основания насоса в насосной"
+  },
+  {
+    "id": "passazh_search_s150_b_08",
+    "zone": "b:08",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_08",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -8.28,
+      -2.6,
+      27.0734
+    ],
+    "previous": null,
+    "yaw": 272.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом с узлом подключения насоса водоснабжения"
+  },
+  {
+    "id": "passazh_search_s150_b_09",
+    "zone": "b:09",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_b_09",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -7.886,
+      -2.6,
+      22.0564
+    ],
+    "previous": null,
+    "yaw": 180.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У старого пульта парораспределителя"
+  },
+  {
+    "id": "passazh_search_s150_b_12",
+    "zone": "b:12",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_12",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -0.6613,
+      -2.6,
+      13.515
+    ],
+    "previous": null,
+    "yaw": 264.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У двустворчатого холодильника в холодной камере"
+  },
+  {
+    "id": "passazh_search_s150_b_13",
+    "zone": "b:13",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_13",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      14.075,
+      -1.689,
+      16.975
+    ],
+    "previous": null,
+    "yaw": 180.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "На палете с коробками в кладовой овощей"
+  },
+  {
+    "id": "passazh_search_s150_b_14",
+    "zone": "b:14",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_14",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      16.22,
+      -1.579,
+      13.885
+    ],
+    "previous": null,
+    "yaw": 90.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "На грузе у западной стены сухого склада"
+  },
+  {
+    "id": "passazh_search_s150_b_15",
+    "zone": "b:15",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_b_15",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      22.8246,
+      -2.6,
+      14.143
+    ],
+    "previous": null,
+    "yaw": 0.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У грузовой тележки в бакалее"
+  },
+  {
+    "id": "passazh_search_s150_b_16",
+    "zone": "b:16",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_b_16",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      28.6003,
+      -2.6,
+      17.1612
+    ],
+    "previous": null,
+    "yaw": 265.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У книжного шкафа в архиве накладных"
+  },
+  {
+    "id": "passazh_search_s150_b_18",
+    "zone": "b:18",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_b_18",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      45.428,
+      -2.6,
+      16.8304
+    ],
+    "previous": null,
+    "yaw": 270.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У верстака в подвальной мастерской"
+  },
+  {
+    "id": "passazh_search_s150_b_19",
+    "zone": "b:19",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_b_19",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -1.2238,
+      -2.6,
+      5.9731
+    ],
+    "previous": null,
+    "yaw": 0.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле электрического шкафа в щитовой лифтов"
+  },
+  {
+    "id": "passazh_search_s150_b_20",
+    "zone": "b:20",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_20",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      3.7383,
+      -2.6,
+      5.665
+    ],
+    "previous": null,
+    "yaw": 85.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У хозяйственной тележки в кладовой инвентаря"
+  },
+  {
+    "id": "passazh_search_s150_b_21",
+    "zone": "b:21",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_21",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      13.875,
+      -2.6,
+      8.6713
+    ],
+    "previous": null,
+    "yaw": 179.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом с кегами на складе напитков"
+  },
+  {
+    "id": "passazh_search_s150_b_23",
+    "zone": "b:23",
+    "table": "terraWBoxLong",
+    "template": "5909d5ef86f77467974efbd8",
+    "anchor": "S150_b_23",
+    "model": "Weapon_box_01",
+    "kind": "weapon_crate",
+    "xyz": [
+      22.7165,
+      -2.6,
+      7.5899
+    ],
+    "previous": null,
+    "yaw": 90.0,
+    "wdh": [
+      1.271,
+      0.513,
+      0.426
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У рабочего стола на складе клуба"
+  },
+  {
+    "id": "passazh_search_s150_b_24",
+    "zone": "b:24",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_b_24",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      27.96,
+      -1.979,
+      9.342
+    ],
+    "previous": null,
+    "yaw": 180.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "На низких палетах среди разобранных витрин"
+  },
+  {
+    "id": "passazh_search_s150_b_25",
+    "zone": "b:25",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_25",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      44.755,
+      -2.6,
+      8.675
+    ],
+    "previous": null,
+    "yaw": 274.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У конторского стола в хранилище почты"
+  },
+  {
+    "id": "passazh_search_s150_b_32",
+    "zone": "b:32",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "S150_b_32",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      -46.0174,
+      -2.6,
+      -7.1533
+    ],
+    "previous": null,
+    "yaw": 337.0,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле тележки в ремонтной кладовой"
+  },
+  {
+    "id": "passazh_search_s150_b_34",
+    "zone": "b:34",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_b_34",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -27.2991,
+      -2.6,
+      -27.8943
+    ],
+    "previous": null,
+    "yaw": 16.5,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У скамьи в раздевалке сауны"
+  },
+  {
+    "id": "passazh_search_s150_b_40",
+    "zone": "b:40",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "S150_b_40",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      4.4372,
+      -2.6,
+      -18.2278
+    ],
+    "previous": null,
+    "yaw": 54.0,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_b",
+    "min": 5,
+    "max": 9,
+    "spot": "У вентилятора в камере вытяжки"
+  },
+  {
+    "id": "passazh_search_s150_1_05",
+    "zone": "1:05",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_1_05",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      -17.5841,
+      0.45,
+      36.1
+    ],
+    "previous": null,
+    "yaw": 264.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У грузовой тележки на приёмке товара"
+  },
+  {
+    "id": "passazh_search_s150_1_06",
+    "zone": "1:06",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_06",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -22.114,
+      0.45,
+      26.0831
+    ],
+    "previous": null,
+    "yaw": 0.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У металлического шкафа в весовой"
+  },
+  {
+    "id": "passazh_search_s150_1_08",
+    "zone": "1:08",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_08",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -10.25,
+      0.45,
+      26.297
+    ],
+    "previous": null,
+    "yaw": 0.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У смесителя в овощном цехе"
+  },
+  {
+    "id": "passazh_search_s150_1_09",
+    "zone": "1:09",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_1_09",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -9.9252,
+      0.45,
+      18.9761
+    ],
+    "previous": null,
+    "yaw": 3.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле шкафа для спецодежды в комнате смены"
+  },
+  {
+    "id": "passazh_search_s150_1_10",
+    "zone": "1:10",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_10",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -21.928,
+      0.0,
+      6.725
+    ],
+    "previous": null,
+    "yaw": 90.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У стеллажа в бывшей кухне"
+  },
+  {
+    "id": "passazh_search_s150_1_13",
+    "zone": "1:13",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_13",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      10.2796,
+      0.0,
+      14.898
+    ],
+    "previous": null,
+    "yaw": 180.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом с кожаным диваном в мебельной кладовой"
+  },
+  {
+    "id": "passazh_search_s150_1_14",
+    "zone": "1:14",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_1_14",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      17.0972,
+      0.0,
+      17.0828
+    ],
+    "previous": null,
+    "yaw": 84.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У рабочего стола в глубине ателье"
+  },
+  {
+    "id": "passazh_search_s150_1_15",
+    "zone": "1:15",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_15",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      22.7524,
+      0.0,
+      13.569
+    ],
+    "previous": null,
+    "yaw": 90.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У тумбы в мастерской ремонта телефонов"
+  },
+  {
+    "id": "passazh_search_s150_1_16",
+    "zone": "1:16",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "S150_1_16",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      32.148,
+      0.0,
+      16.8352
+    ],
+    "previous": null,
+    "yaw": 270.0,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У металлического стола в магазине запчастей"
+  },
+  {
+    "id": "passazh_search_s150_1_17",
+    "zone": "1:17",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_1_17",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      35.065,
+      0.0,
+      16.457
+    ],
+    "previous": null,
+    "yaw": 176.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У рабочего стола в фотосалоне"
+  },
+  {
+    "id": "passazh_search_s150_1_19",
+    "zone": "1:19",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_1_19",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      2.025,
+      0.0,
+      9.067
+    ],
+    "previous": null,
+    "yaw": 185.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле стеллажа в комиссионке"
+  },
+  {
+    "id": "passazh_search_s150_1_20",
+    "zone": "1:20",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_20",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      5.202,
+      0.0,
+      9.353
+    ],
+    "previous": null,
+    "yaw": 90.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У деревянного стола в магазине аудиотехники"
+  },
+  {
+    "id": "passazh_search_s150_1_22",
+    "zone": "1:22",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_1_22",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      19.9203,
+      0.0,
+      5.765
+    ],
+    "previous": null,
+    "yaw": 92.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом со столом оценки в ломбарде"
+  },
+  {
+    "id": "passazh_search_s150_1_25",
+    "zone": "1:25",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_1_25",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      40.0341,
+      0.0,
+      6.625
+    ],
+    "previous": null,
+    "yaw": 93.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У металлического шкафа старой почты"
+  },
+  {
+    "id": "passazh_search_s150_1_29",
+    "zone": "1:29",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "S150_1_29",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      11.5043,
+      0.0,
+      -13.1664
+    ],
+    "previous": null,
+    "yaw": 37.0,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У деревянного стола в салоне вездеходов"
+  },
+  {
+    "id": "passazh_search_s150_1_30",
+    "zone": "1:30",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_30",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      15.0564,
+      0.0,
+      -19.5044
+    ],
+    "previous": null,
+    "yaw": 217.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом со стеллажом для канистр в магазине шин"
+  },
+  {
+    "id": "passazh_search_s150_1_31",
+    "zone": "1:31",
+    "table": "terraWBoxLong",
+    "template": "5909d5ef86f77467974efbd8",
+    "anchor": "S150_1_31",
+    "model": "Weapon_box_01",
+    "kind": "weapon_crate",
+    "xyz": [
+      10.1414,
+      0.0,
+      -27.5159
+    ],
+    "previous": null,
+    "yaw": 54.0,
+    "wdh": [
+      1.271,
+      0.513,
+      0.426
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У служебного стола в комнате охраны"
+  },
+  {
+    "id": "passazh_search_s150_1_32",
+    "zone": "1:32",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_32",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -5.4227,
+      0.0,
+      -25.4437
+    ],
+    "previous": null,
+    "yaw": 75.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "На полу у стойки в салоне света"
+  },
+  {
+    "id": "passazh_search_s150_1_33",
+    "zone": "1:33",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_1_33",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      -5.3965,
+      0.0,
+      -34.0107
+    ],
+    "previous": null,
+    "yaw": 346.0,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле журнального столика в салоне итальянской мебели"
+  },
+  {
+    "id": "passazh_search_s150_1_34",
+    "zone": "1:34",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_1_34",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -27.6138,
+      0.0,
+      -24.1736
+    ],
+    "previous": null,
+    "yaw": 116.0,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У выставочной тумбы в салоне кухонь"
+  },
+  {
+    "id": "passazh_search_s150_1_36",
+    "zone": "1:36",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_1_36",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -42.3418,
+      0.0,
+      -20.4031
+    ],
+    "previous": null,
+    "yaw": 223.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У ножки складного стола в закусочной"
+  },
+  {
+    "id": "passazh_search_s150_1_37",
+    "zone": "1:37",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_1_37",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -43.8925,
+      0.0,
+      -11.2566
+    ],
+    "previous": null,
+    "yaw": 335.0,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_1",
+    "min": 5,
+    "max": 9,
+    "spot": "У стеллажа на кухне закусочной"
+  },
+  {
+    "id": "passazh_search_s150_2_04",
+    "zone": "2:04",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_04",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -8.931,
+      4.202,
+      17.3789
+    ],
+    "previous": null,
+    "yaw": 358,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "На полу между металлическими шкафами раздевалки"
+  },
+  {
+    "id": "passazh_search_s150_2_05",
+    "zone": "2:05",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_2_05",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      -20.4728,
+      4.202,
+      34.1979
+    ],
+    "previous": null,
+    "yaw": 96.2,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У края кожаного дивана в кабинете директора"
+  },
+  {
+    "id": "passazh_search_s150_2_06",
+    "zone": "2:06",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_06",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -21.5324,
+      4.202,
+      30.0839
+    ],
+    "previous": null,
+    "yaw": 358,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле книжного шкафа бухгалтерии"
+  },
+  {
+    "id": "passazh_search_s150_2_09",
+    "zone": "2:09",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_2_09",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -8.3325,
+      4.202,
+      24.5972
+    ],
+    "previous": null,
+    "yaw": 181,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У микрофонной стойки радиостудии"
+  },
+  {
+    "id": "passazh_search_s150_2_10",
+    "zone": "2:10",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_2_10",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -21.5827,
+      4.202,
+      1.596
+    ],
+    "previous": null,
+    "yaw": 253.7,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом с тележкой в горячем цехе"
+  },
+  {
+    "id": "passazh_search_s150_2_13",
+    "zone": "2:13",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_13",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      9.1461,
+      4.202,
+      15.9342
+    ],
+    "previous": null,
+    "yaw": 1,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У металлического шкафа с договорами"
+  },
+  {
+    "id": "passazh_search_s150_2_14",
+    "zone": "2:14",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_2_14",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      18.127,
+      4.202,
+      17.23
+    ],
+    "previous": null,
+    "yaw": 89,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У стойки с буклетами в турагентстве"
+  },
+  {
+    "id": "passazh_search_s150_2_15",
+    "zone": "2:15",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_2_15",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      25.487,
+      4.202,
+      13.8105
+    ],
+    "previous": null,
+    "yaw": 87,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У рабочего стола страховщика"
+  },
+  {
+    "id": "passazh_search_s150_2_16",
+    "zone": "2:16",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_2_16",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      30.8931,
+      4.202,
+      17.455
+    ],
+    "previous": null,
+    "yaw": 358,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У основания серверной стойки"
+  },
+  {
+    "id": "passazh_search_s150_2_19",
+    "zone": "2:19",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_19",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      0.565,
+      4.202,
+      8.609
+    ],
+    "previous": null,
+    "yaw": 88,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У кухонной тумбы в подсобке буфета"
+  },
+  {
+    "id": "passazh_search_s150_2_20",
+    "zone": "2:20",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_20",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      9.7039,
+      4.202,
+      9.1792
+    ],
+    "previous": null,
+    "yaw": 93,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У деревянного стола в отделе кадров"
+  },
+  {
+    "id": "passazh_search_s150_2_23",
+    "zone": "2:23",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_2_23",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      24.6291,
+      4.202,
+      5.805
+    ],
+    "previous": null,
+    "yaw": 271,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "Около шкафа в авиакассе"
+  },
+  {
+    "id": "passazh_search_s150_2_30",
+    "zone": "2:30",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_30",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      17.6257,
+      4.202,
+      -14.0064
+    ],
+    "previous": null,
+    "yaw": 32,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У края дивана в салоне мебели"
+  },
+  {
+    "id": "passazh_search_s150_2_31",
+    "zone": "2:31",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_2_31",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      6.7377,
+      4.202,
+      -23.4229
+    ],
+    "previous": null,
+    "yaw": 237,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У подставки в отделе ковров и штор"
+  },
+  {
+    "id": "passazh_search_s150_2_32",
+    "zone": "2:32",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_32",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -0.7609,
+      4.202,
+      -25.5421
+    ],
+    "previous": null,
+    "yaw": 154,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У рабочего стола кассира караоке"
+  },
+  {
+    "id": "passazh_search_s150_2_33",
+    "zone": "2:33",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_33",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -15.3694,
+      4.202,
+      -34.9411
+    ],
+    "previous": null,
+    "yaw": 4,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "Рядом с чёрным диваном в караоке"
+  },
+  {
+    "id": "passazh_search_s150_2_34",
+    "zone": "2:34",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_34",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -16.7486,
+      4.202,
+      -28.1309
+    ],
+    "previous": null,
+    "yaw": 88,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У торца служебного стола в баре"
+  },
+  {
+    "id": "passazh_search_s150_2_35",
+    "zone": "2:35",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_2_35",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      -25.3139,
+      4.202,
+      -27.9937
+    ],
+    "previous": null,
+    "yaw": 287,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У деревянного стола в гримёрной"
+  },
+  {
+    "id": "passazh_search_s150_2_36",
+    "zone": "2:36",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_2_36",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -26.3631,
+      4.202,
+      -25.5733
+    ],
+    "previous": null,
+    "yaw": 113,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "Возле микрофонной стойки звукорежиссёра"
+  },
+  {
+    "id": "passazh_search_s150_2_37",
+    "zone": "2:37",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_2_37",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      -37.122,
+      4.202,
+      -21.184
+    ],
+    "previous": null,
+    "yaw": 90,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У скамьи с вешалкой в гардеробе"
+  },
+  {
+    "id": "passazh_search_s150_2_38",
+    "zone": "2:38",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_2_38",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -44.589,
+      4.202,
+      -10.912
+    ],
+    "previous": null,
+    "yaw": 359,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_2",
+    "min": 5,
+    "max": 9,
+    "spot": "У чёрного дивана в зале «Сквозняк»"
+  },
+  {
+    "id": "passazh_search_s150_a_01",
+    "zone": "a:01",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_a_01",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      -53.65,
+      0.002,
+      58.7345
+    ],
+    "previous": null,
+    "yaw": 87,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У котельного агрегата вдоль стены"
+  },
+  {
+    "id": "passazh_search_s150_a_02",
+    "zone": "a:02",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_a_02",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -51.71,
+      0.002,
+      65.27
+    ],
+    "previous": null,
+    "yaw": 1,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "Сбоку от тумбочки в операторской"
+  },
+  {
+    "id": "passazh_search_s150_a_05",
+    "zone": "a:05",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_a_05",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      12.0648,
+      0.002,
+      65.1587
+    ],
+    "previous": null,
+    "yaw": 356,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У напольной вешалки в гладильном зале"
+  },
+  {
+    "id": "passazh_search_s150_a_08",
+    "zone": "a:08",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_a_08",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      14.0625,
+      0.002,
+      58.4
+    ],
+    "previous": null,
+    "yaw": 358,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У стального стола в стиральном зале"
+  },
+  {
+    "id": "passazh_search_s150_a_09",
+    "zone": "a:09",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_a_09",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      20.9865,
+      0.002,
+      58.32
+    ],
+    "previous": null,
+    "yaw": 357,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "Рядом со скамьёй под вешалкой в раздевалке"
+  },
+  {
+    "id": "passazh_search_s150_a_10",
+    "zone": "a:10",
+    "table": "suitcase_plastic_lootable",
+    "template": "5c052cea86f7746b2101e8d8",
+    "anchor": "S150_a_10",
+    "model": "Suitcase_02",
+    "kind": "suitcase",
+    "xyz": [
+      27.4089,
+      0.002,
+      51.805
+    ],
+    "previous": null,
+    "yaw": 90,
+    "wdh": [
+      0.738,
+      0.486,
+      0.318
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У стола в пункте приёма белья"
+  },
+  {
+    "id": "passazh_search_s150_a_11",
+    "zone": "a:11",
+    "table": "terraWBoxLong",
+    "template": "5909d5ef86f77467974efbd8",
+    "anchor": "S150_a_11",
+    "model": "Weapon_box_01",
+    "kind": "weapon_crate",
+    "xyz": [
+      44.06,
+      0.002,
+      57.8745
+    ],
+    "previous": null,
+    "yaw": 91,
+    "wdh": [
+      1.271,
+      0.513,
+      0.426
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У металлического верстака в ремонтном боксе"
+  },
+  {
+    "id": "passazh_search_s150_a_12",
+    "zone": "a:12",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_a_12",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      51.37,
+      0.002,
+      60.2475
+    ],
+    "previous": null,
+    "yaw": 93,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У мойки в моторном цехе"
+  },
+  {
+    "id": "passazh_search_s150_a_14",
+    "zone": "a:14",
+    "table": "terraWBoxLong",
+    "template": "5909d5ef86f77467974efbd8",
+    "anchor": "S150_a_14",
+    "model": "Weapon_box_01",
+    "kind": "weapon_crate",
+    "xyz": [
+      53.7581,
+      0.002,
+      54.2608
+    ],
+    "previous": null,
+    "yaw": 322,
+    "wdh": [
+      1.271,
+      0.513,
+      0.426
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "Рядом со сварочным постом в боксе проката"
+  },
+  {
+    "id": "passazh_search_s150_a_16",
+    "zone": "a:16",
+    "table": "AmmoBox",
+    "template": "5909d45286f77465a8136dc6",
+    "anchor": "S150_a_16",
+    "model": "Military_AmmoBox122mm_Closed",
+    "kind": "ammo_crate",
+    "xyz": [
+      -17.2307,
+      0.002,
+      57.5792
+    ],
+    "previous": null,
+    "yaw": 164,
+    "wdh": [
+      1.136,
+      0.404,
+      0.224
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У сетчатой тележки на складе вторсырья"
+  },
+  {
+    "id": "passazh_search_s150_a_17",
+    "zone": "a:17",
+    "table": "SportBag",
+    "template": "578f87a3245977356274f2cb",
+    "anchor": "S150_a_17",
+    "model": "bag_sport",
+    "kind": "duffel",
+    "xyz": [
+      -12.479,
+      0.002,
+      65.299
+    ],
+    "previous": null,
+    "yaw": 1,
+    "wdh": [
+      0.55,
+      0.37,
+      0.31
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "Сбоку от хозяйственного шкафа в дворницкой"
+  },
+  {
+    "id": "passazh_search_s150_a_20",
+    "zone": "a:20",
+    "table": "ToolBox",
+    "template": "5909d50c86f774659e6aaebe",
+    "anchor": "S150_a_20",
+    "model": "Toolbox",
+    "kind": "toolbox",
+    "xyz": [
+      45.9436,
+      0.002,
+      24.507
+    ],
+    "previous": null,
+    "yaw": 180,
+    "wdh": [
+      0.705,
+      0.364,
+      0.478
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "passazh_roll_a",
+    "min": 3,
+    "max": 5,
+    "spot": "У стального стола на складе колёс"
+  },
+  {
+    "id": "passazh_search_pc150_1_15",
+    "zone": "1:15",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_1_15",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      26.34636,
+      0.003,
+      14.38095
+    ],
+    "previous": null,
+    "yaw": 5.82784,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у стопки книг"
+  },
+  {
+    "id": "passazh_search_pc150_1_27",
+    "zone": "1:27",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_1_27",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      18.39105,
+      0.003,
+      4.1584
+    ],
+    "previous": null,
+    "yaw": 257.41985,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у стопки книг"
+  },
+  {
+    "id": "passazh_search_pc150_1_35",
+    "zone": "1:35",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_1_35",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      -40.93772,
+      0.003,
+      -22.15225
+    ],
+    "previous": null,
+    "yaw": 32.67227,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у стопки книг"
+  },
+  {
+    "id": "passazh_search_pc150_2_08",
+    "zone": "2:08",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_2_08",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      -11.20289,
+      4.20299959,
+      29.99971
+    ],
+    "previous": null,
+    "yaw": 287.01211,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у папок"
+  },
+  {
+    "id": "passazh_search_pc150_2_16",
+    "zone": "2:16",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_2_16",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      27.99064,
+      4.20299959,
+      14.63033
+    ],
+    "previous": null,
+    "yaw": 88.70301,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у папок"
+  },
+  {
+    "id": "passazh_search_pc150_2_17",
+    "zone": "2:17",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_2_17",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      34.12052,
+      4.20299959,
+      14.07417
+    ],
+    "previous": null,
+    "yaw": 101.62758,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у стопки книг"
+  },
+  {
+    "id": "passazh_search_pc150_2_22",
+    "zone": "2:22",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_2_22",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      18.85168,
+      4.20299959,
+      7.55369
+    ],
+    "previous": null,
+    "yaw": 12.21448,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у папок"
+  },
+  {
+    "id": "passazh_search_pc150_2_28",
+    "zone": "2:28",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_2_28",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      22.4983,
+      4.20299959,
+      -2.99654
+    ],
+    "previous": null,
+    "yaw": 11.71327,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у стопки книг"
+  },
+  {
+    "id": "passazh_search_pc150_r_04",
+    "zone": "r:04",
+    "table": "PCblock",
+    "template": "59139c2186f77411564f8e42",
+    "anchor": "PC150_r_04",
+    "model": "Pc_old_01",
+    "kind": "pc",
+    "xyz": [
+      45.33458,
+      8.903,
+      11.68643
+    ],
+    "previous": null,
+    "yaw": 13.49953,
+    "wdh": [
+      0.46,
+      0.2,
+      0.4
+    ],
+    "collider": "interaction",
+    "topLoot": [],
+    "group": "",
+    "min": 0,
+    "max": 0,
+    "spot": "Системный блок на полу у стопки книг"
+  }
+]
