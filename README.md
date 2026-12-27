@@ -1,14 +1,14 @@
-# Passazh · 0.6.0 Alpha
+# Passazh · 0.6.5 Alpha
 
-**English** · [Русский](#пассаж--060-alpha)
+**English** · [Русский](#пассаж--065-alpha)
 
 Passazh is a custom single-player map for SPT based on a real Soviet-era building that once housed an industrial kitchen. The map ID in files and logs is `passazh`.
 
 **Required dependency — [Tushonka Mapping SDK 1.9.3](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3).** To play, install CustomMapLoader from the SDK release. To build the map yourself, you’ll need the SDK’s Unity project. The map and loader are distributed separately.
 
-[Download 0.6.0 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new) · [Build from source](BUILD.md)
+[Download 0.6.5 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new) · [Build from source](BUILD.md)
 
-> **Source preview.** The plans below show the current `main` branch. The published 0.6.0 Alpha ZIP has three exits. To play with the new basement passages, bosses and vehicle extract, [build from source](BUILD.md).
+> **New in 0.6.5** · Explore the reworked basement and rooftops, watch out for Killa and Tagilla, and bring cash for the new vehicle extract.
 
 ## Before you start
 
@@ -16,7 +16,7 @@ Passazh is a custom single-player map for SPT based on a real Soviet-era buildin
 |---|---|
 | Platform | Windows x64 and a separate local installation of SPT **4.1.6** |
 | Loader | CustomMapLoader from the Tushonka Mapping SDK release |
-| Map | `Passazh-0.6.0-alpha.zip` from Releases |
+| Map | `Passazh-0.6.5-alpha.zip` from Releases |
 | Profile | A separate test PMC. Back up your profile before installing the map. |
 
 Launch SPT as usual. This alpha doesn’t cover Fika or other versions of SPT.
@@ -25,7 +25,7 @@ Launch SPT as usual. This alpha doesn’t cover Fika or other versions of SPT.
 
 1. Open your SPT root folder. It contains `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
 2. Download [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Follow the [SDK instructions](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3) to install both the client and server components. If you already have the required version, check that both components are installed.
-3. On the [release page](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha), select **Passazh-0.6.0-alpha.zip** and `SHA256SUMS.txt`. The GitHub archives labelled `Source code` are for developers.
+3. On the [release page](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha), select **Passazh-0.6.5-alpha.zip** and `SHA256SUMS.txt`. The GitHub archives labelled `Source code` are for developers.
 4. Download the map ZIP and extract it directly into your SPT root folder.
 
 ## First raid
@@ -42,7 +42,7 @@ Your PMC starts in the visitor car park at **B6**. Stairwells **S1–S7** have t
 
 ### Extraction points
 
-The three on-foot extracts take **8 seconds** each. The vehicle extract is available in builds from `main` and seats up to four players.
+The three on-foot extracts take **8 seconds** each. The vehicle extract seats up to four players.
 
 | Extraction point | Where to look | What to test |
 |---|---|---|
@@ -94,17 +94,17 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 ---
 
-# Пассаж · 0.6.0 Alpha
+# Пассаж · 0.6.5 Alpha
 
-[English](#passazh--060-alpha) · **Русский**
+[English](#passazh--065-alpha) · **Русский**
 
 Пользовательская локация для одиночной игры в SPT. За основу взято реальное советское здание — бывшая фабрика-кухня. Идентификатор карты в файлах и журналах — `passazh`.
 
 **Обязательная зависимость — [Tushonka Mapping SDK 1.9.3](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3).** Для игры установите CustomMapLoader из релиза SDK. Для самостоятельной сборки нужен Unity-проект SDK. Карта распространяется отдельно от загрузчика.
 
-[Скачать 0.6.0 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha) · [Сообщить об ошибке](https://github.com/Klidevich/Passazh/issues/new) · [Собрать из исходников](BUILD.md)
+[Скачать 0.6.5 Alpha](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha) · [Сообщить об ошибке](https://github.com/Klidevich/Passazh/issues/new) · [Собрать из исходников](BUILD.md)
 
-> **Версия из исходников.** Планы ниже соответствуют ветке `main`. В опубликованной 0.6.0 Alpha доступны три выхода. Чтобы играть с новыми переходами подвала, боссами и автомобильным выходом, [соберите карту из исходников](BUILD.md).
+> **Новое в 0.6.5** · Исследуйте обновлённые подвалы и крыши, остерегайтесь Киллы и Тагиллы и возьмите наличные для нового выхода на машине.
 
 ## Перед первым запуском
 
@@ -112,7 +112,7 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 |---|---|
 | Платформа | Windows x64, отдельная локальная установка SPT **4.1.6** |
 | Загрузчик | CustomMapLoader из релиза Tushonka Mapping SDK |
-| Карта | `Passazh-0.6.0-alpha.zip` из раздела Releases |
+| Карта | `Passazh-0.6.5-alpha.zip` из раздела Releases |
 | Профиль | Отдельный тестовый ЧВК. Сохраните резервную копию профиля до установки |
 
 Используйте обычный запуск SPT. Fika и другие версии SPT в альфу не входят.
@@ -121,7 +121,7 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 1. Откройте корневой каталог SPT, в котором находятся `EscapeFromTarkov.exe`, `BepInEx` и `SPT_Runtime`.
 2. Скачайте [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Установите клиентскую и серверную части загрузчика согласно [инструкции SDK](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3). Если нужная версия уже установлена, убедитесь, что установлены обе части загрузчика.
-3. На странице [релиза](https://github.com/Klidevich/Passazh/releases/tag/v0.6.0-alpha) выберите **Passazh-0.6.0-alpha.zip** и `SHA256SUMS.txt`. Архивы GitHub с названием `Source code` предназначены для разработчиков.
+3. На странице [релиза](https://github.com/Klidevich/Passazh/releases/tag/v0.6.5-alpha) выберите **Passazh-0.6.5-alpha.zip** и `SHA256SUMS.txt`. Архивы GitHub с названием `Source code` предназначены для разработчиков.
 4. Скачайте ZIP карты и распакуйте его прямо в корневой каталог SPT.
 
 ## Первый рейд
@@ -138,7 +138,7 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 ### Выходы
 
-На каждом из трёх пеших выходов отсчёт занимает **8 секунд**. В сборке из `main` доступен и автомобильный выход на четыре места.
+На каждом из трёх пеших выходов отсчёт занимает **8 секунд**. В машине четыре места.
 
 | Выход | Где искать | Что проверить |
 |---|---|---|

@@ -60,7 +60,7 @@ internal static partial class LocalLibrary {
   CloseStockArchives();
  }
 }
-[BepInPlugin("local.passage.runtime","Passage Runtime","0.6.0")]
+[BepInPlugin("local.passage.runtime","Passage Runtime","0.6.5")]
 public sealed class PassagePlugin:BaseUnityPlugin {
  readonly HarmonyLib.Harmony climate=new HarmonyLib.Harmony("local.passage.runtime.climate92");
  int attached=-1;

@@ -43,6 +43,6 @@ public static class PassazhBuild
         if (scene.isDirty && !EditorSceneManager.SaveScene(scene))
             throw new InvalidOperationException("Could not save the working copy.");
         if (!TarkovMapBuilder.Build(def)) throw new InvalidOperationException("SDK build failed.");
-        Debug.Log("PASSAZH 0.6.0 BUILT");
+        Debug.Log("PASSAZH 0.6.5 BUILT");
     }
 }
