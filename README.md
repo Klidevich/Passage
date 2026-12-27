@@ -25,10 +25,11 @@ Launch SPT as usual. This beta targets solo play on SPT 4.1.6. Fika and other SP
 
 1. Open your SPT root folder. It contains `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
 2. Download [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Follow the [SDK instructions](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3) to install both the client and server components. If you already have the required version, check that both components are installed.
-3. Look for **Passazh-0.8.0-beta.zip** and `SHA256SUMS.txt` under [Releases](https://github.com/Klidevich/Passazh/releases). If the beta is not listed yet, [build it from source](BUILD.md). GitHub’s automatic source archives do not include a playable build.
+3. Look for **Passazh-0.8.0-beta.zip** under [Releases](https://github.com/Klidevich/Passazh/releases). If the beta is not listed yet, [build it from source](BUILD.md). GitHub’s automatic source archives do not include a playable build.
 4. Close the game and server. Extract both `BepInEx` and `SPT_Runtime` into your SPT root. When upgrading from 0.6.5, replace the existing map files and check that `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll` is present. The new server mod ships in the ZIP.
+5. The optional `Passazh` folder in the same ZIP contains the site and basement plans, the installation manifest and checksums. You can keep it outside SPT.
 
-**To uninstall**, close the game and server. Remove only the Passazh files listed in the matching `files.json` manifest, including `PassazhLoot.dll` for the beta. Keep the shared CustomMapLoader folders.
+**To uninstall**, close the game and server. Remove only the Passazh files listed in the matching `Passazh/files.json` manifest, including `PassazhLoot.dll` for the beta. Keep the shared CustomMapLoader folders.
 
 ## First raid
 
@@ -135,10 +136,11 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 1. Откройте корневой каталог SPT, в котором находятся `EscapeFromTarkov.exe`, `BepInEx` и `SPT_Runtime`.
 2. Скачайте [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Установите клиентскую и серверную части загрузчика согласно [инструкции SDK](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3). Если нужная версия уже установлена, убедитесь, что установлены обе части загрузчика.
-3. Найдите **Passazh-0.8.0-beta.zip** и `SHA256SUMS.txt` в разделе [Releases](https://github.com/Klidevich/Passazh/releases). Если беты пока нет в списке, её можно [собрать из исходников](BUILD.md). Автоматические архивы GitHub с пометкой `Source code` не содержат готовой карты.
+3. Найдите **Passazh-0.8.0-beta.zip** в разделе [Releases](https://github.com/Klidevich/Passazh/releases). Если беты пока нет в списке, её можно [собрать из исходников](BUILD.md). Автоматические архивы GitHub с пометкой `Source code` не содержат готовой карты.
 4. Закройте игру и сервер. Распакуйте обе папки `BepInEx` и `SPT_Runtime` в корень SPT. При обновлении с 0.6.5 замените файлы карты и проверьте наличие `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll`. Новый серверный мод входит в архив.
+5. В папке `Passazh` того же архива лежат общий план, план подвала, список файлов мода и контрольные суммы. Эту папку можно сохранить отдельно от SPT.
 
-**Для удаления** закройте игру и сервер. Удалите только файлы Пассажа из списка `files.json` соответствующей версии, включая `PassazhLoot.dll` для беты. Сохраните общие папки CustomMapLoader.
+**Для удаления** закройте игру и сервер. Удалите только файлы Пассажа из списка `Passazh/files.json` соответствующей версии, включая `PassazhLoot.dll` для беты. Сохраните общие папки CustomMapLoader.
 
 ## Первый рейд
 

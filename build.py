@@ -222,6 +222,16 @@ def package():
         files[plugin + name] = ROOT / "Data" / name
     require(len(files) == 16 and all(f.is_file() and f.stat().st_size for f in files.values()),
             "Missing build outputs")
+    # Keep the installation manifest limited to the files installed in SPT.
+    manifest = TEMP / "files.json"
+    write_json(manifest, {name: sha(file) for name, file in sorted(files.items())})
+    files["Passazh/files.json"] = manifest
+    for plan in ("Passazh-Overview.jpg", "Passazh-Basement.jpg"):
+        files["Passazh/" + plan] = ROOT / "docs" / plan
+    sums = TEMP / "SHA256SUMS.txt"
+    sums.write_text("".join(f"{sha(file)}  {name}\n" for name, file in sorted(files.items())),
+                    encoding="ascii", newline="\n")
+    files["Passazh/SHA256SUMS.txt"] = sums
     DIST.mkdir(exist_ok=True)
     package = DIST / (PREFIX + ".zip")
     require(not package.exists(), "Move the existing ZIP before packaging again")
@@ -230,9 +240,8 @@ def package():
             archive.write(file, name)
     with zipfile.ZipFile(package) as archive:
         require(set(archive.namelist()) == set(files) and archive.testzip() is None, "ZIP check failed")
-    write_json(DIST / "files.json", {name: sha(file) for name, file in sorted(files.items())})
-    (DIST / "SHA256SUMS.txt").write_text(sha(package) + "  " + package.name + "\n", encoding="ascii")
-    print("Verified 16 files:", package)
+    print(f"Verified {len(files)} files:", package)
+    print("Archive SHA-256:", sha(package))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
