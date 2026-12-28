@@ -80,8 +80,10 @@ public sealed class RainLight99:MonoBehaviour {
  void LateUpdate(){
   // Raid readiness and closure of the deployment screen are independent.
   if((menuRoot || preview.Count>0) && Time.frameCount-portraitFrame>1)RestorePreview();
-  if(!configured || !PassageClimate.Ready93)return;
-  UpdateActor();
+  if(!configured)return;
+  if(!PassageClimate.Ready93)PassageClimate.PrepareDay(gameObject.scene);
+  if(!PassageClimate.Ready93)return;
+  if(Comfort.Common.Singleton<EFT.GameWorld>.Instantiated)UpdateActor();
   ApplyDay();
  }
  void Begin(Camera cam){
@@ -98,22 +100,32 @@ public sealed class RainLight99:MonoBehaviour {
   loot.Tick();
  }
  void ApplyDay(){
-  if(SceneManager.GetActiveScene().handle!=gameObject.scene.handle)return;
+  if(!gameObject.scene.isLoaded || !PassageClimate.attached)return;
   PassageClimate.Dry101();
-  if(!sun && Time.unscaledTime>=lookup){
-   lookup=Time.unscaledTime+1f;
-   foreach(var l in Object.FindObjectsOfType<Light>()){
-    if(!l || l.gameObject.scene!=gameObject.scene || l.type!=LightType.Directional || l.name!="Light" || l.transform.root.name!="SDK_Weather")continue;
-    sun=l;break;
+  if(!sun){
+   // The weather rig may finish creating its light between two fallback scans.
+   var sky=TOD_Sky.Instance;
+   var lightTransform=sky && sky.Components ? sky.Components.LightTransform : null;
+   if(lightTransform && lightTransform.gameObject.scene==gameObject.scene &&
+      lightTransform.TryGetComponent<Light>(out var main) && main.type==LightType.Directional)
+    sun=main;
+   if(!sun && Time.unscaledTime>=lookup){
+    lookup=Time.unscaledTime+1f;
+    foreach(var l in Object.FindObjectsOfType<Light>()){
+     if(!l || l.gameObject.scene!=gameObject.scene || l.type!=LightType.Directional || l.name!="Light" || l.transform.root.name!="SDK_Weather")continue;
+     sun=l;break;
+    }
    }
-   if(sun)Debug.Log("Passage100: Factory day lighting active");
+   if(sun)Debug.Log("Passage100: Factory day lighting active frame="+Time.frameCount);
   }
   if(!sun)return;
   // Do not fight the raid camera's live 60 m shadow distance every frame.
-  if(RenderSettings.ambientMode!=AmbientMode.Flat)RenderSettings.ambientMode=AmbientMode.Flat;
-  RenderSettings.ambientLight=new Color(.288f,.315f,.35f);
-  RenderSettings.ambientIntensity=.6f;
-  RenderSettings.reflectionIntensity=0;
+  if(SceneManager.GetActiveScene()==gameObject.scene){
+   if(RenderSettings.ambientMode!=AmbientMode.Flat)RenderSettings.ambientMode=AmbientMode.Flat;
+   RenderSettings.ambientLight=new Color(.288f,.315f,.35f);
+   RenderSettings.ambientIntensity=.6f;
+   RenderSettings.reflectionIntensity=0;
+  }
   FixedSky100.Align(TOD_Sky.Instance);
   sun.transform.rotation=Day;
   sun.color=Warm;

@@ -2,7 +2,7 @@
 
 Сборка рассчитана на Windows x64. Результат — ZIP карты для установки поверх SPT с CustomMapLoader. Сцену, плагин и конфигурацию можно собрать без истории рабочих прототипов.
 
-Команды ниже собирают версию 0.8.1 Beta. В теге `v0.6.5-alpha` сохранена опубликованная сборка с 47 местами лута.
+Команды ниже собирают Passage 0.8.2. В теге `v0.6.5-alpha` сохранена опубликованная сборка с 47 местами лута.
 
 ## Что установить
 
@@ -13,27 +13,33 @@
 
 ## Сборка из рабочей копии
 
-Откройте PowerShell в папке, где лежит рабочая копия Passazh. В примере SDK клонируется рядом с ней. Замените значение `$game` на путь к своему SPT.
+Откройте PowerShell в папке, где лежит рабочая копия Passage. В примере она находится в каталоге `Passage`, а SDK клонируется рядом с ним. Замените значение `$game` на путь к своему SPT.
 
 ```powershell
 git -c core.autocrlf=false clone --depth 1 --branch 1.9.3 https://github.com/ReplayDEVYT/TushonkaMappingSDK.git
-Set-Location -LiteralPath .\Passazh
+Set-Location -LiteralPath .\Passage
 $game = 'D:\Games\SPT'
 python -B -X utf8 .\build.py --sdk ..\TushonkaMappingSDK --game $game
 ```
 
 Если Unity установлена в другой каталог, добавьте к последней команде `--unity 'D:\Unity\2022.3.43f1\Editor\Unity.exe'`. Параметр `--sdk` указывает на корень клона с `.git`, а `--game` на каталог с `EscapeFromTarkov_Data` и `BepInEx`.
 
-Успешная сборка печатает `PASSAZH CHECK`, `Verified 20 files` и SHA-256 архива. В `dist` появится один файл `Passazh-0.8.1-beta.zip`.
+Успешная сборка печатает `PASSAZH CHECK`, `Verified 21 files` и SHA-256 архива. В `dist` появится один файл `Passage-0.8.2.zip`.
 
 | Внутри архива | Назначение |
 |---|---|
-| `BepInEx/` и `SPT_Runtime/` | 16 файлов мода для установки в корень SPT |
-| `Passazh/Passazh-Overview.jpg` и `Passazh/Passazh-Basement.jpg` | Общий план и план подвала |
-| `Passazh/files.json` | Пути и SHA-256 установочных файлов |
-| `Passazh/SHA256SUMS.txt` | SHA-256 остальных 19 файлов в архиве |
+| `BepInEx/` и `SPT_Runtime/` | 17 файлов мода для установки в корень SPT |
+| `Passage/Passage-Overview.jpg` и `Passage/Passage-Basement.jpg` | Общий план и план подвала |
+| `Passage/files.json` | Пути и SHA-256 установочных файлов |
+| `Passage/SHA256SUMS.txt` | SHA-256 остальных 20 файлов в архиве |
 
-Для установки используйте [инструкцию тестера](README.md#установка). Разные запуски Unity и SDK могут менять метки времени и сериализацию данных. Хеши релиза относятся к опубликованным файлам.
+Для установки используйте [инструкцию тестера](README.md#installation). Разные запуски Unity и SDK могут менять метки времени и сериализацию данных. Хеши релиза относятся к опубликованным файлам.
+
+## Проверка меню и загрузки
+
+1. В русской локализации проверьте название «Пассаж» и четыре русских названия выходов из `Server/locale.json`. Для остальных языков `PassazhLoot` подставляет название Passage и английские названия выходов из `Server/base.json`. За выбор языка отвечает `Server/PassageLocales.cs`.
+2. При выборе карты и во время загрузки описание должно показывать `TBD` на любом языке. Кадр с вывеской берётся из `Server/images/passage.png`. В архиве он лежит в `SPT_Runtime/user/mods/CustomMapLoader/maps/passazh/images/passage.png`.
+3. Проверьте, что доступно только одно время начала рейда — 15:28. Выбор времени отключён в `Server/menu.json` параметром `TimeSelection`.
 
 ## Что делает сборщик
 

@@ -1,21 +1,23 @@
-# Passazh
+# Passage
 
-**[Download 0.8.1 Beta](https://github.com/Klidevich/Passazh/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip)** · [Install](#installation) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new)
+**[Download 0.8.1 Beta](https://github.com/Klidevich/Passage/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip)** · [Install](#installation) · [Report a bug](https://github.com/Klidevich/Passage/issues/new)
 
-Passazh is a **150 × 150 m custom map for SPT**. I built it around a real Soviet building.
+Passage is a **150 × 150 m custom map for SPT**. I built it around a real Soviet building.
 
 I left the marked room unlocked for the beta. Tagilla handles access control. He has a **30%** chance of showing up for work.
 
 ## Installation
 
-I’ve only tested Passazh on **SPT 4.1.6** in solo play. Fika is untested. Back up your profile before trying the beta.
+I’ve only tested Passage on **SPT 4.1.6** in solo play. Fika is untested. Back up your profile before trying the beta.
 
 1. Close the game and server. Open the SPT folder that contains `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
 2. Install [TushonkaMappingSDK](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip), client and server. If you already have it, skip this step.
-3. Extract the `BepInEx` and `SPT_Runtime` folders from [Passazh-0.8.1-beta.zip](https://github.com/Klidevich/Passazh/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip) into that same SPT folder. Overwrite the old map files if you’re updating.
-4. Start SPT as usual. The map appears as **Passazh** in the raid menu.
+3. Extract the `BepInEx` and `SPT_Runtime` folders from [the 0.8.1 Beta ZIP](https://github.com/Klidevich/Passage/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip) into that same SPT folder. Overwrite the old map files if you’re updating.
+4. Start SPT as usual. In 0.8.1 Beta, look for **Пассаж** in the raid menu.
 
-The third folder, `Passazh`, contains both maps, the file list and checksums. Keep it wherever you like.
+The third folder contains both plans, the file list and checksums. Keep it wherever you like.
+
+Building 0.8.2 from source? Look for **Passage** in the raid menu, or **Пассаж** if you play in Russian. Raids start at **15:28**.
 
 ## Who else is here?
 
@@ -27,11 +29,11 @@ The third folder, `Passazh`, contains both maps, the file list and checksums. Ke
 
 ### Ground level
 
-[![Passazh site overview showing the B6 spawn, four extracts and stairwells S1–S7](docs/Passazh-Overview.jpg)](docs/Passazh-Overview.jpg)
+[![Passage site overview showing the B6 spawn, four extracts and stairwells S1–S7](docs/Passage-Overview.jpg)](docs/Passage-Overview.jpg)
 
 ### Downstairs
 
-[![Basement plan showing the utility hub, steam tunnel, passages 41–46 and marked room](docs/Passazh-Basement.jpg)](docs/Passazh-Basement.jpg)
+[![Basement plan showing the utility hub, steam tunnel, passages 41–46 and marked room](docs/Passage-Basement.jpg)](docs/Passage-Basement.jpg)
 
 ## Is there any loot?
 
@@ -44,7 +46,7 @@ Six bodies in the basement are searchable. The body bags are scenery.
 ## Something broke?
 
 <details>
-<summary>Passazh is missing from the map list</summary>
+<summary>Passage is missing from the map list</summary>
 
 Check for `SPT_Runtime/user/mods/CustomMapLoader/CustomMapLoader.dll` and the four JSON files under `SPT_Runtime/user/mods/CustomMapLoader/maps/passazh/`. Check the server startup log for `passazh`.
 
@@ -62,13 +64,13 @@ Under `BepInEx/plugins/CustomMapLoader/bundles/maps/`, look for `passazh.bundle`
 <details>
 <summary>How do I uninstall it?</summary>
 
-Close the game and server. Remove only the files listed in `Passazh/files.json` from the ZIP you installed. Other maps may still need the shared CustomMapLoader folders.
+Close the game and server. Open the ZIP you installed and find `files.json` in the folder with the two plans. Remove only the files it lists. Other maps may still need the shared CustomMapLoader folders.
 
 </details>
 
 Please tell me if you get stuck, see shadows disappear on the stairs or lose frames on the roof or in dark rooms. I’m especially interested in your feedback, what to add, fix, change
 
-[Open an issue](https://github.com/Klidevich/Passazh/issues/new) with a screenshot, your map and SPT versions, and the nearest room or stair number. A report like “The railing disappears halfway up S2 when I look back at the club” tells me exactly how to reproduce. For loading problems, include the relevant lines from `BepInEx/LogOutput.log`.
+[Open an issue](https://github.com/Klidevich/Passage/issues/new) with a screenshot, your map and SPT versions, and the nearest room or stair number. A report like “The railing disappears halfway up S2 when I look back at the club” tells me exactly how to reproduce. For loading problems, include the relevant lines from `BepInEx/LogOutput.log`.
 
 ## Credits
 
@@ -77,6 +79,6 @@ Please tell me if you get stuck, see shadows disappear on the stairs or lose fra
 - **[ODT](https://github.com/odt1)** ([Engine Fixes](https://github.com/odt1/SPT-EngineFixes)) — You’re the best, bro!
 - **[Fums](https://github.com/MrFums)** ([Satellite](https://github.com/MrFums/Satellite)) — Thank you for the loot tables! Also you're work inspires me
 
-Passazh is an independent community map for SPT.
+Passage is an independent community map for SPT.
 
-[Build from source](https://github.com/Klidevich/Passazh/blob/main/BUILD.md) · [SDK license](https://github.com/Klidevich/Passazh/blob/main/Data/SDK-LICENSE) · [SHA-256 checksum](https://github.com/Klidevich/Passazh/releases/download/v0.8.1-beta/SHA256SUMS.txt)
+[Build from source](https://github.com/Klidevich/Passage/blob/main/BUILD.md) · [SDK license](https://github.com/Klidevich/Passage/blob/main/Data/SDK-LICENSE) · [SHA-256 checksum](https://github.com/Klidevich/Passage/releases/download/v0.8.1-beta/SHA256SUMS.txt)

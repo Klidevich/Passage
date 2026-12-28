@@ -1,3 +1,4 @@
 {
-  "TimeSelection": true
+  "TimeSelection": false,
+  "Preview": "passage.png"
 }

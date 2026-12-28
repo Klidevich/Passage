@@ -98,7 +98,7 @@ internal static class PassageClimate {
    w.WeatherDebug=local;
   }
   // The game maps cloudiness [-1,1] to [0,1] before the renderer's remap.
-  local.CloudDensity=0f; // medium, 50% on the normalized weather scale
+  local.CloudDensity=-.2f; // Match LowCloud98's broken sky, about 40% on this scale.
   Sky98(w);
   local.WindMagnitude=.15f;
   local.WindDirection=WeatherDebug.Direction.North;
@@ -109,12 +109,25 @@ internal static class PassageClimate {
   local.LightningThunderProbability=0;
   local.Enabled=true;
  }
+ // The SDK starts its sky during deployment. Settle the weather, shadow
+ // direction and clock then, before the first uncovered raid frame.
+ internal static void PrepareDay(Scene scene) {
+  if(started||!attached||!scene.isLoaded)return;
+  var w=WeatherController.Instance;
+  var sky=TOD_Sky.Instance;
+  if(!w||w.gameObject.scene!=scene||!w.isActiveAndEnabled||w.WeatherDebug==null||
+     !sky||sky.gameObject.scene!=scene||!sky.isActiveAndEnabled||!sky.Components)return;
+  started=true;
+  Tick(w);
+  FixedSky100.Align(sky);
+  Log.LogInfo("[Passage] day prepared during deployment frame="+Time.frameCount);
+ }
  internal static void StartTime(GameWorld world) {
   var w=WeatherController.Instance;
-  if(started||!world||(!attached&&!Here(w))) return;
+  if(!world||!attached) return;
   started=true;
-  Apply(w);
   Tick(w);
+  Log.LogInfo("[Passage] raid started frame="+Time.frameCount);
  }
  internal static void Tick(WeatherController w) {
   if(!started||!Here(w))return;
@@ -131,14 +144,14 @@ internal static class PassageClimate {
     since=DateTime.UtcNow;
     initialized=false;
   }
-  // Day Factory holds the solar cycle at 15.4719448 hours. Do not pause
-  // Unity or the session timer, only this location's astronomical clock.
-  var afternoon=initialTime.Date.AddHours(15).AddMinutes(28).AddSeconds(19);
+  // Use the very same time as the single slot in the map selection panel.
+  // Do not change the raid timer or Unity's time scale.
+  var afternoon=initialTime.Date+PassageTime.Day.TimeOfDay;
   if(!initialized || clock.TimeFactorMod!=0f || clock.Calculate()!=afternoon){
     clock.TimeFactorMod=0f;
     clock.Reset(afternoon);
     initialized=true;
-    Log.LogInfo("[Passage100] static day 15:28:19 weather=dry");
+    Log.LogInfo("[Passage100] static day "+afternoon.ToString("HH:mm:ss")+" weather=dry");
   }
   if(Time.realtimeSinceStartup>=reportAt) {
     reportAt=Time.realtimeSinceStartup+12f;

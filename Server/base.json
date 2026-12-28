@@ -385,7 +385,7 @@
   "BotStart": 4,
   "BotStartPlayer": 10,
   "BotStop": 3300,
-  "Description": "Former industrial kitchen and shopping arcade.",
+  "Description": "TBD",
   "DisabledForScav": true,
   "DisabledScavExits": "",
   "EnableCoop": true,
@@ -546,7 +546,7 @@
   "MinMaxBots": [],
   "MinPlayerLvlAccessKeys": 0,
   "MinPlayers": 1,
-  "Name": "Пассаж",
+  "Name": "Passage",
   "NewSpawn": false,
   "NewSpawnForPlayers": true,
   "NonWaveGroupScenario": {

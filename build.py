@@ -1,4 +1,4 @@
-"""Build the Passazh beta using a clean copy of Tushonka Mapping SDK. Does not install into SPT."""
+"""Build Passage using a clean copy of Tushonka Mapping SDK. Does not install into SPT."""
 from pathlib import Path
 import argparse, gzip, hashlib, json, math, os, shutil, subprocess, sys, zipfile
 
@@ -8,8 +8,8 @@ PRJ = TEMP / "Unity"
 DIST = ROOT / "dist"
 SDK_COMMIT = "033b527ba28908ae962da89d72622154215090f1"
 UNITY = "2022.3.43f1"
-VERSION = "0.8.1-beta"
-PREFIX = "Passazh-" + VERSION
+VERSION = "0.8.2"
+PREFIX = "Passage-" + VERSION
 SDK_FILES = ("Audio", "Files", "Index", "Models", "Scripts", "TypeTrees")
 PLUGIN_FILES = ("anchors63.tsv", "placement.json", "requests.txt", "scene-links.tsv",
                 "SDK-LICENSE", "surface63.tsv", "wet63.tsv")
@@ -212,6 +212,11 @@ def package():
     server = "SPT_Runtime/user/mods/CustomMapLoader/maps/passazh/"
     for name in ("base.json", "locale.json", "menu.json"):
         files[server + name] = ROOT / "Server" / name
+    menu = read(ROOT / "Server/menu.json")
+    require(menu["TimeSelection"] is False, "Passage only supports the 15:28 raid")
+    preview = menu["Preview"]
+    require(preview == Path(preview).name and preview.endswith(".png"), "Invalid preview filename")
+    files[server + "images/" + preview] = ROOT / "Server/images" / preview
     files[server + "sdk_export.json"] = TEMP / "sdk_export.json"
     files["SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll"] = ROOT / "Server/bin/Release/net10.0/PassazhLoot.dll"
     for name in BUNDLES:
@@ -220,18 +225,18 @@ def package():
     files[plugin + "Passage.Runtime.dll"] = ROOT / "Runtime/bin/Release/netstandard2.1/Passage.Runtime.dll"
     for name in PLUGIN_FILES:
         files[plugin + name] = ROOT / "Data" / name
-    require(len(files) == 16 and all(f.is_file() and f.stat().st_size for f in files.values()),
+    require(len(files) == 17 and all(f.is_file() and f.stat().st_size for f in files.values()),
             "Missing build outputs")
     # Keep the installation manifest limited to the files installed in SPT.
     manifest = TEMP / "files.json"
     write_json(manifest, {name: sha(file) for name, file in sorted(files.items())})
-    files["Passazh/files.json"] = manifest
-    for plan in ("Passazh-Overview.jpg", "Passazh-Basement.jpg"):
-        files["Passazh/" + plan] = ROOT / "docs" / plan
+    files["Passage/files.json"] = manifest
+    for plan in ("Passage-Overview.jpg", "Passage-Basement.jpg"):
+        files["Passage/" + plan] = ROOT / "docs" / plan
     sums = TEMP / "SHA256SUMS.txt"
     sums.write_text("".join(f"{sha(file)}  {name}\n" for name, file in sorted(files.items())),
                     encoding="ascii", newline="\n")
-    files["Passazh/SHA256SUMS.txt"] = sums
+    files["Passage/SHA256SUMS.txt"] = sums
     DIST.mkdir(exist_ok=True)
     package = DIST / (PREFIX + ".zip")
     require(not package.exists(), "Move the existing ZIP before packaging again")

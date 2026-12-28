@@ -63,19 +63,34 @@ Shader "Passage/LowCloud98" {
     float strength=1.-smoothstep(.42,1.2,length(fwidth(detail)));
     float ripples=(fog98(detail)+.55*fog98(stretch98(detail))-.775)*strength;
     float mass=base+.093*ripples;
-    float cover=smoothstep(.317,.531,mass+.06574);
+    // Broken cloud for the fixed 15:28 sun. Let the same density field
+    // attenuate the disc, without cutting an artificial opening around it.
+    float cover=smoothstep(.451,.649,mass);
     float high=saturate(.6+1.27*(base-upwind)+.16*ripples);
     float falloff=smoothstep(.015,.245,height);
-    float3 stratus=lerp(float3(.278,.315,.354),float3(.655,.67,.67),saturate(high+.39-1.03*mass));
-    float3 blue=lerp(float3(.477,.576,.652),float3(.33,.435,.558),smoothstep(.08,.81,height));
-    float3 sky=lerp(lerp(blue,float3(.472,.511,.543),.6916),stratus,cover);
-    sky+=pow(saturate(dot(dir,_CloudLight98.xyz)),9.)*(.067-.056*cover);
+    float3 stratus=lerp(float3(.326,.361,.397),float3(.692,.707,.71),saturate(high+.54-mass));
+    float3 blue=lerp(float3(.477,.576,.652),float3(.283,.399,.536),smoothstep(.08,.81,height));
+    float3 sky=lerp(lerp(blue,float3(.472,.511,.543),.23),stratus,cover);
+    float3 sunDir=_CloudLight98.xyz;
+    sky+=pow(saturate(dot(dir,sunDir)),9.)*(.035-.027*cover);
     float3 horizon=lerp(float3(.284,.312,.329),float3(.547,.578,.602),
                        smoothstep(-.215,.018,dir.y));
     sky=lerp(horizon,sky,falloff);
     // EFT exposes the sky well above diffuse white for this cloudy sky.
     // Keep the fill in linear camera range before its tonemapper.
     sky=pow(max(.0001,sky),1.43)*.49;
+    // This pass replaces the entire native sky, including its sun. Resolve
+    // the disc here using the same direction as the directional shadow map.
+    // Chord length is stable near the centre, also in a magnified view.
+    float angle=length(dir-sunDir);
+    float pixel=max(.00001,.5*fwidth(angle));
+    float radius=.0054;
+    float disc=1.-smoothstep(radius-pixel,radius+pixel,angle);
+    float transmission=1.-smoothstep(.43,.75,mass);
+    float glow=.099/(1.+2100.*angle*angle)+.034/(1.+70.*angle*angle);
+    float daylight=smoothstep(.002,.045,sunDir.y)*falloff;
+    float3 tint=lerp(float3(1.,.86,.68),float3(1.,.949,.87),saturate(cover));
+    sky+=tint*daylight*(disc*(.31+2.55*transmission)+glow*(.34+.81*transmission));
     return half4(sky,saturate(_PassazhSky));
    }
    ENDCG

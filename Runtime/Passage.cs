@@ -60,7 +60,7 @@ internal static partial class LocalLibrary {
   CloseStockArchives();
  }
 }
-[BepInPlugin("local.passage.runtime","Passage Runtime","0.8.1")]
+[BepInPlugin("local.passage.runtime","Passage Runtime","0.8.2")]
 public sealed class PassagePlugin:BaseUnityPlugin {
  readonly HarmonyLib.Harmony climate=new HarmonyLib.Harmony("local.passage.runtime.climate92");
  int attached=-1;
@@ -68,11 +68,12 @@ public sealed class PassagePlugin:BaseUnityPlugin {
  public static float SurfaceScale92=.415f, CellarScale92=.222f, FillScale92=1f;
  static readonly int Response92=Shader.PropertyToID("_PassazhResponse92");
  void Awake(){
-  climate.CreateClassProcessor(typeof(PassageExitNames)).Patch();
   climate.CreateClassProcessor(typeof(PassageDoorways128.Binding)).Patch();
   climate.CreateClassProcessor(typeof(PassageClimate.Season)).Patch();
   climate.CreateClassProcessor(typeof(PassageClimate.Clock)).Patch();
   climate.CreateClassProcessor(typeof(FixedSky100)).Patch();
+  climate.CreateClassProcessor(typeof(PassageTime.Selection)).Patch();
+  climate.CreateClassProcessor(typeof(PassageTime.Conditions)).Patch();
   PassageClimate.Awake(climate,Logger);
   SceneManager.sceneLoaded+=Loaded;SceneManager.sceneUnloaded+=Unloaded;
   Logger.LogInfo("Passazh ready");

@@ -19,16 +19,16 @@ namespace PassazhLoot;
 public record ModMetadata : IModMetadata
 {
     public string ModGuid { get; init; } = "local.passazh.loot";
-    public string Name { get; init; } = "Passazh Loot";
+    public string Name { get; init; } = "Passage Loot";
     public string Author { get; init; } = "Klidevich";
     public List<string>? Contributors { get; init; }
-    public Version Version { get; init; } = new("0.8.1-beta");
+    public Version Version { get; init; } = new("0.8.2");
     public Range SptVersion { get; init; } = new("~4.1.6");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
     public Dictionary<string, Range>? ModDependencies { get; init; } =
         new() { ["com.mizmii.custommaploader"] = new("~1.9.3") };
-    public string? Url { get; init; } = "https://github.com/Klidevich/Passazh";
+    public string? Url { get; init; } = "https://github.com/Klidevich/Passage";
     public string License { get; init; } = "NOASSERTION";
 }
 
@@ -62,9 +62,9 @@ public sealed class PassazhKey(CustomItemService items, ItemFilterService filter
             {
                 ["en"] = new LocaleDetails
                 {
-                    Name = "Passazh marked room key",
-                    ShortName = "Passazh mrk.",
-                    Description = "A key to the marked room in the basement of Passazh. The door is currently unlocked."
+                    Name = "Passage marked room key",
+                    ShortName = "Passage mrk.",
+                    Description = "A key to the marked room in the basement of Passage. The door is currently unlocked."
                 },
                 ["ru"] = new LocaleDetails
                 {
