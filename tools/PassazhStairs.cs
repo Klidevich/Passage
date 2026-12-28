@@ -293,7 +293,8 @@ internal sealed class PassazhStairs
         V axis=axes[i],side=V.Cross(axis,Up);
         V At(float s,float v,float h)=>origins[i]+axis*s+side*v+h*Up;
         // The cellar still descends from the hall, with the opposite half closed.
-        Guard(At(-.02f,.02f,0),At(-.02f,1.69f,0),true);
+        // The cellar post on L2 begins at -56 mm. Seat the return 8 mm into it.
+        Guard(At(-.02f,i==1?-.064f:.02f,0),At(-.02f,1.69f,0),true);
         Guard(At(5.70f,0,0),At(5.70f,1.69f,0),true);
         Guard(At(5.70f,0,0),At(Front,0,0),true);
         foreach(float sign in new[]{-1f,1f}){
@@ -312,7 +313,8 @@ internal sealed class PassazhStairs
             V finish=At(Front,0,top+(continues?2.35f/28:0f));
             Cheek(start,turn,y-.15f,mid-rise-.165f);
             Cheek(turn,finish,mid-.15f,top-rise-.165f);
-            Turn(turn,-axis,mid-.19f);
+            // Both L2 half-landings have their soffit at mid - 190 mm.
+            Turn(turn,-axis,mid-(i==1?.178f:.19f));
             Turn(finish,axis,top-.16f);
             // Outer slope, half-landing and floor edge have separate guards.
             if(first)Guard(At(5.70f,-1.606f,1.14f),At(l,-1.606f,mid),false);

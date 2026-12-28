@@ -50,6 +50,6 @@ public static class PassazhBuild
         if (!TarkovMapBuilder.Build(def)) throw new InvalidOperationException("SDK build failed.");
         PassazhAcousticGraph.VerifyBake();
         PassazhSearch.VerifyExport(def.OutputFolder);
-        Debug.Log("PASSAZH 0.8.0-beta BUILT");
+        Debug.Log("PASSAZH 0.8.1-beta BUILT");
     }
 }

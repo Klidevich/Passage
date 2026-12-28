@@ -8,7 +8,7 @@ internal static partial class LocalLibrary {
  sealed partial class LocalSet09 {
   // One sparse print per floor, in metres. Only the pixels under a brush
   // are visited. The paint is deterministic without consuming Unity RNG.
-  sealed class ScuffMask {
+  sealed partial class ScuffMask {
    public readonly int width,height;
    public readonly Color32[] pixels;
    readonly System.Random rng;
@@ -195,15 +195,17 @@ internal static partial class LocalLibrary {
 
   void ServiceTracks(Transform root){
    var host=Node("Следы на бетонном полу",root).transform;
-   void Paint(ScuffMask brush,string label,TrackV center,TrackV horizontal,TrackV vertical){
+   void Paint(ScuffMask brush,string label,TrackV center,TrackV horizontal,TrackV vertical,float cut=.145f){
     var tex=Temp(new Texture2D(brush.width,brush.height,TextureFormat.RGBA32,true,false));
     tex.name=label;tex.wrapMode=TextureWrapMode.Clamp;tex.anisoLevel=4;
     tex.SetPixels32(brush.pixels);tex.Apply(true,true);
     var m=Temp(new Material(Lookup("Passage/Local09")){name=label,mainTexture=tex});
-    m.DisableKeyword("PASSAGE_RIGID102");m.SetFloat("_Cut",.145f);m.SetFloat("_Wet",.07f);
+    m.DisableKeyword("PASSAGE_RIGID102");m.SetFloat("_Cut",cut);m.SetFloat("_Wet",.07f);
     TrackV first=center-vertical*(brush.Height*.5f);
     PrintOn(host,label,new Island(m),brush.Width,brush.Height,vertical,p=>first+horizontal*p);
    }
+   EntryWear132((mask,label,at,u,v)=>Paint(mask,label,at,u,v));
+   Patina133(host);
    // An interrupted sweep under the rail, heel prints on the service run
    // and a short drag from the trolley each have a separate painting.
    void Trail(int seed,float x,float z,float heading,float width,float depth,int streaks,int steps){
@@ -223,7 +225,6 @@ internal static partial class LocalLibrary {
    Trail(932,21.64f,11.86f,-88,1.57f,3.14f,8,2);
    Trail(112,8.42f,11.178f,83,1.62f,4.4f,19,8);
    Trail(693,-14.51f,30.68f,178,1.57f,3.29f,9,5);
-   Trail(588,-32.84f,-.41f,81,1.75f,2.63f,15,4);
    Trail(129,-13.553f,-24.459f,-86,1.51f,2.78f,5,5);
    Trail(325,40.93f,11.36f,-84,1.78f,3.39f,13,6);
    Trail(444,18.41f,2.04f,6,1.41f,2.88f,7,5);
@@ -248,15 +249,11 @@ internal static partial class LocalLibrary {
    Trace(6,-18.48f,29.69f,-136,0,.68f);
    Trace(7,-10.65f,35.32f,-171,1,1.43f,3.47f);
    Trace(8,-11.95f,26.67f,24,4,.83f);
-   Trace(9,-11.61f,19.51f,-27,3,1.52f,3.23f);
-   Trace(10,-11.63f,3.16f,-81,1,1.53f,3.12f);
-   Trace(110,-18.29f,6.33f,-103,3,1.14f);
-   Trace(210,-18.07f,1.82f,58,4,.93f);
-   Trace(310,-15.34f,7.25f,11,2,.78f,4.52f);
-   Trace(410,-20.71f,5.29f,127,0,1.32f);
-   Trace(510,-9.21f,4.56f,-155,2,.63f);
-   Trace(610,-12.157f,7.093f,182,1,1.15f,2.36f);
-   Trace(710,-19.118f,3.611f,52,3,1.29f,2.9f);
+   // The smaller contact patch at W81_09_024 is handled by Patina133.
+   // Keep the doorway, walk between groups and bedding clear. The apron
+   // under the operating table is Trail 811, ordered before this pass.
+   Trace(10,-11.38f,3.32f,-75,1,1.18f,2.12f);
+   Trace(710,-19.23f,3.63f,127,3,1.02f,2.24f);
    Trace(12,.936f,15.96f,-116,3,1.39f,3.11f);
    Trace(13,11.83f,16.37f,-141,1,.59f);
    Trace(14,17.41f,15.74f,151,2,.88f);
@@ -267,7 +264,7 @@ internal static partial class LocalLibrary {
    Trace(19,-5.24f,6.94f,61,3,1.24f,2.98f);
    Trace(20,7.44f,6.63f,-54,0,.9f);
    Trace(21,13.07f,6.78f,-29,4,1.18f);
-   Trace(121,14.81f,7.72f,89,1,.91f,3.12f);
+   // Leave the worn centre of the passage clear of the old full-width smear.
    Trace(22,19.23f,7.12f,-121,3,1.22f);
    Trace(23,22.94f,6.49f,18,0,1.07f);
    Trace(24,30.77f,6.92f,17,2,.87f,2.84f);
@@ -282,16 +279,14 @@ internal static partial class LocalLibrary {
    Trace(32,-46.11f,-3.04f,109,3,1.27f,2.81f);
    Trace(33,-27.21f,-22.67f,84,2,.79f);
    Trace(34,-24.52f,-27.53f,-66,0,.96f);
-   Trace(35,-20.54f,-23.28f,169,4,1.06f);
+   // One broken, washed contact at the threshold. No confirmed drain.
    Trace(36,-20.67f,-29.22f,-26,1,1.04f);
    Trace(37,-5.68f,-21.92f,-98,2,.68f,2.55f);
    Trace(38,-3.18f,-25.58f,58,4,.87f);
    Trace(39,-6.11f,-27.42f,-113,1,.91f);
    Trace(40,5.14f,-19.74f,28,3,1.34f,2.67f);
-   Trace(41,-37.4f,-1.98f,74,1,1.21f,3.19f);
    Trace(42,-19.98f,-11.99f,33,4,.81f);
    Trace(43,-7.76f,-2.85f,138,3,1.03f,2.87f);
-   Trace(44,-16.23f,-24.29f,90,2,.71f,2.78f);
    Trace(45,10.06f,-13.21f,56,1,1.32f,3.34f);
    Trace(46,17.86f,32.74f,72,3,1.16f,2.87f);
    Trace(146,9.12f,33.47f,-116,0,1.17f);
@@ -305,29 +300,41 @@ internal static partial class LocalLibrary {
    Stains(120,-13.635f,-1.28f,30.184f,TrackV.forward);
    Stains(751,7.72f,-1.782f,10.334f,TrackV.left);
    Stains(623,17.1f,-1.47f,31.799f,TrackV.left);
-   var print=new ScuffMask(1024,1024,27081);
-   print.Spill(.354f,-.15f,.483f,.346f);
-   print.Drag(.14f,-.26f,-.58f,1.31f,1.83f,9);
-   print.Drag(-.35f,.04f,-.82f,.91f,1.42f,5);
-   print.Drops(.25f,-.37f,1.36f,.69f,163);
-   print.Drops(-.86f,.48f,.53f,.44f,61);
-   for(int i=0;i<7;i++){
-    int sign=i%2==0?1:-1;
-    print.Boot(-1.61f+.49f*i,.91f-.315f*i+.121f*sign,print.Range(-2.31f,-1.96f),sign,
-       print.Range(.55f,.89f),i==3||i==4);
+   var print=new ScuffMask(640,384,27081);
+   print.Skid132();
+   // A narrow drag turns twice around the cleared bed corner. Overlap
+   // only the faint tips and keep the three surfaces at distinct heights.
+   void Skid(ScuffMask brush,float x,float z,float y,float angle){
+    var rot=Quaternion.Euler(0,angle,0);
+    Paint(brush,"Узел · след тяжёлого ящика",new TrackV(x,y,z),rot*TrackV.right,rot*TrackV.forward,.21f);
    }
-   print.Boot(.33f,.21f,1.31f,-1,.54f,false);
-   print.Boot(.85f,.47f,1.96f,1,.71f,false);
-   Paint(print,"Узел связи · следы",new TrackV(-17.72f,-2.5958f,2.38f),TrackV.right,TrackV.forward);
+   Skid(print,-13.93f,2.51f,-2.596f,16);
+   var bend=new ScuffMask(600,288,27082);
+   bend.Skid132();
+   Skid(bend,-16.18f,2.711f,-2.594f,-7);
+   var end=new ScuffMask(658,292,27083);
+   end.Skid132();
+   Skid(end,-18.396f,3.201f,-2.591f,27);
+   var dust=new ScuffMask(600,192,13222);
+   dust.BrickDust132();
+   Paint(dust,"Пролом · осыпь",new TrackV(15,-2.595f,8.429f),TrackV.right,TrackV.forward,.245f);
+   var dust2=new ScuffMask(576,198,13221);
+   dust2.BrickDust132();
+   Paint(dust2,"Пролом · раствор",new TrackV(15,-2.595f,6.955f),TrackV.left,TrackV.back,.238f);
    var lane=new ScuffMask(576,1280,30891);
-   lane.Spill(.579f,.593f,.356f,.384f);
-   lane.Drag(.34f,.27f,1.603f,1.02f,2.13f,12);
-   lane.Drag(.28f,-.35f,1.37f,1.67f,1.04f,6);
-   lane.Drag(.74f,.79f,-.63f,.41f,2.2f,5);
-   lane.Drops(.63f,.67f,.55f,.53f,137);lane.Drops(.19f,-.18f,.76f,1.38f,181);
+   lane.Spill(.581f,.032f,.337f,.318f);
+   lane.Drag(.447f,-.243f,-1.817f,.84f,1.07f,10);
+   lane.Drops(.59f,-.086f,.411f,.529f,99);
+   // The archive is south, in the direction of decreasing Z. The
+   // missing drop between clusters keeps the movement directional.
+   for(int i=0;i<9;i++){
+    if(i==3||i==6)continue;
+    float z=-.49f-.19f*i;
+    lane.Drops(.425f-.035f*i+lane.Range(-.06f,.06f),z,.081f,.094f,10-i);
+   }
    for(int j=0;j<9;j++){
     int sign=j%2==0?-1:1;
-    float x=-.13f+.21f*Mathf.Sin(.71f*j)+sign*.107f;
+    float x=-.39f+.17f*Mathf.Sin(.71f*j)+sign*.107f;
     lane.Boot(x,2.19f-.546f*j,lane.Range(2.94f,3.54f),sign,lane.Range(.54f,.95f),j==3||j==5);
    }
    lane.Boot(-.61f,-.63f,-.494f,1,.77f,false);

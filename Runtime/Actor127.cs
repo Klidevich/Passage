@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using EquipmentSlot=EFT.InventoryLogic.EquipmentSlot;
 
-// The opaque weapon shaders read two packed specular controls even when
+// The opaque weapon shaders read packed surface controls even when
 // _SpecColor is dark. Keep original values per material slot, including any
 // property block supplied by the game. Never modify a shared material.
 internal sealed class WeaponReflections {
@@ -22,13 +22,20 @@ internal sealed class WeaponReflections {
   if(hasSpec)spec=block.HasVector(Spec)?block.GetVector(Spec):m.GetVector(Spec);
   if(hasDefaults)defaults=block.HasVector(Defaults)?block.GetVector(Defaults):m.GetVector(Defaults);
  }
- internal void Apply(MaterialPropertyBlock block,float exposure){
+ internal void Apply(MaterialPropertyBlock block,float exposure,float diffuse){
   float strength=Mathf.Max(0,exposure-.09f)*.16f;
   // Some attachments are authored above unity. Keep lower material
   // values but give every weapon the same exposure-dependent ceiling.
   Vector4 Scale(Vector4 v)=>new Vector4(Mathf.Clamp01(v.x)*strength,Mathf.Clamp01(v.y)*strength,v.z,v.w);
   if(hasSpec)block.SetVector(Spec,Scale(spec));
-  if(hasDefaults)block.SetVector(Defaults,Scale(defaults));
+  if(hasDefaults){
+   // The daylight response disappeared when _DefVals.x was clamped
+   // like a glint. Keep the existing limit on Y and preserve authored ZW.
+   var value=Scale(defaults);
+   float lit=Mathf.Sqrt(Mathf.InverseLerp(.054f,.54f,diffuse));
+   value.x=Mathf.Clamp01(defaults.x)*Mathf.Lerp(strength,.92f,lit);
+   block.SetVector(Defaults,value);
+  }
  }
 }
 
@@ -109,8 +116,8 @@ internal sealed class RaidActors127 {
         }
         foreach(var p in expired)others.Remove(p);
         expired.Clear();
-        if(observer&&observer.HealthController?.IsAlive==true)
-            local.Update(observer,cam.transform.position-Vector3.up*.21f,lamps,false);
+  if(observer&&observer.HealthController?.IsAlive==true)
+   local.Update(observer,cam.transform.position-Vector3.up*.21f,lamps,false,view:cam.transform);
         else local.Restore();
         foreach(var pair in tracked){
             var p=pair.Key;
@@ -145,6 +152,8 @@ internal sealed class Actor127 {
  readonly List<Renderer> stale=new List<Renderer>();
  float nextScan,nextSample,current=-1,target=1;
  Vector3 upperLight,lowerLight,targetUpper,targetLower;
+ Vector3 faceLight,targetFace,footLight,targetFoot;
+ Vector3 bounce,targetBounce,heldLight,targetHeld;
  readonly HashSet<Light> fills;
  internal Actor127(HashSet<Light> fills=null){this.fills=fills;}
  bool wasOutside;
@@ -155,7 +164,7 @@ internal sealed class Actor127 {
   internal Material mat;
   internal int generation;
   internal float applied=-1;
-  internal float upperWeight;
+  internal float bodyHeight;
   internal Vector3 appliedColour;
   internal MaterialPropertyBlock before=new MaterialPropertyBlock(), active=new MaterialPropertyBlock();
   internal readonly List<(string,Color)> tints=new List<(string,Color)>();
@@ -185,7 +194,7 @@ internal sealed class Actor127 {
     active.SetColor(id,new Color(c.r*rgb.x,c.g*rgb.y,c.b*rgb.z,c.a));
    }
    foreach(var (id,f) in levels)active.SetFloat(id,f*scale);
-   spec?.Apply(active,scale);
+   spec?.Apply(active,scale,Mathf.Max(diffuse.x,Mathf.Max(diffuse.y,diffuse.z)));
    r.SetPropertyBlock(active,index);
   }
   internal void Restore(Renderer r,int index){
@@ -199,6 +208,8 @@ internal sealed class Actor127 {
   foreach(var pair in slots)pair.Value.Restore(pair.Key.Item1,pair.Key.Item2);
   slots.Clear();held=null;current=-1;
   upperLight=lowerLight=targetUpper=targetLower=Vector3.zero;
+  faceLight=footLight=targetFace=targetFoot=Vector3.zero;
+  bounce=targetBounce=heldLight=targetHeld=Vector3.zero;
   nextScan=nextSample=0;
  }
  static void RestoreProbes(Renderer r,(LightProbeUsage,ReflectionProbeUsage) saved){
@@ -229,9 +240,8 @@ internal sealed class Actor127 {
    var node=r.transform;
    bool part=(firearm&&item&&node.IsChildOf(item))||(primary&&node.IsChildOf(primary))
       ||(sling&&node.IsChildOf(sling))||(holster&&node.IsChildOf(holster));
-   // Evaluate once per mesh at gear refresh. Adjacent clothing layers
-   // interpolate between the same two samples even in a crouch.
-   float weight=remote&&!part?Mathf.InverseLerp(.36f,.91f,(r.bounds.center.y-ground)/height):0;
+   // Relative to the rib cage, including when crouched.
+   float weight=remote&&!part?(r.bounds.center.y-ground)/height:0;
    r.GetSharedMaterials(mats);
    for(int i=0;i<mats.Count;i++){
     var m=mats[i];
@@ -246,7 +256,7 @@ internal sealed class Actor127 {
      if(!gun&&slot.tints.Count==0&&slot.levels.Count==0)continue;
      slots[(r,i)]=slot;
     }
-    slot.upperWeight=weight;
+    slot.bodyHeight=weight;
     slot.generation=stamp;
     activeRenderers.Add(r);
     if(!probes.ContainsKey(r))probes.Add(r,(r.lightProbeUsage,r.reflectionProbeUsage));
@@ -301,7 +311,7 @@ internal sealed class Actor127 {
   return (amount*tint-Vector3.one*Mathf.Min(inside-ambient,amount))*(1f-sky);
  }
  float Exposure(Vector3 p,IReadOnlyList<Light> lamps,bool outside,EFT.Player subject,out Vector3 top,out Vector3 bottom){
-  top=bottom=Vector3.zero;
+  targetFace=targetFoot=top=bottom=Vector3.zero;
   // Sample a body-width patch. A seam between two slabs must not expose
   // both hands to full sunlight, nor should a thin railing black them out.
   float Visibility(Vector3 direction,float range){
@@ -309,13 +319,11 @@ internal sealed class Actor127 {
    foreach(var delta in Footprint128)if(Open(p+delta,direction,range))v+=.16f;
    return Mathf.Clamp01(v);
   }
-  float sky=Visibility(Vector3.up,24f),sun=Visibility(FixedSky100.Direction,68f);
+  float sky=Visibility(Vector3.up,24f),sun=Visibility(FixedSky100.Direction,68f)*Bounce129.Beam;
   // An open sky does not guarantee direct sun at the body. Attenuate only
   // the bot's materials, never add light to the environment.
   if(outside)return Mathf.Lerp(.36f,.51f,sky)+.11f*sun;
   if(sky>.99f)return .34f+.17f*sun;
-  // Only remote bodies get a second response. Keep the existing chest
-  // exposure for the player's hands and for all weapon material slots.
   bool body=subject!=null;
   Vector3 head=p,hips=p,knee=p,ankle=p;
   if(body){
@@ -327,7 +335,7 @@ internal sealed class Actor127 {
    ankle=Vector3.Lerp(root,hips,.17f);
   }
   float light=0;
-  Vector3 high=Vector3.zero,low=Vector3.zero;
+  Vector3 high=Vector3.zero,low=Vector3.zero,face=Vector3.zero,foot=Vector3.zero;
   bool linear=body&&GraphicsSettings.lightsUseLinearIntensity;
   for(int i=0;i<lamps.Count;i++){
    var l=lamps[i];
@@ -347,14 +355,17 @@ internal sealed class Actor127 {
     // Test the cone and cover separately at each height. Accumulate all
     // colours before saturating, so the first bright lamp cannot win.
     float waist=At(hips);
-    float above=Mathf.Max(chest,Mathf.Max(.64f*At(head),.44f*waist));
-    float below=Mathf.Max(.78f*waist,Mathf.Max(.86f*At(knee),.62f*At(ankle)));
-    if(above>0||below>0){
+    float brow=At(head),shin=At(knee),shoe=At(ankle);
+    float above=Mathf.Max(chest,.32f*waist);
+    float below=Mathf.Max(.68f*waist,.86f*shin);
+    if(above>0||below>0||brow>0||shoe>0){
      var c=l.color;
      if(linear)c=c.linear;
      var rgb=new Vector3(c.r,c.g,c.b);
      high+=rgb*above;
      low+=rgb*below;
+     face+=rgb*brow;
+     foot+=rgb*shoe;
     }
    }
    if(!body&&light>=1.2f)break;
@@ -364,13 +375,53 @@ internal sealed class Actor127 {
   float inside=ambient+Mathf.Lerp(.108f,.18f,upper)*Mathf.Clamp01(light/1.2f);
   if(body){
    float cap=Mathf.Lerp(.34f,.264f,upper);
-   top=Response(high,ambient,inside,cap,sky,linear);
-   bottom=Response(low,ambient,inside,cap,sky,linear);
+   // Remove the chest contribution from parts in full shadow.
+   Vector3 Local(Vector3 flux){
+    float peak=Mathf.Max(flux.x,Mathf.Max(flux.y,flux.z));
+    float ramp=Mathf.InverseLerp(.015f,.16f,peak);
+    return Vector3.Lerp(Vector3.one*((ambient-inside)*(1f-sky)),
+                        Response(flux,ambient,inside,cap,sky,linear),ramp);
+   }
+   top=Local(high);bottom=Local(low);targetFace=Local(face);targetFoot=Local(foot);
   }
   return Mathf.Lerp(inside,.34f,sky)+sun*Mathf.Lerp(.23f,.17f,sky);
  }
  static readonly Vector3[] Footprint128={Vector3.right*.19f,Vector3.left*.19f,Vector3.forward*.14f,Vector3.back*.14f};
- internal void Update(EFT.Player player,Vector3 sample,IReadOnlyList<Light> lamps,bool remote,bool outside=false){
+ // Convert the shared irradiance into a small diffuse-only response for
+ // stock materials. Never drive the packed specular controls with GI.
+ static Vector3 ReturnLight(Vector3 p){
+  var f=Bounce129.Irradiance(p);
+  var rgb=new Vector3(f.r+.40f*f.a,f.g+.52f*f.a,f.b+.68f*f.a);
+  return rgb*(.48f/(1f+2f*Mathf.Max(rgb.x,Mathf.Max(rgb.y,rgb.z))));
+ }
+ Vector3 HeldLight(Vector3 p,Transform view,IReadOnlyList<Light> lamps){
+  // Sample the handguard and retain the rear sample if pressed against
+  // cover. The camera itself can still be in the shadow of a door jamb.
+  var offset=view.forward*.44f+view.right*.10f;
+  var front=Open(p,offset.normalized,offset.magnitude)?p+offset:p;
+  var reflected=Vector3.Lerp(targetBounce,ReturnLight(front),.65f);
+  float sky=Open(front,Vector3.up,24f)?1f:0f;
+  float beam=Open(front,FixedSky100.Direction,68f)?Bounce129.Beam:0f;
+  float rear=Mathf.InverseLerp(.084f,.51f,target);
+  var direct=new Vector3(.94f,.98f,1f)*(.23f*sky)+new Vector3(1f,.91f,.80f)*(.12f*beam);
+  // Prefer existing direct-light shading. Lift the diffuse response only
+  // where incident energy exists, including warm and cool practicals.
+  var rgb=Vector3.zero;
+  for(int i=0;i<lamps.Count;i++){
+   var l=lamps[i];
+   if(!l||!l.isActiveAndEnabled||l.intensity<=0||(l.type!=LightType.Spot&&l.type!=LightType.Point))continue;
+   var d=l.transform.position;
+   if((d-front).sqrMagnitude>l.range*l.range)continue;
+   bool spot=l.type==LightType.Spot;
+   float at=Incident(front,d,l.range,l.intensity,spot?l.transform.forward:Vector3.zero,
+    spot?Mathf.Cos(l.spotAngle*Mathf.Deg2Rad*.5f):-1f);
+   var c=l.color;
+   rgb+=new Vector3(c.r,c.g,c.b)*at;
+  }
+  rgb*=.32f/(1f+Mathf.Max(rgb.x,Mathf.Max(rgb.y,rgb.z)));
+  return Vector3.Min(Vector3.one,Vector3.one*(target+.12f*rear)+direct+rgb+reflected*1.65f);
+ }
+ internal void Update(EFT.Player player,Vector3 sample,IReadOnlyList<Light> lamps,bool remote,bool outside=false,Transform view=null){
   var root=((Component)player).transform;
   if(!root){if(slots.Count!=0||probes.Count!=0)Restore();return;}
   // Drop flags the controller as destroyed before HideWeapon finishes.
@@ -383,10 +434,13 @@ internal sealed class Actor127 {
   if(now>=nextScan||item!=held){Scan(player,root,item,remote,gun!=null);nextScan=now+(remote?.5f:.25f);}
   if(now>=nextSample||outside!=wasOutside){
    target=Exposure(sample,lamps,outside,remote?player:null,out targetUpper,out targetLower);
+   targetBounce=ReturnLight(sample);
+   targetHeld=!remote&&gun!=null&&view?HeldLight(sample,view,lamps):Vector3.zero;
+   if(current<0||outside!=wasOutside){bounce=targetBounce;heldLight=targetHeld;}
    // Entry used to initialise a fresh actor. Do not carry daylight into
    // an unlit room while the normal exposure smoothing catches up.
    if(wasOutside&&!outside)current=target;
-   if(current<0||outside!=wasOutside){upperLight=targetUpper;lowerLight=targetLower;}
+   if(current<0||outside!=wasOutside){upperLight=targetUpper;lowerLight=targetLower;faceLight=targetFace;footLight=targetFoot;}
    wasOutside=outside;
    nextSample=now+(remote?.16f:.055f);
   }
@@ -394,12 +448,21 @@ internal sealed class Actor127 {
   current=current<0?target:Mathf.Lerp(current,target,blend);
   upperLight=Vector3.Lerp(upperLight,targetUpper,blend);
   lowerLight=Vector3.Lerp(lowerLight,targetLower,blend);
-  var baseColour=Vector3.one*current;
+  faceLight=Vector3.Lerp(faceLight,targetFace,blend);
+  footLight=Vector3.Lerp(footLight,targetFoot,blend);
+  bounce=Vector3.Lerp(bounce,targetBounce,blend);
+  heldLight=Vector3.Lerp(heldLight,targetHeld,blend);
+  var baseColour=Vector3.one*current+bounce;
   foreach(var entry in slots){
    // Opaque grips and stocks can use ordinary diffuse materials, too.
    var slot=entry.Value;
-   var diffuse=baseColour;
-   if(remote&&!outside&&!slot.weaponPart)diffuse+=Vector3.Lerp(lowerLight,upperLight,slot.upperWeight);
+   var diffuse=!remote&&slot.weaponPart&&gun!=null?heldLight:baseColour;
+   if(remote&&!outside&&!slot.weaponPart){
+    var y=slot.bodyHeight;
+    diffuse+=y<.39f?Vector3.Lerp(footLight,lowerLight,Mathf.InverseLerp(.13f,.39f,y)):
+             y<.93f?Vector3.Lerp(lowerLight,upperLight,Mathf.InverseLerp(.39f,.93f,y)):
+                    Vector3.Lerp(upperLight,faceLight,Mathf.InverseLerp(.93f,1.1f,y));
+   }
    if(Mathf.Abs(slot.applied-current)<.002f&&(slot.appliedColour-diffuse).sqrMagnitude<.000012f)continue;
    var (r,i)=entry.Key;
    if(r&&r.enabled&&r.gameObject.activeInHierarchy)slot.Apply(r,i,current,diffuse);

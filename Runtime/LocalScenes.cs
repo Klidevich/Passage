@@ -465,9 +465,22 @@ internal static partial class LocalLibrary {
    var dims=Extent().size;Vector3[] axes={Vector3.right,Vector3.forward,Vector3.up};
    var axis=axes.Where(a=>Mathf.Abs((up*a).y)<.65f).OrderByDescending(a=>Vector3.Dot(a,dims)).First();
    if(tag=="chair"&&Mathf.Abs((up*Vector3.right).y)<.1f)axis=Vector3.right;
+   bool gardenBroom=row[3]=="S134_GardenBroom"&&row[2]=="Broom_02";
+   if(gardenBroom||row[3]=="S134_BroomHook")axis=Vector3.forward;
    var forward=up*axis;
    var yaw=Mathf.Rad2Deg*Mathf.Atan2(forward.z,forward.x);
    local.transform.localRotation=Quaternion.AngleAxis(yaw,Vector3.up)*up;
+   // Both folded towels on the laundry table share a donor tilted by 15°.
+   // Level its broad face in the unscaled pose, then measure the actual
+   // vertices. Scaling the tilted AABB first would shear the bottom folds.
+   if(row[2]=="Towel_02"&&(row[3]=="V19_a:05_1754"||row[3]=="V37_a:05_0#0")){
+    var normal=local.transform.localRotation*(filters[0].transform.localRotation*Vector3.forward);
+    if(normal.y>.9f){
+     local.transform.localRotation=Quaternion.FromToRotation(normal,Vector3.up)*local.transform.localRotation;
+     sz.y=sz.x*.21f;
+     centre.y=.759f; // 1 mm of fabric contact with the 0.760 m tabletop.
+    }
+   }
    // The Dorms V-Ex rig has +Z forward. Keep its suspension level here,
    // independent of the slope of the Customs extraction road.
    bool ride=tag=="yard"&&row[13]=="vex";
@@ -490,8 +503,11 @@ internal static partial class LocalLibrary {
    Vector3 scale=ride?Vector3.one:new Vector3(sz.x/size.x,sz.y/size.y,sz.z/size.z);
    // These source poses were leaning against scenery. Rest the shoe on
    // its sole and turn the fabric onto its broad side before fitting to
-   // the original floor anchor. Leave draped towels on furniture alone.
+   // the original floor anchor. Draped towels keep their own poses.
    float roll=0, pitch=0;
+   // Fit the unscaled LOD0 first. At this angle the bristle tips and
+   // the handle end have matching minima on the garden floor.
+   if(gardenBroom)roll=87.243f;
    switch(row[2]){
     // The donor tote leans on both axes. Restore the normal of its base
     // before fitting the upright crate to its anchor.
@@ -507,7 +523,7 @@ internal static partial class LocalLibrary {
    if(roll!=0){
     var rest=Node("floor pose",obj.transform);
     local.transform.SetParent(rest.transform,false);
-    if(pitch==0)local.transform.localScale=scale;
+    if(pitch==0&&!gardenBroom)local.transform.localScale=scale;
     rest.transform.localRotation=Quaternion.Euler(pitch,0,roll);
     local=rest;
     bound=VertexBounds();

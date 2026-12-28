@@ -124,7 +124,7 @@ public sealed class RainLight99:MonoBehaviour {
   sun.shadowBias=.02f;sun.shadowNormalBias=0;sun.shadowNearPlane=.2f;
   sun.shadowStrength=.97f;
   sun.intensity=Probe==2?0f:Probe==1?.226f:1.2f;
-  Bounce129.Daylight(sun.intensity);
+  Bounce129.Daylight(sun.isActiveAndEnabled?sun.intensity:0f);
   Shader.SetGlobalVector("_CloudLight98",-(Day*Vector3.forward));
   if(oldRange==(Probe!=3))return;
   oldRange=Probe!=3;

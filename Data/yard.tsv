@@ -795,8 +795,8 @@
 5	80417	Suitcase_01	Transit_018_Suitcase_01	yard	44.99	0.07	-58.96	15.0	0.446	0.276	0.796	-	goods
 161	37060	bag_sport	Transit_019_bag_sport	yard	45.52	0.07	-58.58	-17.0	0.51	0.35	0.29	-	visual
 5	76108	Suitcase_02	Transit_020_Suitcase_02	yard	41.17	0.07	-58.88	21.0	0.738	0.486	0.318	-	visual
-11	17210	newspaper_2	Transit_021_newspaper_2	yard	38.98	0.074	-58.42	6.0	0.487	0.341	0.023	-	visual
-410	67189	Paper_cup_04	Transit_022_Paper_cup_04	yard	44.48	0.07	-57.64	0.0	0.127	0.127	0.168	-	visual
+11	17210	newspaper_2	Transit_021_newspaper_2	yard	48.05	0.072	-58.28	-13.0	0.487	0.341	0.023	-	visual
+410	67189	Paper_cup_04	Transit_022_Paper_cup_04	yard	48.765	0.07	-58.485	0.0	0.127	0.127	0.168	-	visual
 273	13074	Trash_can_01	Transit_023_Trash_can_01	yard	36.63	0.07	-58.74	31.0	0.49	0.46	1.05	-	solid
 273	13074	Trash_can_01	Transit_024_Trash_can_01	yard	50.18	0.07	-59.04	-28.0	0.49	0.46	1.05	-	solid
 5	70379	Bag_garbage_plastic_05	Transit_025_Bag_garbage_plastic_05	yard	50.76	0.036	-59.18	27.0	0.738	0.622	0.485	-	visual
@@ -1807,7 +1807,7 @@
 119	58116	small_wooden_box_2	Roof_WestRest_02	yard	-47.92	8.901	-14.17	-14	1.005	0.650	0.477	-	goods
 204	14396	bottle_heineken	Roof_WestRest_03	yard	-47.65	9.378	-14.18	1	0.076	0.076	0.294	-	visual
 204	14895	cannedEmpty_5	Roof_WestRest_04	yard	-47.85	9.378	-13.99	72	0.128	0.102	0.099	-	visual
-119	77054	folding_Chair	Roof_WestRest_05	yard	-46.85	8.901	-14.28	42	0.532	0.453	0.510	-	visual
+119	77054	folding_Chair	Roof_WestRest_05	yard	-1.828	8.901	-29.916	292	0.532	0.453	0.510	-	visual
 204	20602	Cooler_bottle_01	Roof_WestRest_06	yard	-48.59	8.901	-15.91	0	0.325	0.325	0.637	-	visual
 119	74239	military_Sandbag_03	Roof_WestRest_07	yard	-49.47	8.901	-13.15	30	0.777	0.598	0.769	-	goods
 204	20534	SandBags_Small_Dot	Roof_WestRest_08	yard	-50.62	8.901	-14.51	-63	1.998	0.930	0.925	-	goods

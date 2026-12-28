@@ -24,19 +24,20 @@ internal sealed class Loot130 {
     weapon=new WeaponReflections(m,saved.isEmpty?block:saved);
    }
   }
-  internal void Shade(float amount){
+  float appliedReturn;
+  internal void Shade(float amount,float bounced){
    var r=renderer;
-   if(applied==amount)return;
-   applied=amount;
+   if(applied==amount&&Mathf.Abs(bounced-appliedReturn)<.002f)return;
+   applied=amount;appliedReturn=bounced;
    if(saved.isEmpty)r.GetPropertyBlock(block);
    else {
     // Always tint from the unmodified slot, even if a drop changes rooms.
     r.SetPropertyBlock(saved,slot);
     r.GetPropertyBlock(block,slot);
    }
-   // Outside, only change the packed reflection values of a dropped gun.
+   // Outside, only change the packed surface values of a dropped gun.
    if(amount==1f){
-    weapon.Apply(block,.51f);
+    weapon.Apply(block,.51f,.51f);
     r.SetPropertyBlock(block,slot);
     return;
    }
@@ -44,7 +45,8 @@ internal sealed class Loot130 {
     if(!material.HasProperty(id))continue;
     if(material.shader.GetPropertyType(material.shader.FindPropertyIndex(id))!=ShaderPropertyType.Color)continue;
     var c=block.HasColor(id)?block.GetColor(id):material.GetColor(id);
-    block.SetColor(id,new Color(c.r*amount,c.g*amount,c.b*amount,c.a));
+    float gain=id=="_Color"||id=="_BaseColor"?amount+bounced:amount;
+    block.SetColor(id,new Color(c.r*gain,c.g*gain,c.b*gain,c.a));
    }
    foreach(var id in specular){
     if(!material.HasProperty(id))continue;
@@ -53,7 +55,7 @@ internal sealed class Loot130 {
      block.SetFloat(id,amount*(block.HasFloat(id)?block.GetFloat(id):material.GetFloat(id)));
    }
 
-   weapon?.Apply(block,.084f);
+   weapon?.Apply(block,.084f,.084f+bounced);
    r.SetPropertyBlock(block,slot);
   }
   internal void SetSheltered(bool sheltered){
@@ -90,6 +92,8 @@ internal sealed class Loot130 {
    bool sheltered=closed||Roof92.Dry(pos);
    if(!sheltered&&!firearm)continue;
    float amount=!sheltered?1f:closed?.32f:pos.y<0?.37f:.49f;
+   var f=sheltered?Bounce129.Irradiance(pos+Vector3.up*.08f):Color.clear;
+   float bounced=Mathf.Min(.16f,.26f*f.a+.18f*f.maxColorComponent);
    item.GetComponentsInChildren<Renderer>(false,renderers);
    foreach(var r in renderers){
     if(!r.enabled||!(r is MeshRenderer || r is SkinnedMeshRenderer)||r.gameObject.layer==19)continue;
@@ -108,7 +112,7 @@ internal sealed class Loot130 {
      sibling=e;
      e.frame=frame;
      if(closed)dark++;
-     e.Shade(amount);
+     e.Shade(amount,bounced);
     }
     sibling?.SetSheltered(sheltered);
    }

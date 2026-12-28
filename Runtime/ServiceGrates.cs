@@ -212,6 +212,23 @@ internal static partial class LocalLibrary {
       // Welded bars, vent shutters, an uneven transom and the lock stile.
       int cols=style==1?7:style==4?10:style==0?4:6;
       int rows=side?4:style==0?6:style==1?5:7;
+      if(number==43&&index==4){
+       // Only the grille nearest room 40. Its sill is centred at
+       // sill-.009 and 20 mm thick. Stop short of the back masonry.
+       float pitch=(width-.139f)/cols,run=depth-.094f;
+       var dust=new ScuffMask(236,80,16083);
+       for(int j=2;j<dust.height-2;j++)for(int i=2;i<dust.width-2;i++){
+        float s=(i+.5f)*cols/dust.width,t=(j+.5f)/dust.height;
+        float opening=Mathf.Sin(Mathf.PI*s);
+        float load=opening*opening*Mathf.Min(1,5*t)*Mathf.Pow(1-t,1.35f);
+        if(dust.Range(0,1)>load*.82f)continue;
+        dust.pixels[j*dust.width+i]=new Color32(131,117,99,(byte)dust.Range(65,154));
+       }
+       var residue=Mask132(dust,"Вытяжка · под решёткой 43",.22f);
+       PrintOn(source.transform,residue.name,new Island(residue),pitch*cols,run,n,
+        x=>At(x,sill+.003f,-depth+.064f));
+       PassageClimate.Log.LogInfo("Passazh vent 1608 pitch="+pitch+" run="+run);
+      }
       for(int j=1;j<cols;j++){
        float x=(width-.139f)*(j/(float)cols-.5f);
        Rod(At(x,sill+.062f,.003f),At(x,lintel-.062f,.003f),style==4?.007f:.011f,j%4==1?rust:steel);

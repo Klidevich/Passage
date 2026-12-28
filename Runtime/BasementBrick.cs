@@ -66,10 +66,28 @@ internal static partial class LocalLibrary {
   void BasementBrick(Transform root){
    Material wall=null,returns=null;
    int rooms=0,niches=0;
+   MeshFilter split=null;
    foreach(var f in root.GetComponentsInChildren<MeshFilter>(true)){
     var src=f.sharedMesh;
     if(!src)continue;
     string key=src.name;
+    if(key.StartsWith("Breach22|b:22|",StringComparison.Ordinal)){
+     var fragment=f.GetComponent<MeshRenderer>();
+     if(!fragment||fragment.isPartOfStaticBatch)continue;
+     switch(key.Substring("Breach22|b:22|".Length)){
+      case "brick":split=f;break;
+      case "wood":BoardTrace132(root);break;
+      case "dust":
+       // Replaced by two contact masks on the actual floor.
+       fragment.enabled=false;
+       fragment.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+       break;
+      case "rubble":
+       fragment.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+       break;
+     }
+     continue;
+    }
     bool niche=key.StartsWith("Решётки b:",StringComparison.Ordinal);
     if(!niche&&(!key.StartsWith("b:",StringComparison.Ordinal)||!key.EndsWith("|wall",StringComparison.Ordinal)))continue;
     if(!src.isReadable||!f.TryGetComponent<MeshRenderer>(out var r)||!r.sharedMaterial||r.isPartOfStaticBatch)continue;
@@ -123,6 +141,8 @@ internal static partial class LocalLibrary {
     mesh.uv=uv;mesh.colors32=colours;mesh.RecalculateTangents();
     f.sharedMesh=mesh;r.sharedMaterial=wall;r.SetPropertyBlock(null);rooms++;
    }
+   if(split&&wall)Reveal132(split,wall);
+   Brace132();
    PassageClimate.Log.LogInfo("Passazh cellar masonry walls="+rooms+" grilles="+niches);
   }
  }

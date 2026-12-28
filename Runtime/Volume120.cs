@@ -10,7 +10,7 @@ internal static class Volume120 {
   internal Vector3 position;
   internal Light source;
   internal VolumetricLight effect;
-  internal bool refused;
+  internal bool refused,work,cellar,boiler;
  }
  static readonly List<Spot> spots=new List<Spot>();
  static readonly Plane[] planes=new Plane[6];
@@ -30,9 +30,18 @@ internal static class Volume120 {
    string id=l.name;
    bool main=(id.StartsWith("Passage119 ",StringComparison.Ordinal)||id.StartsWith("Passage120 ",StringComparison.Ordinal)) &&
               id.EndsWith(" MainSpot",StringComparison.Ordinal);
-   if(!main && !(l.transform.Find("Светильник") &&
+   // Only the surgical lamp gets a short shaft. Keep all other cellar
+   // emergency fixtures out of the volumetric renderer.
+   bool work=id.StartsWith("Passage120 Emergency ",StringComparison.Ordinal)
+       && (l.transform.position-new Vector3(-21.26f,-.327f,5.79f)).sqrMagnitude<.01f;
+   // A single pendant over the boiler aisle. Its siblings also illuminate
+   // the tanks, but overlapping volumes would wash out their silhouettes.
+   bool boiler=id=="Passage120 Yard HallLight_1";
+   if(!work && !main && !boiler && !(l.transform.Find("Светильник") &&
       (id.StartsWith("b:",StringComparison.Ordinal)||id.StartsWith("1:",StringComparison.Ordinal)||id.StartsWith("2:",StringComparison.Ordinal))))continue;
-   spots.Add(new Spot{source=l,position=l.transform.position});
+   var room=FixturePlan130.Room(id);
+   spots.Add(new Spot{source=l,position=l.transform.position,work=work,boiler=boiler,
+     cellar=l.transform.position.y<0f || (room!=null && room[0]=='b')});
   }
   state="waiting";
   // District93 registers later in sceneLoaded. Append our handler after
@@ -82,6 +91,17 @@ internal static class Volume120 {
    float d2=(p-eye).sqrMagnitude;
    if(d2>=196f)continue;
    var l=spot.source;
+   // Light cones on the other floors used to be queued even in the middle
+   // of the underground corridor. Preserve cross-floor views at all stairs.
+   // Between the upper floor and the basement there are two slabs.
+   // Preserve the single-floor views into the stairwell from either end.
+   // Some cellar wall fittings sit a few cm above zero at a stair head.
+   if(spot.cellar){
+    if(eye.y>4.2f)continue;
+    if(eye.y>.74f && !ShadowCells131.Shaft(eye,3f,3f) &&
+       !ShadowCells131.Shaft(p,1f,1f))continue;
+   }else if(eye.y<-.3f && p.y>0 &&
+      (p.y>4.2f || (!ShadowCells131.Shaft(eye,0,0) && !ShadowCells131.Shaft(p,1f,1f))))continue;
    if(spot.refused || !l || !l.enabled || !l.gameObject.activeInHierarchy ||
       l.gameObject.scene.handle!=handle || l.shadows==LightShadows.None ||
       l.intensity<.001f || l.shadowStrength<=.001f)continue;
@@ -103,6 +123,8 @@ internal static class Volume120 {
     // Lighthouse-style homogeneous scattering fades with the shadow.
     // SetDefaultValues uploads the material parameters cached in Awake.
     float scattering=.082f*(1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(64f,196f,d2)));
+    if(spot.work)scattering*=.45f;
+    if(spot.boiler)scattering*=.34f;
     if(v.ScatteringCoef!=scattering){v.ScatteringCoef=scattering;v.SetDefaultValues();}
     if(!v.enabled)v.enabled=true;
     v.CheckIntensity();

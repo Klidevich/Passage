@@ -11,10 +11,22 @@ internal static partial class LocalLibrary {
    var host=Node("Следы на кладке подвала",root).transform;
    var floors=new Dictionary<int,List<StainV>>();
    var faces=new SortedDictionary<int,List<(StainV a,StainV b,StainV n)>>();
+   var jamb=new Support132(8.91f,-1.89f,65,84);
    foreach(var f in root.GetComponentsInChildren<MeshFilter>(true)){
     var mesh=f.sharedMesh;
     if(!mesh||!mesh.isReadable)continue;
     string key=mesh.name;
+    if(key.StartsWith("b:21|b:21|wall",StringComparison.Ordinal)||key.StartsWith("b:22|b:22|wall",StringComparison.Ordinal)){
+     var vertices=mesh.vertices;
+     var triangles=mesh.triangles;
+     var local=host.worldToLocalMatrix*f.transform.localToWorldMatrix;
+     for(int k=0;k<vertices.Length;k++)vertices[k]=local.MultiplyPoint3x4(vertices[k]);
+     for(int k=0;k+2<triangles.Length;k+=3){
+      var a=vertices[triangles[k]];var b=vertices[triangles[k+1]];var c=vertices[triangles[k+2]];
+      if(a.x<14.78f||a.x>14.96f||Mathf.Abs(a.x-b.x)>.001f||Mathf.Abs(a.x-c.x)>.001f)continue;
+      jamb.Face(a.x,new Vector2(a.z,a.y),new Vector2(b.z,b.y),new Vector2(c.z,c.y));
+     }
+    }
     if((key.Length!=14&&key.Length!=15)||!key.StartsWith("b:",StringComparison.Ordinal)||
        !int.TryParse(key.Substring(2,2),out int id)||id<1||id>46||id==10||id==11||id==26||
        key.Substring(0,4)!=key.Substring(5,4))continue;
@@ -82,8 +94,61 @@ internal static partial class LocalLibrary {
    int total=0;
    var coverage=new List<string>();
    var placed=new List<StainV>();
+   // Match the flat wall immediately beside the broken shoulder, instead
+   // of putting a square projector over a hole. Both ends of the mark must
+   // lie on this paired face, clear of the largest protruding brick.
+   if(jamb.Fit(true,out var shoulder)){
+    var center=shoulder.center;
+    center.z=shoulder.min.z+.193f;
+    var palm=new ScuffMask(90,160,642121);
+    StainTransfer(palm,2,center.y);
+    Paint(palm,"Склад · ладонь на простенке",center,StainV.left);
+    PassageClimate.Log.LogInfo("Passazh cellar 132 jamb="+center);
+    placed.Add(center);total++;
+   }else PassageClimate.Log.LogInfo("Passazh cellar 132 jamb skipped, no solid shoulder");
+   DustFiles132(host);
+   // Keep each contact on one continuous, inward-facing stretch. The cut
+   // through 32 can be split into several triangles by the tunnel cutter.
+   bool Shoulder133(int room,float x,float z,float y,float reach,int kind,int seed,StainV avoid=default){
+    if(!faces.TryGetValue(room,out var walls)||!floors.TryGetValue(room,out var floor))return false;
+    var near=new StainV(x,y,z);
+    // The inside arc of room 32 is faceted at about 47 cm. Leave a
+    // full mortar margin at both ends instead of bridging two panels.
+    float width=kind==7?1.52f:kind==8?.69f:kind==6?.235f:room==32?.311f:.453f;
+    float tall=kind==7?.96f:kind==8?.47f:kind==6?.32f:.656f;
+    var at=StainV.zero;var n=StainV.zero;
+    foreach(var side in walls){
+     var edge=side.b-side.a;
+     float length=edge.magnitude,margin=width/2+.033f;
+     if(length<2*margin)continue;
+     var dir=edge/length;
+     var p=side.a+dir*Mathf.Clamp(StainV.Dot(near-side.a,dir),margin,length-margin);
+     p.y=kind==7?side.a.y+.018f+tall*.5f:y;
+     float gap=StainV.Distance(p,near);
+     if(gap>reach||p.y-tall*.5f<side.a.y+.006f||p.y+tall*.5f>-.641f)continue;
+     if((p-avoid).sqrMagnitude<.81f||!Inside(floor,p+side.n*.245f))continue;
+     reach=gap;at=p;n=side.n;
+    }
+    if(n==StainV.zero)return false;
+    var brush=new ScuffMask(Mathf.RoundToInt(width*256),Mathf.RoundToInt(tall*256),seed);
+    if(kind==7)brush.Lime133();
+    else if(kind==8)brush.Scored133();
+    else if(kind==6)brush.Broken133();
+    else StainTransfer(brush,kind,at.y);
+    Paint(brush,"Кладка "+room+" · "+seed,at,n);
+    placed.Add(at);total++;
+    PassageClimate.Log.LogInfo("Passazh surface "+seed+" at="+at);
+    return true;
+   }
+   bool west133=Shoulder133(1,-13.21f,10.31f,-1.34f,.78f,2,15041);
+   bool east133=Shoulder133(1,13.43f,10.31f,-1.76f,.81f,6,15042);
+   Shoulder133(7,-9.41f,31.12f,-2.083f,.65f,7,803);
+   bool scored133=Shoulder133(18,41.11f,15.71f,-1.43f,.64f,8,1510);
+   bool hand133=Shoulder133(32,-40.46f,-4.29f,-1.43f,1.16f,0,15081);
+   if(hand133)Shoulder133(32,-41.37f,-1.49f,-1.61f,1.05f,6,15082,placed[placed.Count-1]);
    foreach(var room in faces){
     int id=room.Key;
+    if((id==1&&(west133||east133))||(id==18&&scored133)||(id==32&&hand133)||id==41)continue;
     if(!floors.TryGetValue(id,out var deck))continue;
     var random=new System.Random(41613+id*197);
     float Pick(float lo,float hi)=>lo+(hi-lo)*(float)random.NextDouble();
@@ -100,6 +165,8 @@ internal static partial class LocalLibrary {
      var spot=StainV.Lerp(side.a,side.b,Pick(margin,1-margin));
      spot.y=Pick(-1.72f,-1.27f);
      if(placed.Exists(prev=>(prev-spot).sqrMagnitude<3.12f))continue;
+     if(id==22&&spot.z>9.75f&&Mathf.Abs(spot.x-18)<1.9f)continue;
+     if(id==46&&spot.z>27f&&spot.z<31.6f&&spot.x>26.7f)continue;
      if(!Inside(deck,spot+side.n*.29f))continue;
      int height=Mathf.FloorToInt(512*Mathf.Min(spot.y-side.a.y-.04f,-.67f-spot.y,Pick(.47f,.67f)));
      var brush=new ScuffMask(width,height,random.Next());

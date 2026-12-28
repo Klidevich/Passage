@@ -30,7 +30,8 @@ internal static partial class LocalLibrary {
     da=db;a=b;
    }
   }
-  bool StampFence(Transform host,Receiver[] faces,Pt centre,Pt normal,Island piece,float width,float height,int index){
+  bool StampFence(Transform host,Receiver[] faces,Pt centre,Pt normal,Island piece,float width,float height,int index,
+     float low=0,float high=1,Material finish=null){
    var pos=new List<Pt>();var uv=new List<Vector2>();var ix=new List<int>();
    var tangent=Pt.Cross(normal,Pt.up);
    var a=new List<Pt>(8);var b=new List<Pt>(8);
@@ -46,7 +47,7 @@ internal static partial class LocalLibrary {
      var q=Project(v);if(Mathf.Abs(q.z)>.165f)continue;
      a.Clear();a.Add(q);a.Add(Project(e));a.Add(Project(g));
      SliceInk(a,b,0,0,1);SliceInk(b,a,0,1,-1);
-     SliceInk(a,b,1,0,1);SliceInk(b,a,1,1,-1);
+     SliceInk(a,b,1,low,1);SliceInk(b,a,1,high,-1);
      if(a.Count<3)continue;
      int start=pos.Count;
      foreach(var t in a){
@@ -61,15 +62,38 @@ internal static partial class LocalLibrary {
    m.SetVertices(pos);m.SetUVs(0,uv);m.SetTriangles(ix,0);m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();
    var obj=Node(m.name,host);
    obj.AddComponent<MeshFilter>().sharedMesh=m;
-   var mr=obj.AddComponent<MeshRenderer>();mr.sharedMaterial=piece.ink;mr.shadowCastingMode=ShadowCastingMode.Off;
+   var mr=obj.AddComponent<MeshRenderer>();mr.sharedMaterial=finish?finish:piece.ink;mr.shadowCastingMode=ShadowCastingMode.Off;
    return true;
   }
   void InnerFence(Transform host,GameFiles files,List<Island> pool){
+   // Keep the original atlas, normals and curvature of the main frontage.
+   // At 86.97 degrees the reduced tag sits next to Paste 13, clear of the frame.
+   var secondary=host.Find("Paste 10");
+   if(secondary){
+    var axis=new Pt(-15,0,5);
+    var scale=.76f/1.96f;
+    secondary.localScale=Pt.one*scale;
+    secondary.localRotation=Quaternion.Euler(0,86.97f-87.57f,0);
+    float rad=86.97f*Mathf.Deg2Rad;
+    var moved=axis+new Pt(Mathf.Cos(rad),0,-Mathf.Sin(rad))*42.005f;
+    secondary.localPosition=moved*(1-scale)+Pt.up*(.57f-.53f*scale);
+   }
    if(!plant)return;
+   // Stationary pier next to D194. Ink follows the wall rather than the leaf.
+   if(pool.Count>5&&pool[5].ink){
+    var paint=Temp(new Material(pool[5].ink));
+    paint.SetColor("_Tint",new Color(.32f,.29f,.24f));
+    paint.SetFloat("_Cut",.57f);
+    var stop=new Island(paint,79,146,158,182);
+    PrintOn(host,"Gatehouse traffic paint",stop,.66f,.66f*stop.Aspect,Pt.up,
+     u=>new Pt(-67.68f+u,1.42f,46.995f));
+   }
    var rng=new System.Random(271416);
    float Dice(float lo,float hi)=>Mathf.Lerp(lo,hi,(float)rng.NextDouble());
-   var active=pool.OrderBy(x=>rng.Next()).ToArray();
-   int references=active.Count(x=>x.ink);
+   // Keep the original slot numbers from InstallInk, including retired slots.
+   // Shuffle once so the other panels retain their original bay and size.
+   var active=pool.Select((mark,slot)=>new {mark,slot}).OrderBy(x=>rng.Next()).ToArray();
+   int references=active.Count(x=>x.mark.ink);
    if(references==0)return;
    var receivers=new Dictionary<string,Receiver>();
    Receiver Get(string name){
@@ -79,6 +103,20 @@ internal static partial class LocalLibrary {
     return receivers[name]=mf&&mf.sharedMesh&&mf.sharedMesh.isReadable?new Receiver(mf,host):null;
    }
    int count=0,groups=0,serial=0;
+   // Closed west partition. The original metal sheet receives both texts.
+   var partition=Get("market_red");
+   if(partition!=null&&pool.Count>14){
+    void SideText(int slot,float width,float y,float z,float tone,int label){
+     if(!pool[slot].ink)return;
+     var local=Temp(new Material(pool[slot].ink));
+     local.SetColor("_Tint",new Color(tone,tone*.94f,tone*.87f));
+     local.SetFloat("_Cut",slot==10?.64f:.4f);
+     var stencil=slot==10?new Island(local,0,1,256,40):new Island(local,79,146,158,182);
+     StampFence(host,new[]{partition},new Pt(31.7f,y,z),Pt.left,stencil,width,width*stencil.Aspect,label);
+    }
+    SideText(10,1.73f,1.49f,-30.51f,.27f,330);
+    SideText(5,.50f,1.27f,-31.31f,.42f,331);
+   }
    var totals=new int[6];
    void Span(string key,float x1,float z1,float x2,float z2,int bays,Pt inside,params int[] sizes){
     bool sheet=key.StartsWith("perimeter_");
@@ -94,11 +132,22 @@ internal static partial class LocalLibrary {
     for(int j=0;j<sizes.Length;j++){
      int placed=0;
      for(int k=0;k<sizes[j];k++,at++){
-      var a=active[serial++%active.Length];
+      var entry=active[serial++%active.Length];
+      var a=entry.mark;
       // Roll even vacant slots so that removing a stencil leaves all
       // other graffiti at their authored positions on both laps.
       float height=Dice(.22f,.32f),level=Dice(0f,1f),offset=Dice(-.46f,.46f);
-      if(!a.ink)continue;
+      // These receivers are all blind fence bays. Never advertise mines or
+      // an extract here (МИНЫ!, EVAC and ЭВАКУАЦИЯ on the two text sheets).
+      if(!a.ink||entry.slot==7||entry.slot==8||entry.slot==11)continue;
+      // Move the isolated STOP west of the rear approach, preserving RNG.
+      if(key=="north2"&&entry.slot==4)continue;
+      // In the long south run, leave the central bay bare and put the two
+      // pairs on separate writing lines. Keep their original random drift.
+      if(key=="perimeter_south"&&sizes[j]==5){
+       if(k==2)continue;
+       level=(k<2?.13f:.69f)+level*.18f;
+      }
       float lim=span.magnitude/bays-(sheet?.27f:.49f);
       // Give long phrases enough room for every letter. Shorter
       // stencils use the same height range without stretching.
@@ -106,6 +155,15 @@ internal static partial class LocalLibrary {
       float ht=w*a.Aspect;
       float y=Mathf.Lerp((sheet?.73f:.48f)+ht*.5f,(sheet?2.07f:2.52f)-ht*.5f,level);
       var centre=from+span*((at+.5f)/bays)+span.normalized*offset*(lim-w)+Pt.up*y;
+      if(key=="perimeter_south"&&sizes[j]==5&&k<2){
+       var worn=Temp(new Material(a.ink));
+       worn.SetColor("_Tint",new Color(.37f,.35f,.31f));
+       worn.SetFloat("_Cut",.5f);
+       bool bottom=StampFence(host,faces,centre,inside,a,w,ht,count,0,.61f);
+       bool top=StampFence(host,faces,centre,inside,a,w,ht,count,.61f,1,worn);
+       if(bottom||top){count++;placed++;}
+       continue;
+      }
       if(StampFence(host,faces,centre,inside,a,w,ht,count)){count++;placed++;}
      }
      if(placed>0){totals[placed]++;groups++;}
@@ -129,6 +187,12 @@ internal static partial class LocalLibrary {
    Span("boiler",-73,47.19f,-73,73,10,Pt.right,1);
    Span("cargo",-73,36.35f,-73,5,12,Pt.right,1);
    Span("square",-73,5,-57.15f,5,6,Pt.forward,1);
+   var pickupFaces=new[]{Get("precast_boiler_relief"),Get("precast_boiler_stone")};
+   if(pool.Count>4&&pool[4].ink&&pickupFaces.All(f=>f!=null)){
+    if(StampFence(host,pickupFaces,new Pt(-73,1.58f,48.48f),Pt.right,pool[4],.67f,.67f*pool[4].Aspect,count)){
+     count++;groups++;totals[1]++;
+    }
+   }
    PassageClimate.Log.LogInfo("PASSAZH fence paint "+count+" in "+groups+" clusters "+string.Join("/",totals)+" from "+references+" references");
   }
  }

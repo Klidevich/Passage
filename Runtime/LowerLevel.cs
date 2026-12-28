@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using TarkovSDK.Editor;
@@ -11,6 +12,8 @@ internal static partial class LocalLibrary {
 
   void Traces(Transform root,GameFiles files){
    FinishingPass(root,files);
+   guard132=ReadFitting132(files,13,54736,"Plafond_lamp_02_A_on","Plafond_lamp_02_LOD0");
+   stick132=ReadFitting132(files,29,1970,"glowstick_rezerv","chemlight_LOD0");
    var host=Node("Следы в подвале",root).transform;
    var drops=Pigment(files,5,549,"Blood_decal_D");
    var tracks=Pigment(files,5,1099,"Blood_decal_2_D");
@@ -71,12 +74,78 @@ internal static partial class LocalLibrary {
    Ground(new Island(drops,2,8,84,59,128),19.85f,11.2f,1.15f,.76f,8);
    Ground(new Island(drops,90,7,166,57,128),-22.24f,-14.53f,.78f,.69f,-23);
    Ground(new Island(drops,180,5,249,63,128),12.8f,-10.65f,.92f,.79f,-121);
-   Ground(new Island(tracks,142,0,235,82),28.36f,24.38f,1.24f,1.1f,38);
+   // The southbound drip trail starts in ServiceTracks at After_41.
    Wall(new Island(drops,104,66,170,127,128),40.94f,12.67f,P3.back,.20f,1.33f,1.58f);
    Wall(new Island(tracks,3,82,138,254),-13.627f,43.04f,P3.left,.13f,.91f,1.25f);
    Wall(new Island(drops,198,99,223,127,128),16,31.79f,P3.forward,.48f,.65f,.73f);
    Wall(new Island(drops,173,95,198,125,128),-35,55.124f,P3.forward,.24f,.75f,.91f);
   }
+  // Resolve only the installed game's display meshes. The level reader omits
+  // scripts and lower LODs. A missing model must never spawn an invisible light.
+  GameModelData guard132,stick132;
+  GameModelData ReadFitting132(GameFiles files,int level,int key,string model,string meshName) {
+   try {
+    var tree=GameSceneTree.ForPlacement(files,level,new long[]{key});
+    var node=tree.Get(key);
+    if(node==null||!(node.Name==model||node.Name.StartsWith(model+" (",StringComparison.Ordinal)))
+     throw new InvalidOperationException("Unexpected root "+node?.Name);
+    var data=GameModelReader.Model(files,tree,node,512);
+    var names=string.Join(",",data.Parts.Select(p=>p.Mesh?.Name));
+    PassageClimate.Log.LogInfo("Passazh stock132 "+model+" parts="+names);
+    if(names.IndexOf(meshName,StringComparison.OrdinalIgnoreCase)<0)
+     throw new InvalidOperationException("Missing first LOD");
+    return data;
+   } catch(Exception e){
+    PassageClimate.Log.LogWarning("Passazh deferred "+model+" "+e.Message);
+    return null;
+   }
+  }
+
+  MeshRenderer FitBelow132(Transform parent,bool small) {
+   var data=small?stick132:guard132;
+   if(data==null)return null;
+   var host=Node(small?"chemlight":"Plafond_lamp_02_A",parent);
+   try {
+    string match=small?"chemlight_LOD0":"Plafond_lamp_02_LOD0";
+    var primary=data.Parts.First(p=>string.Equals(p.Mesh?.Name,match,StringComparison.OrdinalIgnoreCase));
+    if(!System.Numerics.Matrix4x4.Decompose(primary.Matrix,out _,out var q,out _))
+     throw new InvalidOperationException("Invalid attachment");
+    // Spawn normalises the longest horizontal axis to X, then aligns the
+    // bottom to the given plane. Preserve the mounting face of the lamp.
+    var anchor=parent.localPosition;
+    var heading=parent.localRotation;
+    parent.localPosition=P3.zero;parent.localRotation=Quaternion.identity;
+    try{
+     Spawn(host,data,Quaternion.Inverse(Q(q)),new[]{"","",host.name,"StockLight132","finish","0",
+      small?"0.0007":"-0.1379","0","0",small?"0.1383":"0.3349",small?"0.0164":"0.2325",small?"0.0164":"0.1406","-"});
+    }finally{parent.localPosition=anchor;parent.localRotation=heading;}
+    var all=host.GetComponentsInChildren<MeshRenderer>();
+    var glass=all.First(m=>m.name.IndexOf(small?match:"glass",StringComparison.OrdinalIgnoreCase)>=0);
+    foreach(var mr in all)mr.shadowCastingMode=ShadowCastingMode.Off;
+    return glass;
+   }catch(Exception e){
+    host.SetActive(false);
+    if(small)stick132=null;else guard132=null;
+    PassageClimate.Log.LogWarning("Passazh deferred "+host.name+" "+e.Message);
+    return null;
+   }
+  }
+
+  void BindBelow132(Light lamp,MeshRenderer lens,Material glow){
+   var off=lens.sharedMaterials;
+   var on=(Material[])off.Clone();
+   for(int i=0;i<on.Length;i++){
+    var original=off[i];
+    if(!original||!original.HasProperty("_VExEmission")){on[i]=glow;continue;}
+    var lit=Temp(new Material(original));
+    lit.SetTexture("_VExEmission",glow.mainTexture);
+    lit.SetFloat("_VExPower",glow.GetFloat("_VExPower"));
+    lit.DisableKeyword("PASSAGE_RIGID102");
+    on[i]=lit;
+   }
+   LinkLens130(lamp,lens,on,off);
+  }
+
   Material Luminous(string name,Color colour,float gain){
    var tex=Temp(new Texture2D(1,1,TextureFormat.RGBA32,false,true));
    tex.SetPixel(0,0,colour);tex.Apply(false,true);
@@ -96,21 +165,8 @@ internal static partial class LocalLibrary {
    var red=Luminous("Ruby lens",new Color(1,.099f,.028f),.39f);
    var white=Luminous("Cold lens",new Color(.77f,.85f,.71f),.41f);
    var fire=Luminous("Пламя",new Color(1,.63f,.19f),1.71f);
-   var metal=Temp(new Material(Lookup("Passage/Local09")){name="Lamp guard"});
-   metal.SetColor("_Tint",new Color(.10f,.092f,.081f));
-   int lamps=0;
-   var rail=new System.Collections.Generic.List<CombineInstance>();
-   Mesh cube=null;
+   int lamps=0,fitted=0,sticks=0;
    MeshRenderer Part(Transform holder,PrimitiveType shape,Material m,P3 xyz,P3 sz){
-    if(shape==PrimitiveType.Cube&&m==metal){
-     if(!cube){
-      var sample=GameObject.CreatePrimitive(PrimitiveType.Cube);
-      cube=sample.GetComponent<MeshFilter>().sharedMesh;
-      sample.SetActive(false);UnityEngine.Object.Destroy(sample);
-     }
-     rail.Add(new CombineInstance{mesh=cube,transform=Matrix4x4.TRS(xyz,Quaternion.identity,sz)});
-     return null;
-    }
     var go=Temp(GameObject.CreatePrimitive(shape));go.name=m.name;
     var col=go.GetComponent<Collider>();col.enabled=false;UnityEngine.Object.Destroy(col);
     go.transform.SetParent(holder,false);go.transform.localPosition=xyz;go.transform.localScale=sz;
@@ -134,26 +190,13 @@ internal static partial class LocalLibrary {
     holder.localPosition=at;holder.localRotation=Quaternion.Euler(0,yaw,0);
     var light=mode==0?red:mode==1?amber:white;
     var tint=mode==0?new Color(1,.29f,.118f):mode==1?new Color(1,.71f,.425f):new Color(.72f,.81f,.686f);
-    void Box(Material m,float w,float h,float d,float y,float a=0,float b=0)=>
-     Part(holder,PrimitiveType.Cube,m,new P3(a,y,b),new P3(w,h,d));
-    float size=mode==2?.59f:.29f;
-    Box(metal,size+.07f,.076f,.195f,-.031f);
-    var lens=mode==2?Part(holder,PrimitiveType.Cube,light,new P3(0,-.091f,0),new P3(size,.057f,.131f)):
-     Part(holder,PrimitiveType.Sphere,light,new P3(0,-.071f,0),new P3(size,.137f,.173f));
-    foreach(int sign in new[]{-1,1})Box(metal,size+.01f,.014f,.014f,-.133f,0,.068f*sign);
-    for(int k=-1;k<=1;k++){
-     Box(metal,.011f,.012f,.167f,-.144f,size*k*.37f);
-     foreach(int s in new[]{-1,1})Box(metal,.011f,.096f,.011f,-.10f,size*k*.37f,s*.083f);
-    }
-    var cage=Temp(new Mesh{name="Решётка аварийного плафона"});
-    cage.CombineMeshes(rail.ToArray(),true,true);rail.Clear();
-    holder.gameObject.AddComponent<MeshFilter>().sharedMesh=cage;
-    var grille=holder.gameObject.AddComponent<MeshRenderer>();grille.sharedMaterial=metal;
-    grille.shadowCastingMode=ShadowCastingMode.Off;
+    var lens=FitBelow132(holder,false);
+    if(!lens)return;
+    fitted++;
     var main=Beam("Emergency "+lamps,at-P3.up*.167f,holder.localRotation*new P3(aim,-1,0),tint,(mode==0?1.31f:mode==1?1.71f:1.04f)*gain,local?4.7f:5.75f,local?92:124);
     var spill=Beam("Emergency "+lamps+" Base",at-P3.up*.231f,P3.down,tint,.115f,1.23f,0);
     spill.transform.SetParent(main.transform,true);
-    LinkLens130(main,lens,new[]{light},new[]{DarkLens130()});
+    BindBelow132(main,lens,light);
    }
    // Different circuits. The switchbacks are legible, with dark stretches
    // along the straight runs. No light is placed behind a wall or above a slab.
@@ -168,7 +211,7 @@ internal static partial class LocalLibrary {
    // ceiling mounts inside the room and narrow these beams at the doors.
    void Work(float x,float z,int mode,float yaw,float gain)=>Cage(x,z,mode,yaw,-.16f,.246f,gain,true);
    Work(-11.621f,3.892f,1,39,.761f);
-   Work(-17.408f,6.213f,2,156,.72f);
+   Work(-17.408f,6.213f,2,125,.72f);
 
 
    Work(-17.946f,15.804f,1,41,.673f);
@@ -199,7 +242,7 @@ internal static partial class LocalLibrary {
    Work(23.344f,6.724f,2,128,.743f);
    Work(-47.268f,-4.764f,2,145,.779f);
    Work(-16.312f,-23.966f,1,118,.629f);
-   Work(-12.937f,6.897f,2,-44,.691f);
+   Work(-12.937f,6.897f,2,106,.691f);
    Work(-38.821f,56.288f,2,84,.814f);
    Cage(-21.26f,5.79f,2,85,-.16f,.19f,1.51f);
    Cage(40.81f,11.12f,1,16,-.16f,.28f,.61f);
@@ -207,8 +250,8 @@ internal static partial class LocalLibrary {
    Cage(-42.29f,56.11f,1,0,-.16f);Cage(-24.13f,56.11f,0,0,-.16f);
    Cage(-15.27f,51.58f,2,90,-.16f);Cage(-14.71f,39.88f,0,90,-.16f);
    Cage(-15.17f,30.26f,1,-18,-.16f,.69f,.76f);Cage(-14.84f,15.46f,0,90,-.16f);
-   Cage(-9.03f,11.58f,2,0,-.16f);Cage(7.85f,11.44f,1,0,-.16f);
-   Cage(21.54f,11.58f,1,-75,-.16f,.42f,.57f);Cage(34.15f,11.43f,2,0,-.16f);Cage(44.87f,11.5f,1,0,-.16f);
+   Cage(-9.03f,11.58f,2,0,-.16f,.19f,.81f);Cage(7.85f,11.44f,1,85,-.16f,.6f,.87f);
+   Cage(21.54f,11.58f,1,-75,-.16f,.42f,.57f);Cage(34.15f,11.43f,2,0,-.16f);Cage(44.87f,11.5f,1,0,-.16f,.54f,.91f);
    Cage(-43.60f,.84f,1,12,-.16f);Cage(-28.2f,-20.71f,0,21,-.16f);Cage(-.26f,-20.04f,2,-37,-.16f);
 
    // A cold lamp grazes the broken brick face. Inside the beer store the red
@@ -232,16 +275,19 @@ internal static partial class LocalLibrary {
    var orange=new Color(1f,.409f,.081f);
    var cherry=new Color(1f,.084f,.051f);
    var ice=new Color(.52f,.86f,1f);
-   var stopper=Luminous("Наконечник",new Color(.09f,.11f,.097f),.02f);
    void Stick(float x,float z,float yaw,Color tint,float power,float span){
     var tube=Luminous("Колба "+x,tint,1.14f);
     var o=Node("Сигнальная палочка",service).transform;
-    o.localPosition=new P3(x,-2.588f,z);o.localRotation=Quaternion.Euler(0,yaw,90);
-    Part(o,PrimitiveType.Cylinder,tube,P3.zero,new P3(.018f,.081f,.018f));
-    Part(o,PrimitiveType.Cylinder,stopper,P3.up*.085f,new P3(.022f,.009f,.022f));
-    // Raise the point slightly above the tube to soften its grazing falloff.
+    o.localPosition=new P3(x,BasementFloor,z);o.localRotation=Quaternion.Euler(0,yaw,0);
+    var glass=FitBelow132(o,true);
+    if(!glass)return;
+    sticks++;
     bool blue=tint.b>tint.r&&tint.b>tint.g;
-    Beam("Chemical "+x,new P3(x,-2.39f,z),P3.down,tint,power*(blue?.90f:.92f),span*(blue?1.27f:1.115f),0);
+    // The shadow near plane is 45 mm. Keep the receiver below the ice tube outside it.
+    bool fan=x==4.846f && z==-19.727f;
+    var source=Beam("Chemical "+x,o.localPosition+P3.up*(fan?.115f:.21f),P3.down,tint,
+     power*(fan?.67f:blue?.90f:.92f),span*(blue?1.27f:1.115f),0);
+    BindBelow132(source,glass,tube);
    }
    Stick(-19.8f,5.08f,-34,mint,1.26f,2.23f);
    Stick(28.86f,32.96f,79,orange,1.23f,2.04f);
@@ -301,7 +347,8 @@ internal static partial class LocalLibrary {
    Pool(29.76f,-2.40f,12.39f,.48f,1.28f);
    Pool(-14.86f,-2.30f,1.14f,.75f,2.30f);
    Pool(27.29f,-2.35f,31.12f,.65f,1.44f);
-   PassageClimate.Log.LogInfo("PASSAZH lower level cages="+lamps+" candles="+wick);
+   guard132=stick132=null;
+   PassageClimate.Log.LogInfo("PASSAZH lower level cages="+fitted+"/"+lamps+" sticks="+sticks+"/9 candles="+wick);
   }
  }
 }

@@ -76,7 +76,9 @@ internal static partial class LocalLibrary {
  }
  internal static Diffuser130 FindDiffuser130(Light source)=>linkSet?.LookupDiffuser130(source);
 
+ internal static Vector3 FixtureSize132(string id)=>LocalSet09.FixtureSize132(id);
  sealed partial class LocalSet09 {
+  internal static Vector3 FixtureSize132(string id)=>lamps130[(int)InteriorShade130(id,false)].size;
   readonly Dictionary<Light,Diffuser130> diffusers130=new Dictionary<Light,Diffuser130>();
   Material darkLens130;
   Material DarkLens130(){
@@ -344,9 +346,21 @@ internal static partial class LocalLibrary {
    foreach(var l in lamps){
     if(l.type!=LightType.Spot||!l.name.EndsWith(" MainSpot",StringComparison.Ordinal))continue;
     var holder=l.transform.parent;
-    if(!holder||!holder.name.StartsWith("Plafond119 ",StringComparison.Ordinal)||!holder.Find("pan"))continue;
+    if(!holder||!holder.name.StartsWith("Plafond119 ",StringComparison.Ordinal))continue;
+    bool flush=holder.name=="Plafond119 1:01 service"||holder.name=="Plafond119 1:32 service";
+    if(!flush&&!holder.Find("pan"))continue;
     var id=FixturePlan130.Room(l.name);
     if(id==null)continue;
+    if(flush){
+     var style=InteriorShade130(id,false);
+     if(!styles130.TryGetValue(style,out var parts)||!parts.Exists(x=>x.diffuser)){
+      foreach(var src in holder.GetComponentsInChildren<Light>(true)){src.enabled=false;src.intensity=0;}
+      missing++;
+      continue;
+     }
+     Fit(id,holder.position,holder.position.y+FixtureSize132(id).y,false,null,holder);
+     continue;
+    }
     var top=holder.position.y;
     foreach(var part in holder.GetComponentsInChildren<MeshRenderer>())top=Mathf.Max(top,part.bounds.max.y);
     Fit(id,holder.position,top,false,null,holder);

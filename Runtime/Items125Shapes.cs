@@ -115,20 +115,6 @@ internal sealed partial class Items125 {
    Box(0,192,-256,189,78,5,Paper);
    for(int i=0;i<6;i++)Box(-74+29*i,205,-259,9+i,49,3,Ink);
   }
-  void Bale(bool pale){
-   var c=pale?Paper:Wood;
-   for(int i=0;i<17;i++){
-    float q=Mathf.Sin(5*i);
-    Box(7*q,12*i,6*Mathf.Cos(i*4),1162+15*q,12.5f,780+18*q,c*(.85f+.11f*q));
-   }
-   foreach(float x in new[]{-394f,346f}){
-    foreach(int s in new[]{-1,1})Box(x,2,s*393,34,205,17,Cast);
-    Box(x,201,0,34,11,802,Cast);
-    Box(x,210,-85,41,7,67,Zinc);
-   }
-   Box(-95,204,82,190,2,131,Enamel);
-   for(int i=0;i<7;i++)Box(-137+7*i,205,85,2+i%4,2,79,Ink);
-  }
   void Can(){
    Box(0,0,0,414,353,247,Teal);
    foreach(int s in new[]{-1,1}){
@@ -372,7 +358,6 @@ internal sealed partial class Items125 {
     case "b:17-06":Can();break;
     case "b:27-04":case "b:27-08":Tray(id=="b:27-08");break;
     case "b:27-05":case "b:27-06":case "b:27-07":Collar(id=="b:27-07");break;
-    case "a:16-03":case "a:16-04":Bale(id=="a:16-03");break;
     case "a:16-06":Spool();break;
     case "1:29-06":
      Rod(P(-180,11,0),P(122,11,0),11,Steel,12);

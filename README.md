@@ -1,6 +1,6 @@
-# Passazh · 0.8.0 Beta
+# Passazh · 0.8.1 Beta
 
-**English** · [Русский](#пассаж--080-beta)
+**English** · [Русский](#пассаж--081-beta)
 
 Passazh is a custom single-player map for SPT based on a real Soviet-era building that once housed an industrial kitchen. The map ID in files and logs is `passazh`.
 
@@ -8,7 +8,7 @@ Passazh is a custom single-player map for SPT based on a real Soviet-era buildin
 
 [Releases](https://github.com/Klidevich/Passazh/releases) · [Report a bug](https://github.com/Klidevich/Passazh/issues/new) · [Build from source](BUILD.md)
 
-> **0.8.0 Beta** · Search containers, listen for footsteps through doors and watch for PMCs as soon as the raid starts.
+> **0.8.1 Beta** · In two solo runs per version with Engine Fixes 0.33.3 enabled and bots disabled, average FPS rose from 85.73 in 0.8.0 to 95.48 (+11.4%). The 99th percentile frame time fell from 17.64 to 15.15 ms. Results vary by system and raid.
 
 ## Before you start
 
@@ -16,7 +16,7 @@ Passazh is a custom single-player map for SPT based on a real Soviet-era buildin
 |---|---|
 | Platform | Windows x64 and a separate local installation of SPT **4.1.6** |
 | Loader | CustomMapLoader from the Tushonka Mapping SDK release |
-| Map | `Passazh-0.8.0-beta.zip` from Releases or your own build |
+| Map | `Passazh-0.8.1-beta.zip` from Releases or your own build |
 | Profile | A separate test PMC. Back up your profile before installing the map. |
 
 Launch SPT as usual. This beta targets solo play on SPT 4.1.6. Fika and other SPT versions are untested.
@@ -25,8 +25,8 @@ Launch SPT as usual. This beta targets solo play on SPT 4.1.6. Fika and other SP
 
 1. Open your SPT root folder. It contains `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
 2. Download [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Follow the [SDK instructions](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3) to install both the client and server components. If you already have the required version, check that both components are installed.
-3. Look for **Passazh-0.8.0-beta.zip** under [Releases](https://github.com/Klidevich/Passazh/releases). If the beta is not listed yet, [build it from source](BUILD.md). GitHub’s automatic source archives do not include a playable build.
-4. Close the game and server. Extract both `BepInEx` and `SPT_Runtime` into your SPT root. When upgrading from 0.6.5, replace the existing map files and check that `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll` is present. The new server mod ships in the ZIP.
+3. Download [Passazh-0.8.1-beta.zip](https://github.com/Klidevich/Passazh/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip) or [build it from source](BUILD.md). GitHub’s automatic source archives do not include a playable build.
+4. Close the game and server. Extract both `BepInEx` and `SPT_Runtime` into your SPT root. When upgrading, replace the existing map files and check that `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll` is present.
 5. The optional `Passazh` folder in the same ZIP contains the site and basement plans, the installation manifest and checksums. You can keep it outside SPT.
 
 **To uninstall**, close the game and server. Remove only the Passazh files listed in the matching `Passazh/files.json` manifest, including `PassazhLoot.dll` for the beta. Keep the shared CustomMapLoader folders.
@@ -109,9 +109,9 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 ---
 
-# Пассаж · 0.8.0 Beta
+# Пассаж · 0.8.1 Beta
 
-[English](#passazh--080-beta) · **Русский**
+[English](#passazh--081-beta) · **Русский**
 
 Пользовательская локация для одиночной игры в SPT. За основу взято реальное советское здание — бывшая фабрика-кухня. Идентификатор карты в файлах и журналах — `passazh`.
 
@@ -119,7 +119,7 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 [Все версии](https://github.com/Klidevich/Passazh/releases) · [Сообщить об ошибке](https://github.com/Klidevich/Passazh/issues/new) · [Собрать из исходников](BUILD.md)
 
-> **0.8.0 Beta** · Обыскивайте контейнеры, прислушивайтесь к шагам за дверями и будьте готовы к встрече с ЧВК с первых секунд рейда.
+> **0.8.1 Beta** · За два прохода на каждой версии с Engine Fixes 0.33.3 и без ботов средний FPS вырос с 85,73 в 0.8.0 до 95,48 (+11,4%). Время кадра на 99-м процентиле снизилось с 17,64 до 15,15 мс. Результат зависит от системы и условий рейда.
 
 ## Перед первым запуском
 
@@ -127,7 +127,7 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 |---|---|
 | Платформа | Windows x64, отдельная локальная установка SPT **4.1.6** |
 | Загрузчик | CustomMapLoader из релиза Tushonka Mapping SDK |
-| Карта | `Passazh-0.8.0-beta.zip` из раздела Releases или собственной сборки |
+| Карта | `Passazh-0.8.1-beta.zip` из раздела Releases или собственной сборки |
 | Профиль | Отдельный тестовый ЧВК. Сохраните резервную копию профиля до установки |
 
 Запускайте SPT как обычно. Бета рассчитана на одиночную игру в SPT 4.1.6. Совместимость с Fika и другими версиями SPT не проверена.
@@ -136,8 +136,8 @@ The [build guide](BUILD.md) covers scene setup and packaging. This project uses 
 
 1. Откройте корневой каталог SPT, в котором находятся `EscapeFromTarkov.exe`, `BepInEx` и `SPT_Runtime`.
 2. Скачайте [CustomMapLoader.zip](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip). Установите клиентскую и серверную части загрузчика согласно [инструкции SDK](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/1.9.3). Если нужная версия уже установлена, убедитесь, что установлены обе части загрузчика.
-3. Найдите **Passazh-0.8.0-beta.zip** в разделе [Releases](https://github.com/Klidevich/Passazh/releases). Если беты пока нет в списке, её можно [собрать из исходников](BUILD.md). Автоматические архивы GitHub с пометкой `Source code` не содержат готовой карты.
-4. Закройте игру и сервер. Распакуйте обе папки `BepInEx` и `SPT_Runtime` в корень SPT. При обновлении с 0.6.5 замените файлы карты и проверьте наличие `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll`. Новый серверный мод входит в архив.
+3. Скачайте [Passazh-0.8.1-beta.zip](https://github.com/Klidevich/Passazh/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip) или [соберите карту из исходников](BUILD.md). Автоматические архивы GitHub с пометкой Source code не содержат готовой карты.
+4. Закройте игру и сервер. Распакуйте обе папки `BepInEx` и `SPT_Runtime` в корень SPT. При обновлении замените файлы карты и проверьте наличие `SPT_Runtime/user/mods/PassazhLoot/PassazhLoot.dll`.
 5. В папке `Passazh` того же архива лежат общий план, план подвала, список файлов мода и контрольные суммы. Эту папку можно сохранить отдельно от SPT.
 
 **Для удаления** закройте игру и сервер. Удалите только файлы Пассажа из списка `Passazh/files.json` соответствующей версии, включая `PassazhLoot.dll` для беты. Сохраните общие папки CustomMapLoader.

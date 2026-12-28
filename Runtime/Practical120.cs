@@ -73,18 +73,38 @@ internal static class Practical120 {
    float scale=l.intensity<.60f?.32f:1f; // two damaged lamps
    if(wall){
     var pos=lens.position;var rot=lens.rotation;
-    t.rotation=Quaternion.LookRotation(Vector3.down+inward*1.2f,Vector3.up);
+    // Catch the first tread of the return flight at the club. The axis
+    // remains below eye level on the landing and stops short of the glass.
+    var beam=id=="1:Л2-03"?new Vector3(-.14f,-1f,-1.62f):Vector3.down+inward*1.2f;
+    t.rotation=Quaternion.LookRotation(beam,Vector3.up);
     lens.SetPositionAndRotation(pos,rot);
    }
    l.range=Mathf.Clamp(reach*1.52f,3.8f,6.65f);
    l.intensity=scale*Mathf.Clamp(reach*reach*.339f,2.25f,4.65f);
    if(id=="2:33-19"){
     var at=lens.position;var rot=lens.rotation;
-    t.rotation=Quaternion.LookRotation(new Vector3(.35f,-1f,.28f),Vector3.forward);
+    // Keep the club spot on the microphone side, off the dining tables.
+    t.rotation=Quaternion.LookRotation(new Vector3(.81f,-1f,.78f),Vector3.forward);
+    l.color=Color.Lerp(l.color,new Color(.72f,.81f,1f),.52f);
     lens.SetPositionAndRotation(at,rot);
    }
    if(id=="b:33-10")l.color=new Color(1f,.895f,.77f);
    l.spotAngle=wall?WallCone(inward):Mathf.Clamp(2f*Mathf.Rad2Deg*Mathf.Atan2(span,drop)+20f,88f,114f);
+   // Aim the beam, never the fixture or its mounting. In the dispensary
+   // the cabinet stands west of the pendant. Keep the adjacent exchange
+   // narrower, with light on the counter instead of the corridor floor.
+   if(id=="1:Л2-03")l.spotAngle=52f;
+   if(id=="2:33-19")l.spotAngle=65f;
+   if(id=="1:24-06" || id=="1:23-06"){
+    bool pharmacy=id=="1:24-06";
+    var target=pharmacy?new Vector3(27.88f,1.26f,7.925f):new Vector3(26.06f,.81f,7.43f);
+    var at=lens.position;var rot=lens.rotation;
+    t.rotation=Quaternion.LookRotation(target-p,Vector3.forward);
+    lens.SetPositionAndRotation(at,rot);
+    l.spotAngle=pharmacy?78f:64f;
+    // The white enamel and the countertop face the tilted beam directly.
+    l.intensity*=pharmacy?.42f:.83f;
+   }
    l.innerSpotAngle=l.spotAngle*.46f;
    l.shadows=LightShadows.Soft;l.shadowStrength=1f;
    l.shadowBias=.01f;l.shadowNormalBias=.23f;l.shadowNearPlane=.085f;
@@ -121,6 +141,10 @@ internal static class Practical120 {
    }
    Fill("Base",p+inward*.44f-Vector3.up*.235f,.68f,.24f,new Color(1f,.85f,.67f));
    var reflected=p+inward*1.08f;
+   if(id=="2:33-19" || id=="1:24-06" || id=="1:23-06"){
+    var ray=t.forward;
+    reflected+=Vector3.ProjectOnPlane(ray,Vector3.up)*1.6f;
+   }
    reflected.y=floor+Mathf.Min(1.09f,drop*.45f);
    Fill("GI",reflected,1.04f,.34f,new Color(.91f,.81f,.71f));
   }

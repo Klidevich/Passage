@@ -57,8 +57,16 @@ internal static partial class LocalLibrary {
     if(line.Length==0||line.StartsWith("#"))continue;
     var row=line.Split('\t');
     if(row.Length!=14||row[4]!="yard")throw new InvalidDataException("Malformed yard reference");
+    // Keep the crossing in West Square readable between the two lampposts.
+    // No collision, foliage beds or searchable containers are removed.
+    if(row[13]=="visual"&&(row[3]=="Grove_097_newspaper_1"||row[3]=="Grove_098_box_juice_creased"||
+       row[3]=="Grove_143_City_Leaves_A"||row[3]=="Grove_144_City_Leaves_A"))continue;
     if(row[13]=="overhaul")liftCentre=new Vector3(Num(row[5]),Num(row[6]),Num(row[7]));
     SelectYardLamp130(row);
+    yardCount++;
+    yield return row;
+   }
+   foreach(var row in DispatchDesk132().Concat(GardenMargin132())){
     yardCount++;
     yield return row;
    }
@@ -226,6 +234,7 @@ internal static partial class LocalLibrary {
    int patches=0;
    foreach(Transform bed in plant){
     if(!bed.name.StartsWith("Meadow_",StringComparison.Ordinal))continue;
+    TrimWalk132(bed.GetComponent<MeshFilter>());
     var rr=Temp(bed.gameObject.AddComponent<MeshRenderer>());
     rr.sharedMaterial=meadow;
     rr.shadowCastingMode=ShadowCastingMode.Off;
@@ -531,6 +540,17 @@ internal static partial class LocalLibrary {
     if(pressing)light.color=new Color(1f,.88f,.71f);
    }
    if(row[3]=="HallPanelLight")light.intensity=3.15f;
+   // Aim the existing cool pendant across the aisle, grazing the pump
+   // housing. The warm tube covers the inlet on the other side of the pipe.
+   if(row[3]=="HallLight_1"||row[3]=="HallLight_0"){
+    bool cool=row[3]=="HallLight_1";
+    var axis=cool?new Vector3(.65f,-1f,-.32f):new Vector3(.31f,-1f,.29f);
+    lamp.transform.rotation=Quaternion.LookRotation(axis,Vector3.forward);
+    light.range=cool?6.80f:6.45f;
+    light.spotAngle=cool?110f:105f;
+    light.innerSpotAngle=cool?57f:49f;
+    light.intensity=cool?3.24f:2.16f;
+   }
    if(row[3]=="TyreMachines")light.intensity=3.55f;
    if(row[3]=="TyreAir" || row[3]=="TyrePatch" || row[3]=="TyreDial"){
     light.range=5.1f;
@@ -553,6 +573,15 @@ internal static partial class LocalLibrary {
     light.innerSpotAngle=position.x<0?58:45;
     light.intensity=position.x<0?4.7f:position.z<31?1.27f:position.x<26?1.12f:1.55f;
     if(mode=="warm")light.color=new Color(1f,.776f,.498f);
+    // Aim the end tubes along the open strip between the two cargo rows.
+    // The crate row (z=34.6) stays out of the core of the beam.
+    if(row[3].StartsWith("Loading_40_",StringComparison.Ordinal)||
+       row[3].StartsWith("Loading_42_",StringComparison.Ordinal)){
+     var axis=new Vector3(position.x<26?.44f:-.44f,-1f,-.15f);
+     lamp.transform.rotation=Quaternion.LookRotation(axis,Vector3.forward);
+     light.spotAngle=74f;
+     light.innerSpotAngle=32f;
+    }
    }
    if(row[3].StartsWith("Market_",StringComparison.Ordinal)){
     light.range=4.88f;
@@ -569,6 +598,11 @@ internal static partial class LocalLibrary {
    }
    if(row[3].StartsWith("Workshop_",StringComparison.Ordinal)){
     light.intensity=3f;
+    if(row[3].StartsWith("Workshop_25_",StringComparison.Ordinal)){
+     var jack=new Vector3(38.88f,.28f,64.21f);
+     lamp.transform.rotation=Quaternion.LookRotation(jack-lamp.transform.position,Vector3.forward);
+     light.spotAngle=72f;light.innerSpotAngle=37f;
+    }
     if(position.x>45 && position.x<52 && position.z<58){
      light.color=new Color(1f,.846f,.641f);
      light.innerSpotAngle=65;
@@ -588,6 +622,11 @@ internal static partial class LocalLibrary {
     light.range=desk?2.74f:3.74f;
     light.spotAngle=desk?87f:103f;
     light.innerSpotAngle=desk?39f:46f;
+    if(row[3].StartsWith("Transit_002_",StringComparison.Ordinal)){
+     // Keep the penumbra inside the outer posts of the 5.89 m shelter.
+     light.spotAngle=93f;
+     lamp.transform.rotation=Quaternion.LookRotation(new Vector3(0,-1f,-.175f),Vector3.forward);
+    }
     light.intensity=desk?1.27f:mode=="warm"?.48f:.91f;
     light.color=desk?new Color(1f,.784f,.532f):mode=="warm"?
      new Color(.98f,.84f,.632f):new Color(.835f,.908f,.821f);

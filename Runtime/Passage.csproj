@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework><LangVersion>latest</LangVersion>
-    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.0-beta</Version>
+    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.1-beta</Version>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <Managed>$(GameRoot)\EscapeFromTarkov_Data\Managed</Managed>
@@ -30,4 +30,5 @@
   </ItemGroup>
   <ItemGroup><EmbeddedResource Include="../Data/rooms130.tsv" LogicalName="Passage.Rooms130"/></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../Data/cells131.bin" LogicalName="Passage.Cells131"/></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../Data/solar145.bin" LogicalName="Passage.Solar145"/></ItemGroup>
 </Project>

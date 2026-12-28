@@ -60,7 +60,7 @@ internal static partial class LocalLibrary {
   CloseStockArchives();
  }
 }
-[BepInPlugin("local.passage.runtime","Passage Runtime","0.8.0")]
+[BepInPlugin("local.passage.runtime","Passage Runtime","0.8.1")]
 public sealed class PassagePlugin:BaseUnityPlugin {
  readonly HarmonyLib.Harmony climate=new HarmonyLib.Harmony("local.passage.runtime.climate92");
  int attached=-1;
@@ -130,12 +130,13 @@ public sealed class PassagePlugin:BaseUnityPlugin {
    Logger.LogInfo(Practical120.Install(root));
    Logger.LogInfo(Extra120.Install(root));
    Rect120.Install(root);
-   Logger.LogInfo(Volume120.Install(root));
    Logger.LogInfo(Practical120.Windows(root));
    Logger.LogInfo(Cellar124.Install(root));
    Logger.LogInfo(Upper124.Install(root));
+   Logger.LogInfo(Models126.Inside132(root));
    Logger.LogInfo(FixturePlan130.Install(root));
    LocalLibrary.EmergencyLighting(root);
+   Logger.LogInfo(Volume120.Install(root));
    district93=new District93(root);Logger.LogInfo("Passazh local objects loaded, faded lights "+district93.FadedCount);
    Camera.onPreCull+=BeforeDistrict98;
    try {
@@ -146,8 +147,8 @@ public sealed class PassagePlugin:BaseUnityPlugin {
    grain102=Render97.Grain102();
    if(grain102)solid102=Render97.Solid102(root);
    Logger.LogInfo("Passage102 solid materials "+(solid102?.Count??0));
-   visibility97=new Visibility97(root,shadow101?.Sources102());
-   Logger.LogInfo("Passage108 simple="+(solid102?.Count(m=>m.IsKeywordEnabled("PASSAGE_SIMPLE108"))??0)+" "+visibility97.Summary+" "+shadow101?.SunStats);
+   visibility97=new Visibility97(root,shadow101?.Sources102(),shadow101);
+   Logger.LogInfo("Passage108 simple="+(solid102?.Count(m=>m.IsKeywordEnabled("PASSAGE_SIMPLE108"))??0)+" rooms146="+shadow101?.RoomBins146+" "+visibility97.Summary+" "+shadow101?.SunStats);
    root.AddComponent<PassageSound99>().Setup();
    rainLight99.Setup();
    Logger.LogInfo("Passage109 "+Render97.Opaque?.Summary);
@@ -203,7 +204,7 @@ public sealed class PassagePlugin:BaseUnityPlugin {
   if(eye && eye.cameraType==CameraType.Game && !eye.orthographic && eye==Camera.main){
    district93?.Tick(eye);
    Rect120.Tick(eye);
-  }
+  }else if(eye && (eye.cullingMask&((1<<11)|1))!=0)district93?.Restore142();
  }
  internal void Refresh92(){
   if(attached== -1)return;

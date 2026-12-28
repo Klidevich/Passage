@@ -15,6 +15,7 @@ internal static partial class LocalLibrary {
   anchors63=File.ReadLines(Path.Combine(dir,"anchors63.tsv")).Select(s=>s.Split('\t'))
     // This is the searchable duffel. Reserve the silhouette for usable containers.
     .Where(r=>!IsLoot104(r[2])&&(r[0]!="bundle"||Scenery104(r[2]))).ToArray();
+  anchors63=CellarLayout132(anchors63);
   var models=new Dictionary<string,MeshFilter>();
   foreach(var row in anchors63.Where(r=>r[0]=="bundle")){
    string code=row[2];

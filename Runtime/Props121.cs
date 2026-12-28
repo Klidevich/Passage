@@ -4,12 +4,17 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using V=UnityEngine.Vector3;
 
-// Keep visual geometry separate from imported assets, lightmaps and collision.
+// Keep visual geometry separate from imported assets and lightmaps.
+// Only the L2 guard needs its matching mesh collider to follow the joint.
 internal static class Props121 {
  static readonly List<(MeshFilter filter, Mesh original, Mesh visual)> owned=new List<(MeshFilter,Mesh,Mesh)>();
  public static void Release(){
   foreach(var entry in owned){
-   if(entry.filter&&entry.filter.sharedMesh==entry.visual)entry.filter.sharedMesh=entry.original;
+   if(entry.filter&&entry.filter.sharedMesh==entry.visual){
+    if(entry.visual.name=="Plant_stairs_concrete"&&entry.filter.TryGetComponent<MeshCollider>(out var slab)&&slab.sharedMesh==entry.visual)
+     slab.sharedMesh=entry.original;
+    entry.filter.sharedMesh=entry.original;
+   }
    if(entry.visual)UnityEngine.Object.Destroy(entry.visual);
   }
   owned.Clear();
@@ -21,7 +26,7 @@ internal static class Props121 {
  }
  public static string Install(GameObject root){
   Release();
-  int roof=0,sets=0,chips=0,piles=0,front=0,bridge=0,errors=0,panel=0,towels=0;
+  int roof=0,sets=0,chips=0,piles=0,front=0,bridge=0,errors=0,panel=0,towels=0,stairJoints=0;
   MeshFilter red=null,stock=null;
   var builder=new Fragments();
   var benches=new Bench121();int tabletop=0;
@@ -70,11 +75,52 @@ internal static class Props121 {
     if(key.Contains("|2:Г2|"))bridge+=changed;
    }catch(Exception e){if(errors++<3)Debug.LogWarning("Props121 "+key+" "+e);}
   }
+  // The cast guards are bundled under the separate yard root, even indoors.
+  foreach(var yard in root.scene.GetRootGameObjects()){
+   if(yard.name!="Passazh service yard")continue;
+   foreach(string key in new[]{"Plant_stairs_concrete","Plant_stairs_cap"}){
+    var joint=yard.transform.Find(key);
+    if(!joint||!joint.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh||!f.sharedMesh.isReadable)continue;
+    try{stairJoints+=LandingJoints(f,f.sharedMesh);}
+    catch(Exception e){errors++;Debug.LogWarning("Props121 landing "+e);}
+   }
+  }
+  PassageClimate.Log.LogInfo("L2 seated joint vertices="+stairJoints);
   if(red&&stock){
    try{roof=Roof(red,stock);}
    catch(Exception e){errors++;Debug.LogWarning("Props121 roof "+e);}
   }
   return $"Props121 roof={roof} chips={chips} rubble={piles} s:01={front} 2:Г2={bridge} brickSets={sets} panel={panel}/4 towels={towels} tabletop={tabletop} meshes={owned.Count} errors={errors}";
+ }
+
+ // The shipped scene bundle predates the L2 joins in PassazhStairs.Tower.
+ // Match only the old end planes, so a rebuilt scene needs no private mesh.
+ static int LandingJoints(MeshFilter filter,Mesh source){
+  var origin=new V(-33.18703f,0,-25.36355f);
+  var axis=new V(-.529919f,0,-.848048f);
+  var side=V.Cross(axis,V.up);
+  V[] points=source.vertices;
+  int count=0;
+  for(int k=0;k<points.Length;k++){
+   V a=points[k]-origin;
+   float u=V.Dot(axis,a),v=V.Dot(side,a);
+   if(Mathf.Abs(u+.02f)<.074f&&Mathf.Abs(v-.02f)<.0005f&&a.y>=-.07f&&a.y<=.95f){
+    points[k]-=side*.084f;
+   }else if(Mathf.Abs(v)<.134f&&
+       ((Mathf.Abs(u-3.85f)<.134f&&Mathf.Abs(a.y-1.91f)<.0005f)||
+        (Mathf.Abs(u-3.71f)<.134f&&Mathf.Abs(a.y-6.36f)<.0005f))){
+    points[k].y+=.012f;
+   }else continue;
+   count++;
+  }
+  if(count==0)return 0;
+  Mesh seated=UnityEngine.Object.Instantiate(source);
+  seated.name=source.name;
+  seated.vertices=points;
+  seated.RecalculateBounds();
+  Replace(filter,seated);
+  if(filter.TryGetComponent<MeshCollider>(out var hit)&&hit.sharedMesh==source)hit.sharedMesh=seated;
+  return count;
  }
 
  // The donor was propped at 15 degrees. Only flatten copies laid directly on

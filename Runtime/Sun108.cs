@@ -6,9 +6,9 @@ using UnityEngine.Rendering;
 // A depth-only alternative to an existing Depth101 cell. The occluder is
 // always in the very same draw, even when the cascade cuts across the cell.
 // The full mesh and its bounds are retained. The visible mesh is never touched.
-internal sealed class Sun108 : IDisposable {
+internal sealed partial class Sun108 : IDisposable {
  const int Layer=11;
- static readonly bool Build=Environment.GetEnvironmentVariable("PASSAGE_SUN108")=="1";
+ internal static readonly bool Build=Environment.GetEnvironmentVariable("PASSAGE_SUN108")=="1";
  internal static bool Bypass {get;set;}
  static readonly Vector3 Sun=FixedSky100.Direction.normalized;
  static readonly Vector3 U=Vector3.Cross(Vector3.up,Sun).normalized;
@@ -88,7 +88,7 @@ internal sealed class Sun108 : IDisposable {
  }
  readonly List<Cell> cells=new List<Cell>();
  int tested,saved,vertices;
- public string Summary=>$"sunTest={Build} saved={saved} active={ActiveSavedTriangles}";
+ public string Summary=>$"sunTest={Build} saved={saved} active={ActiveSavedTriangles} solar145={solarCells145.Count}/{solarCount145}";
  public int ActiveCells {get;private set;}
  public int ActiveSavedTriangles {get;private set;}
  public void Prepare(MeshFilter filter,List<Vector3> coords,List<int> indices,
@@ -142,8 +142,10 @@ internal sealed class Sun108 : IDisposable {
  // replacement scans every scene object, which is unsuitable for pre-cull.
 #pragma warning disable CS0618
  bool FixedOnly(){
+  float distance=QualitySettings.shadowDistance;
   if(Bypass || !PassageClimate.Ready93 || !root || !root.localToWorldMatrix.Equals(initial) ||
-     QualitySettings.shadowCascades!=4 || !Mathf.Approximately(QualitySettings.shadowDistance,110f))return false;
+     QualitySettings.shadowCascades!=4 ||
+     !(Mathf.Approximately(distance,60f)||Mathf.Approximately(distance,110f)))return false;
   bool found=false;
   // Unity's per-layer light lists include dynamically spawned weapon lights.
   // Never search the scene hierarchy from a render callback.

@@ -66,19 +66,21 @@ internal static class Fixtures119 {
    renderer.sharedMaterial=mat;
    renderer.shadowCastingMode=mat==glow?ShadowCastingMode.Off:ShadowCastingMode.On;
   }
-  void Lamp(string room,Vector3 basePoint,Vector3 target,float range,float power,float ceiling,bool existing,bool utility=false){
+  void Lamp(string room,Vector3 basePoint,Vector3 target,float range,float power,float ceiling,bool existing,bool utility=false,bool flush=false){
    var node=new GameObject("Plafond119 "+room);
    node.transform.SetParent(root.transform,false);
    node.transform.position=basePoint;
-   if(!existing){
-    var length=ceiling-basePoint.y-.105f;
-    if(length>.01f)foreach(float x in new[]{-.242f,.242f})
-     Part(node.transform,"hanger",basePoint+new Vector3(x,.105f+length*.5f,0),new Vector3(.016f,length,.016f),zinc);
-    Part(node.transform,"pan",basePoint+Vector3.up*.053f,new Vector3(.78f,.106f,.28f),zinc);
+   if(!flush){
+    if(!existing){
+     var length=ceiling-basePoint.y-.105f;
+     if(length>.01f)foreach(float x in new[]{-.242f,.242f})
+      Part(node.transform,"hanger",basePoint+new Vector3(x,.105f+length*.5f,0),new Vector3(.016f,length,.016f),zinc);
+     Part(node.transform,"pan",basePoint+Vector3.up*.053f,new Vector3(.78f,.106f,.28f),zinc);
+    }
+    Part(node.transform,"diffuser",basePoint-Vector3.up*.018f,new Vector3(.66f,.036f,.168f),glow);
+    foreach(float x in new[]{-.30f,.30f})
+     Part(node.transform,"clip",basePoint+new Vector3(x,-.021f,0),new Vector3(.021f,.043f,.188f),zinc);
    }
-   Part(node.transform,"diffuser",basePoint-Vector3.up*.018f,new Vector3(.66f,.036f,.168f),glow);
-   foreach(float x in new[]{-.30f,.30f})
-    Part(node.transform,"clip",basePoint+new Vector3(x,-.021f,0),new Vector3(.021f,.043f,.188f),zinc);
    var go=new GameObject((utility?"Passage120 ":"Passage119 ")+room+" MainSpot");
    go.transform.SetParent(node.transform,false);
    go.transform.position=basePoint-Vector3.up*.095f;
@@ -126,12 +128,16 @@ internal static class Fixtures119 {
    foreach(float offset in new[]{0f,-.242f,.242f}){
     if(Physics.Raycast(centre+Vector3.right*offset,Vector3.up,height-centre.y-.025f,mask,QueryTriggerInteraction.Ignore))return;
    }
-   var p=new Vector3(x,Mathf.Min(height-.155f,floor+2.99f),z);
-   if(Physics.CheckBox(p,new Vector3(.40f,.128f,.15f),Quaternion.identity,mask,QueryTriggerInteraction.Ignore))return;
+   // Native ceiling fittings only. No temporary pan, clips or generic suspension.
+   bool flush=room=="1:01"||room=="1:32";
+   var size=flush?LocalLibrary.FixtureSize132(room):Vector3.zero;
+   var p=new Vector3(x,flush?height-size.y:Mathf.Min(height-.155f,floor+2.99f),z);
+   var probe=flush?p+Vector3.up*(size.y*.5f-.015f):p;
+   if(Physics.CheckBox(probe,flush?size*.5f:new Vector3(.40f,.128f,.15f),Quaternion.identity,mask,QueryTriggerInteraction.Ignore))return;
    var aim=new Vector3(tx,floor+.46f,tz);
    if(Physics.Linecast(p,aim,mask,QueryTriggerInteraction.Ignore))return;
    float power=room=="b:31"?.56f:room=="b:Л6"?.72f:room=="b:10"?.85f:floor<0f?1.32f:1.75f;
-   Lamp(room+" service",p,aim,4.7f,power,height,false,true);
+   Lamp(room+" service",p,aim,flush?5.55f:4.7f,flush?power*1.52f:power,height,false,true,flush);
    placed.Add(room);
   }
   Service("b:12",-5.15f,16.58f,-3.85f,16.94f);
@@ -145,9 +151,10 @@ internal static class Fixtures119 {
   Service("b:Л2",-30.20f,-24.21f,-30.68f,-25.23f);
   Service("b:Л3",5.37f,-24.07f,5.93f,-24.94f);
   Service("1:Л4",-19.45f,18.73f,-18.48f,18.73f);
-  Service("1:01",3.53f,12.25f,4.35f,11.38f);
+  // Cross light beside D043. The landing at L3 retains its original wall lamp.
+  Service("1:01",-13.26f,11.24f,-13.21f,12.54f);
   Service("1:04",-9.08f,15.50f,-8.70f,14.57f);
-  Service("1:Л3",4.25f,-23.29f,5.15f,-24.18f);
+  Service("1:32",-.46f,-28.15f,-.46f,-28.19f);
   Service("1:37",-45.72f,-9.10f,-45.14f,-8.60f);
   Service("1:38",-46.30f,-3.88f,-47.08f,-3.30f);
   Service("2:10",-11.15f,7.00f,-10.89f,8.03f);
