@@ -1,6 +1,6 @@
 # Passage
 
-**[Download 0.8.1 Beta](https://github.com/Klidevich/Passage/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip)** · [Install](#installation) · [Report a bug](https://github.com/Klidevich/Passage/issues/new)
+**[Download 0.8.2 Beta](https://github.com/Klidevich/Passage/releases/download/v0.8.2-beta/Passage-0.8.2.zip)** · [Install](#installation) · [Report a bug](https://github.com/Klidevich/Passage/issues/new)
 
 Passage is a **150 × 150 m custom map for SPT**. I built it around a real Soviet building.
 
@@ -12,12 +12,12 @@ I’ve only tested Passage on **SPT 4.1.6** in solo play. Fika is untested. Back
 
 1. Close the game and server. Open the SPT folder that contains `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
 2. Install [TushonkaMappingSDK](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip), client and server. If you already have it, skip this step.
-3. Extract the `BepInEx` and `SPT_Runtime` folders from [the 0.8.1 Beta ZIP](https://github.com/Klidevich/Passage/releases/download/v0.8.1-beta/Passazh-0.8.1-beta.zip) into that same SPT folder. Overwrite the old map files if you’re updating.
-4. Start SPT as usual. In 0.8.1 Beta, look for **Пассаж** in the raid menu.
+3. Extract the `BepInEx` and `SPT_Runtime` folders from [the 0.8.2 Beta ZIP](https://github.com/Klidevich/Passage/releases/download/v0.8.2-beta/Passage-0.8.2.zip) into that same SPT folder. Overwrite the old map files if you’re updating.
+4. Start SPT as usual. Look for **Passage** in the raid menu, or **Пассаж** if you play in Russian. Raids start at **15:28**.
 
 The third folder contains both plans, the file list and checksums. Keep it wherever you like.
 
-Building 0.8.2 from source? Look for **Passage** in the raid menu, or **Пассаж** if you play in Russian. Raids start at **15:28**.
+Both the client and server use the mod GUID `com.klidedemana.passage`. The internal map ID remains `passazh`.
 
 ## Who else is here?
 
@@ -81,4 +81,4 @@ Please tell me if you get stuck, see shadows disappear on the stairs or lose fra
 
 Passage is an independent community map for SPT.
 
-[Build from source](https://github.com/Klidevich/Passage/blob/main/BUILD.md) · [SDK license](https://github.com/Klidevich/Passage/blob/main/Data/SDK-LICENSE) · [SHA-256 checksum](https://github.com/Klidevich/Passage/releases/download/v0.8.1-beta/SHA256SUMS.txt)
+[Build from source](https://github.com/Klidevich/Passage/blob/main/BUILD.md) · [SDK license](https://github.com/Klidevich/Passage/blob/main/Data/SDK-LICENSE) · [SHA-256 checksum](https://github.com/Klidevich/Passage/releases/download/v0.8.2-beta/SHA256SUMS.txt)

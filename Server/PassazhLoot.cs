@@ -18,7 +18,7 @@ namespace PassazhLoot;
 
 public record ModMetadata : IModMetadata
 {
-    public string ModGuid { get; init; } = "local.passazh.loot";
+    public string ModGuid { get; init; } = "com.klidedemana.passage";
     public string Name { get; init; } = "Passage Loot";
     public string Author { get; init; } = "Klidevich";
     public List<string>? Contributors { get; init; }
