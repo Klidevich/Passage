@@ -188,8 +188,7 @@ def check_spawns(points, settings):
     require(len(bosses) == 6 and {x["BossName"]: x["BossChance"] for x in bosses
             if x["BossName"].startswith("boss")} == {"bossKilla": 40, "bossTagilla": 30},
             "Unexpected boss configuration")
-    # Keep EFT's start-wave flags for profile loading and squad placement.
-    # PassazhBossFloors schedules character creation on the playable raid clock.
+    # Separation is spatial. All first-wave groups still deploy on raid start.
     require(all(b["Time"] == -1 and b["Delay"] == 0 and not b["RandomTimeSpawn"]
                 and b["BossZone"] == "ZoneMain" and not b["TriggerName"] for b in bosses),
             "Unexpected timing or trigger for a starting group")

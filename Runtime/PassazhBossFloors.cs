@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using EFT;
 using EFT.Bots;
 using EFT.Game.Spawning;
@@ -17,14 +16,6 @@ internal sealed class PassazhBossFloors : MonoBehaviour
     static PassazhBossFloors active;
     readonly Harmony hooks = new Harmony("local.passage.runtime.boss-floors");
     readonly List<Guard> guards = new List<Guard>(2);
-
-    // The scenario timers run during deployment. Keep EFT's start-wave flags
-    // and chosen squads, but release them on the playable raid clock.
-    const float FirstWaveSeconds = 5f;
-    readonly Queue<TaskCompletionSource<bool>> waiting = new Queue<TaskCompletionSource<bool>>(16);
-    LocalGame startGame;
-    Profile creating;
-    bool opening, released;
 
     readonly List<V> squads = new List<V>(4);
     readonly HashSet<V> placed = new HashSet<V>();
@@ -63,8 +54,6 @@ internal sealed class PassazhBossFloors : MonoBehaviour
             hooks.Patch(AccessTools.Method(typeof(LocalGame), nameof(LocalGame.ModifySettings)),
                 prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(SaveWaves)),
                 postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(RestoreWaves)));
-            hooks.Patch(AccessTools.Method(typeof(BotCreatorClient), nameof(BotCreatorClient.CreateBot)),
-                prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(StartCharacter)));
             PassageClimate.Log.LogInfo("PASSAZH BOSSES ready ZoneMain, floor guards enabled");
         }
         catch(Exception ex) {
@@ -74,63 +63,10 @@ internal sealed class PassazhBossFloors : MonoBehaviour
 
     void OnDestroy()
     {
-        released = true;
-        while (waiting.Count > 0) waiting.Dequeue().TrySetResult(false);
-        startGame = null;
         if(active!=this)return;
         active=null;
         hooks.UnpatchSelf();
         guards.Clear();
-    }
-
-    // Keep profile loading, map placement and the squad callback in EFT's
-    // normal pipeline. Only the creation of the local character waits.
-    static bool StartCharacter(BotCreatorClient __instance, Profile __0, PositionNote __1,
-        Action<BotOwner> __2, bool __3, System.Threading.CancellationToken __4, ref Task __result)
-    {
-        var owner = active;
-        if (!owner || owner.released || !__3 || ReferenceEquals(owner.creating, __0) ||
-            !(__instance._game is LocalGame game) || __4.IsCancellationRequested ||
-            (owner.startGame == null && game.Status == GameStatus.Started && game.PastTime >= FirstWaveSeconds))
-            return true;
-        var role = __0.Info.Settings.Role;
-        if (role != WildSpawnType.assault && role != WildSpawnType.assaultGroup &&
-            role != WildSpawnType.cursedAssault && role != WildSpawnType.pmcUSEC &&
-            role != WildSpawnType.pmcBEAR && !IsBoss(role)) return true;
-        if (owner.startGame == null) owner.startGame = game;
-        if (!ReferenceEquals(owner.startGame, game)) return true;
-
-        __result = owner.CreateOnStart(__instance, __0, __1, __2, __4);
-        return false;
-    }
-
-    async Task CreateOnStart(BotCreatorClient creator, Profile profile, PositionNote position,
-        Action<BotOwner> callback, System.Threading.CancellationToken cancel)
-    {
-        var ready = new TaskCompletionSource<bool>();
-        waiting.Enqueue(ready);
-        if (!await ready.Task || cancel.IsCancellationRequested || active != this ||
-            !ReferenceEquals(startGame, creator._game) || startGame.Status != GameStatus.Started) return;
-        // Bypass our prefix only for this re-entry. A squad may immediately
-        // submit its next member when this call returns.
-        Task creation;
-        creating = profile;
-        try { creation = creator.CreateBot(profile, position, callback, true, cancel); }
-        finally { creating = null; }
-        await creation;
-    }
-
-    void ReleaseFirstWaves()
-    {
-        if (released || waiting.Count == 0 || startGame == null ||
-            startGame.Status != GameStatus.Started || startGame.PastTime < FirstWaveSeconds) return;
-        // Building every character in a single frame caused a visible hitch.
-        if (!opening) {
-            opening = true;
-            PassageClimate.Log.LogInfo($"Passage opening waves {waiting.Count} at {startGame.PastTime:F3}s");
-        }
-        waiting.Dequeue().TrySetResult(true);
-        released = waiting.Count == 0;
     }
 
     // The AI selector checks Side but omits Category for normal waves.
@@ -302,7 +238,6 @@ internal sealed class PassazhBossFloors : MonoBehaviour
 
     void LateUpdate()
     {
-        ReleaseFirstWaves();
         for(int i=guards.Count-1;i>=0;i--) {
             var g=guards[i];
             if(!g.Bot || !g.Bot.GetPlayer || !g.Bot.GetPlayer.HealthController.IsAlive)guards.RemoveAt(i);
