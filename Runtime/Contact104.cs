@@ -3,7 +3,9 @@ using UnityEngine;
 internal static partial class LocalLibrary {
  // Selected unsupported props from the in-game contact survey. Work in
  // model bounds before the per-instance rotation and scale are applied.
- static void Contact104(Transform host,string id,Vector3 size){
+ // Also used by the editor bake. These contacts are otherwise created only
+ // after the client has resolved its local models.
+ internal static Vector3 SupportSize104(string id,Vector3 size){
   float x=.83f,y=.83f,z=.79f;
   switch(id){
    case "Env47_1110":case "V37_s:32_0#19":break;
@@ -15,13 +17,18 @@ internal static partial class LocalLibrary {
    case "Env47_1065":case "Env47_1059":case "Env46_783":case "Env46_780":case "Env46_765":
     // Keep scattered chips walkable. Only the raised spine takes weight.
     x=.58f;y=.46f;z=.44f;break;
-   default:return;
+   default:return Vector3.zero;
   }
+  return Vector3.Scale(size,new Vector3(x,y,z));
+ }
+ static void Contact104(Transform host,string id,Vector3 size){
+  var support=SupportSize104(id,size);
+  if(support==Vector3.zero)return;
   var child=new GameObject("Support104 "+id);
   child.transform.SetParent(host,false);
   child.layer=LayerMask.NameToLayer("Terrain");
   var box=child.AddComponent<BoxCollider>();
-  box.size=Vector3.Scale(size,new Vector3(x,y,z));
+  box.size=support;
   box.center=Vector3.up*(box.size.y*.5f);
  }
 }

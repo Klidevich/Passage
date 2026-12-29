@@ -372,13 +372,15 @@ internal static class PassazhContacts
             new List<NavMeshBuildMarkup>(), sources);
         sources.RemoveAll(item => {
             var c = item.component as Collider;
-            if (!c || (mask & (1 << c.gameObject.layer)) == 0 || !c.enabled || c.isTrigger || !c.gameObject.activeInHierarchy ||
+            if (!c || !c.enabled || c.isTrigger || !c.gameObject.activeInHierarchy ||
                 c.GetComponentInParent<EFT.Interactive.Door>()) return true;
+            if ((mask & (1 << c.gameObject.layer)) == 0 && !PassazhNavigation.Furniture(c)) return true;
             var path = PathOf(c.transform);
             // Preserve the original bake exclusions for moving doors and two narrow decorative jambs.
             return path.Contains("/Д170 ") || path.Contains("/Д171 ") ||
                 (c.name == "door" && (path.Contains("/Д098 ") || path.Contains("/Д156 ")));
         });
+        PassazhNavigation.AddFootprints(sources);
         var settings = NavMesh.GetSettingsByID(0);
         settings.agentRadius = .30f;
         settings.agentHeight = 1.77f;
@@ -386,11 +388,11 @@ internal static class PassazhContacts
         settings.agentClimb = .32f;
         settings.minRegionArea = 1.5f;
         settings.overrideVoxelSize = true;
-        // With the market posts present the old grid exhausted the path
-        // search on long cross-map routes to the tyre shop. Keep agent size.
+        // Keep the stair grid. Tile seams also affect the cost of long
+        // queries across the yard when several opened leaves are carved.
         settings.voxelSize = .1025f;
         settings.overrideTileSize = true;
-        settings.tileSize = 320;
+        settings.tileSize = 404;
         var baked = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, V.zero, Quaternion.identity);
         if (!baked) throw new InvalidOperationException("Navigation bake failed");
         const string file = "Assets/Maps/passazh/Navigation128.asset";
@@ -401,6 +403,7 @@ internal static class PassazhContacts
         EditorUtility.CopySerialized(baked, old);
         EditorUtility.SetDirty(old);
         NavMesh.AddNavMeshData(old);
+        PassazhNavigation.CheckRoutes();
         var path = new NavMeshPath();
         if (!NavMesh.CalculatePath(new V(37, .05f, 4.4f), new V(41, .05f, 4.4f), 1, path) ||
             path.status != NavMeshPathStatus.PathComplete || !path.corners.Any(v => v.z < 3.75f))
@@ -486,6 +489,8 @@ internal static class PassazhContacts
         PassazhEquipment.Install(scene);
         RoomFurniture130();
         PassazhTunnels.Build(scene);
+        PassazhNavigation.AlignFurniture(scene);
+        PassazhLootSupports.Install(scene);
         Navigation();
         PassazhTunnels.Check();
         PassazhBreach.Check();

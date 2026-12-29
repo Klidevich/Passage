@@ -21,10 +21,10 @@ public static class PassazhBuild
         PassazhContacts.Apply(scene);
         PassazhAcousticGraph.Install(scene);
         PassazhWeatherAudio.Apply(scene);
-        PassazhLootSupports.Install(scene);
         PassazhSearch.Install(scene);
         PassazhVehicleExtract.Install(scene);
         PassazhSpawns.Install(scene);
+        PassazhCover.Install(scene);
         var def = AssetDatabase.LoadAssetAtPath<TarkovMapDefinition>(Folder + "passazh.asset");
         if (!def || def.MapId != "passazh" || def.Scenes.Count != 1 ||
             AssetDatabase.GetAssetPath(def.Scenes[0]) != ScenePath)
@@ -50,6 +50,6 @@ public static class PassazhBuild
         if (!TarkovMapBuilder.Build(def)) throw new InvalidOperationException("SDK build failed.");
         PassazhAcousticGraph.VerifyBake();
         PassazhSearch.VerifyExport(def.OutputFolder);
-        Debug.Log("PASSAZH 0.8.2 BUILT");
+        Debug.Log("PASSAZH 0.8.3 BUILT");
     }
 }

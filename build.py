@@ -1,6 +1,6 @@
 """Build Passage using a clean copy of Tushonka Mapping SDK. Does not install into SPT."""
 from pathlib import Path
-import argparse, gzip, hashlib, json, math, os, shutil, subprocess, sys, zipfile
+import argparse, csv, gzip, hashlib, json, math, os, shutil, subprocess, sys, zipfile
 
 ROOT = Path(__file__).resolve().parent
 TEMP = ROOT / ".build"
@@ -8,7 +8,7 @@ PRJ = TEMP / "Unity"
 DIST = ROOT / "dist"
 SDK_COMMIT = "033b527ba28908ae962da89d72622154215090f1"
 UNITY = "2022.3.43f1"
-VERSION = "0.8.2"
+VERSION = "0.8.3"
 PREFIX = "Passage-" + VERSION
 SDK_FILES = ("Audio", "Files", "Index", "Models", "Scripts", "TypeTrees")
 PLUGIN_FILES = ("anchors63.tsv", "placement.json", "requests.txt", "scene-links.tsv",
@@ -63,6 +63,8 @@ def prepare(sdk):
     shutil.copytree(ROOT / "Assets", PRJ / "Assets", dirs_exist_ok=True)
     for script in sorted((ROOT / "tools").glob("Passazh*.cs")):
         shutil.copy2(script, PRJ / "Assets/Editor")
+    # Keep the editor's static footprints and the client's support sizes identical.
+    shutil.copy2(ROOT / "Runtime/Contact104.cs", PRJ / "Assets/Editor")
     materialize()
     readers = TEMP / "readers"
     readers.mkdir()
@@ -146,18 +148,39 @@ def check_exits(exits):
             require(point.get(key) == value, f"Unexpected {key} for {point['Name']}")
 
 def check_spawns(points, settings):
-    require(len(points) == 76 and len({pt["Id"] for pt in points}) == 76,
-            "Expected one player, 35 PMC and 40 Scav markers with unique IDs")
-    entry, = [pt for pt in points if pt["Categories"] == ["Player"]]
+    # Each launch uses one of these alternatives, not all five slots of a group.
+    with (ROOT / "Assets/Editor/starts.tsv").open(encoding="utf-8-sig", newline="") as src:
+        layout = list(csv.DictReader(src, delimiter="\t"))
+    starts = {s["id"]: s for s in layout}
+    require(len(layout) == len(starts) == len(points) == 105 and
+            {pt["Id"] for pt in points} == set(starts), "Spawn IDs differ from the scene plan")
     position = lambda pt: tuple(pt["Position"][a] for a in "xyz")
+    players = [pt for pt in points if pt["Categories"] == ["Player"]]
+    require(len(players) == 30 and all(pt["Sides"] == ["Pmc"] and pt["Infiltration"] == "Main"
+                                       for pt in players), "Invalid solo entrances")
+    groups = {}
+    for pt in points:
+        row = starts[pt["Id"]]
+        seed = tuple(float(row[k]) for k in "xyz")
+        require(pt["Categories"] == [row["role"]] and row["name_ru"] and row["landmark"]
+                and math.dist(seed, position(pt)) < .43
+                and abs((pt["Rotation"] - float(row["yaw"]) + 180) % 360 - 180) < .1,
+                "Invalid start " + pt["Id"])
+        if row["role"] == "Player":
+            group = groups.setdefault(row["area"], {})
+            require(all(math.dist(position(pt), other) >= 1.4 for other in group.values()),
+                    "Overlapping alternatives " + pt["Id"])
+            group[row["slot"]] = position(pt)
+    require(len(groups) == 6 and all(set(group) == set("12345") for group in groups.values()),
+            "Expected six labelled groups of five")
     positions = []
-    for category, sides, count, distance in (("BotPmc", ["All"], 35, 45), ("Bot", ["Savage"], 40, 26)):
+    for category, sides, count, distance in (("BotPmc", ["All"], 35, 35), ("Bot", ["Savage"], 40, 26)):
         chosen = [pt for pt in points if pt["Categories"] == [category]]
         require(len(chosen) == count, "Unexpected number of " + category + " starts")
         for pt in chosen:
             pos = position(pt)
             require(pt["BotZoneName"] == "ZoneMain" and pt["Sides"] == sides
-                    and math.dist(pos, position(entry)) >= distance
+                    and all(math.dist(pos, position(entry)) >= distance for entry in players)
                     and all(math.dist(pos, v) >= 5 for v in positions),
                     "Invalid spawn " + pt["Id"])
             positions.append(pos)
@@ -165,6 +188,11 @@ def check_spawns(points, settings):
     require(len(bosses) == 6 and {x["BossName"]: x["BossChance"] for x in bosses
             if x["BossName"].startswith("boss")} == {"bossKilla": 40, "bossTagilla": 30},
             "Unexpected boss configuration")
+    # Keep EFT's start-wave flags for profile loading and squad placement.
+    # PassazhBossFloors schedules character creation on the playable raid clock.
+    require(all(b["Time"] == -1 and b["Delay"] == 0 and not b["RandomTimeSpawn"]
+                and b["BossZone"] == "ZoneMain" and not b["TriggerName"] for b in bosses),
+            "Unexpected timing or trigger for a starting group")
     for role in ("pmcUSEC", "pmcBEAR"):
         squads = [x for x in bosses if x["BossName"] == role]
         require(sorted((x["BossChance"], x["BossEscortAmount"]) for x in squads) ==

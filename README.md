@@ -23,13 +23,15 @@ Both the client and server use the mod GUID `com.klidedemana.passage`. The inter
 
 - **Killa** has a **40%** chance to spawn on the second floor.
 - **Tagilla** stays in the basement.
-- With AI amount set to **As Online**, SPT schedules **4–8 PMCs** at the start and eight Scav waves over the hour. The bots get 35 PMC spawns and 40 Scav spawns. You get visitor parking.
+- With AI amount set to **As Online**, SPT schedules **4–8 PMCs** at the start and eight Scav waves over the hour. The bots get 35 PMC spawns and 40 Scav spawns.
 
 ## Maps
 
 ### Ground level
 
-[![Passage site overview showing the B6 spawn, four extracts and stairwells S1–S7](docs/Passage-Overview.jpg)](docs/Passage-Overview.jpg)
+In **0.8.3 Beta**, you can start at **visitor parking (01A)**, **the photo shop (01B)**, **the boiler control room (02A)**, **the laundry changing room (03A)**, **the rental garage (03B)** or **the bus terminal (04A)**. Each diamond marks a group of five possible starting positions. In 0.8.2, you always start at visitor parking.
+
+[![Passage site overview with six player spawn areas, four extracts and stairwells S1–S7](docs/Passage-Overview.jpg)](docs/Passage-Overview.jpg)
 
 ### Downstairs
 
