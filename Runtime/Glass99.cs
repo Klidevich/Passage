@@ -6,6 +6,7 @@ using System.Collections.Generic;
 // Static glass belongs to one local scene. An intact pane shares the exported
 // mesh until its first impact. Only the hit object's geometry is then copied.
 public sealed class PassagePane99 : MonoBehaviour {
+ public PassagePane99(System.IntPtr ptr) : base(ptr) { }
  BallisticCollider plate;
  MeshCollider shape;
  MeshRenderer pane;
@@ -19,7 +20,7 @@ public sealed class PassagePane99 : MonoBehaviour {
     ||!m.name.EndsWith("|glass",StringComparison.Ordinal)||!mf.TryGetComponent<BallisticCollider>(out var bc)
     ||!mf.TryGetComponent<MeshCollider>(out var c)||!mf.TryGetComponent<MeshRenderer>(out var r))continue;
    if(!m.isReadable||c.sharedMesh!=m||!r.enabled)continue;
-   var p=mf.gameObject.AddComponent<PassagePane99>();
+   var p=Plugin.Attach<PassagePane99>(mf.gameObject);
    p.plate=bc;p.shape=c;p.pane=r;p.filter=mf;
    p.sectional=mf.TryGetComponent<SectionedGlass126>(out _);
    bc.OnHitAction+=p.Impact;count++;

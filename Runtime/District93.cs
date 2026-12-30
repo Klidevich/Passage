@@ -5,22 +5,53 @@ using UnityEngine.Rendering;
 
 // Only owns objects below this map's root. Leave the client sun, UI cameras and unrelated scenes alone.
 internal sealed class District93 {
+ internal static int PowerRevision {get;private set;}
+ internal static float RelativePower(Light source,float baseIntensity,float baseRange){
+  if(!source||!source.isActiveAndEnabled||baseIntensity<=0f||baseRange<=0f)return 0f;
+  float intensity=source.intensity;
+  if(intensity<=0f)return 0f;
+  float reach=Mathf.Clamp01(source.range/baseRange);
+  return Mathf.Clamp01(intensity/baseIntensity)*reach*reach;
+ }
  Props122 bootDetails;
  readonly List<Lamp119> controlled119=new List<Lamp119>();
  readonly Subgrade132 under144=new Subgrade132();
  readonly Plane[] view142=new Plane[6];
+ readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Plane> planes142=new(6);
  readonly List<Lamp119> culled142=new List<Lamp119>();
+ readonly List<Lamp119> candidates=new List<Lamp119>(32);
+ const int SpotBudget=6;
+ internal Visibility97 Sight;
+ // Bounds are built once from the reach of fixed, map-owned sources.
+ // Dynamic equipment and the main directional light never enter this list.
+ internal sealed class Spill {
+  public Vector3 c,h;
+  public bool hidden;
+ }
+ internal IEnumerable<Spill> Spills(){
+  foreach(var source in controlled119)if(source.spill!=null)yield return source.spill;
+ }
  sealed class Lamp119 {
+  internal readonly Spill spill;
   const float ShadowStart=10f,ShadowEnd=16f;
   const float LightStart=30f,LightEnd=38f,BaseStart=10f,BaseEnd=20f;
   readonly Light light,owner;
   readonly bool dependent;
+  readonly float ownerPower,ownerRange;
+  readonly Color ownerTint,fillTint;
+  Color lastTint;
+  bool interrupted;
   readonly LocalLibrary.Diffuser130 lens;
   readonly Vector3 position;
   readonly float intensity,strength,start,end;
   readonly LightShadows shadows;
   readonly bool fill,chemical,passage;
   readonly bool fixedSpot,window144;
+  readonly int lampSide;
+  internal readonly LightReceivers receivers;
+  internal float pending;
+  int savedMask;
+  bool masked;
   bool dim144;
   Subgrade132.Target spill144;
   readonly Vector3 forward;
@@ -33,13 +64,19 @@ internal sealed class District93 {
    light=source;intensity=light.intensity;strength=light.shadowStrength;shadows=light.shadows;
    if(shadows!=LightShadows.None && light.type==LightType.Spot && light.spotAngle>0f && light.spotAngle<179f){
     fixedSpot=true;forward=light.transform.forward;radius=light.range;
+    lampSide=Subgrade132.LampSide(position,radius);
     float half=light.spotAngle*(Mathf.Deg2Rad*.5f);
+    receivers=new LightReceivers(light,position,forward,radius,half);
     cos=Mathf.Cos(half);sin=Mathf.Sin(half);
     window144=position.y>0f && source.name.StartsWith("Window120 ",StringComparison.Ordinal)
       && !ShadowCells131.Shaft(position,radius+.6f,radius+.6f);
     if(window144)spill144.surface=true;
    }
    owner=primary;dependent=primary!=null;
+   if(dependent){
+    ownerPower=owner.intensity;ownerRange=owner.range;
+    ownerTint=lastTint=owner.color;fillTint=light.color;
+   }
    lens=LocalLibrary.FindDiffuser130(source);
    bool small=source.name.EndsWith(" Base",StringComparison.Ordinal);
    chemical=IsChemical(source);
@@ -48,9 +85,24 @@ internal sealed class District93 {
    fill=IsFill(source);
    start=chemical?12f:small?BaseStart:fill?18f:LightStart;
    end=chemical?20f:small?BaseEnd:fill?30f:LightEnd;
+   if(light.type==LightType.Point||light.type==LightType.Spot){
+    float r=light.range;
+    var low=Vector3.one*(-r);var high=Vector3.one*r;
+    if(fixedSpot){
+     for(int axis=0;axis<3;axis++){
+      float dot=forward[axis];
+      float across=sin*(float)Math.Sqrt(Math.Max(0,1-dot*dot));
+      high[axis]=r*(dot>=cos?1f:Math.Max(0,dot*cos+across));
+      low[axis]=-r*(-dot>=cos?1f:Math.Max(0,-dot*cos+across));
+     }
+    }
+    spill=new Spill{c=position+(low+high)*.5f,h=(high-low)*.5f+Vector3.one*.2f};
+   }
   }
   static float Fade(float distance2,float a,float b){
-   float t=Mathf.Clamp01((distance2-a*a)/(b*b-a*a));
+   if(distance2<=a*a)return 1f;
+   if(distance2>=b*b)return 0f;
+   float t=(distance2-a*a)/(b*b-a*a);
    return 1f-t*t*(3f-2f*t);
   }
   // Support of a range-limited spot along each inward plane normal.
@@ -58,15 +110,23 @@ internal sealed class District93 {
   // margin also covers jitter near a frustum edge. No centre-only test.
   bool Outside(Plane[] planes){
    foreach(var plane in planes){
-    float d=plane.GetDistanceToPoint(position);
+    var n=plane.normal;
+    float d=n.x*position.x+n.y*position.y+n.z*position.z+plane.distance;
     if(d>=-.25f)continue;
-    float t=Vector3.Dot(plane.normal,forward);
-    float reach=t>=cos?1f:Mathf.Max(0,t*cos+sin*Mathf.Sqrt(Mathf.Max(0,1-t*t)));
+    float t=n.x*forward.x+n.y*forward.y+n.z*forward.z;
+    float reach=t>=cos?1f:Math.Max(0,t*cos+sin*(float)Math.Sqrt(Math.Max(0,1-t*t)));
     if(d+reach*radius<-.25f)return true;
    }
    return false;
   }
+  void Mask(bool hide){
+   if(hide==masked)return;
+   if(hide){savedMask=light.cullingMask;light.cullingMask=0;}
+   else if(light && light.cullingMask==0)light.cullingMask=savedMask;
+   masked=hide;
+  }
   public void Restore(){
+   Mask(false);
    if(dim144){
     if(light)light.intensity=intensity*prior;
     dim144=false;
@@ -76,17 +136,25 @@ internal sealed class District93 {
     light.shadows=shadows;light.shadowStrength=strength*uncut;
    }
   }
-  public void Tick(Vector3 eye,Plane[] planes,List<Lamp119> skipped,Subgrade132 under){
-   float distance=(eye-position).sqrMagnitude;
+  public void Tick(Vector3 eye,Plane[] planes,List<Lamp119> skipped,Subgrade132 under,int eyeSide,List<Lamp119> queue,bool useSpill){
+   // The map owns hundreds of lights. Do the early-out in managed
+   // arithmetic before consulting any Unity object through IL2CPP.
+   float dx=eye.x-position.x,dy=eye.y-position.y,dz=eye.z-position.z;
+   float distance=dx*dx+dy*dy+dz*dz;
    if(distance>=end*end&&prior==0f)return;
-   if(!light){lens?.Show(false);return;}
-   // Do not undo an independent power cut when the player walks past.
-   if(lens!=null&&prior>0f&&(!light.isActiveAndEnabled||light.intensity<=0f)){
-    lens.Show(false);
-    return;
+   // Only an external power change invalidates the actor sample. Distance
+   // culling, temporarily dim windows and dependent lights are ours.
+   bool cut=!light||(!dependent&&!dim144&&prior>0f&&(!light.isActiveAndEnabled||light.intensity<=0f));
+   if(cut!=interrupted){interrupted=cut;PowerRevision++;}
+   if(cut){Mask(false);lens?.Show(false);return;}
+   float value=fill&&Bounce129.Bypass?0f:Fade(distance,start,end);
+   if(dependent&&value>0f){
+    value*=RelativePower(owner,ownerPower,ownerRange);
+    if(value>0f){
+     var tint=owner.color;
+     if(tint!=lastTint){light.color=tint==ownerTint?fillTint:tint;lastTint=tint;}
+    }
    }
-   bool cut=dependent&&(!owner||!owner.isActiveAndEnabled||owner.intensity<=0f);
-   float value=cut||(fill&&Bounce129.Bypass)?0f:Fade(distance,start,end);
    // The entrance test includes all seven open shafts and a padded
    // receiver box over the slab. Retain the light if there is any doubt.
    bool hiddenWindow=false;
@@ -100,10 +168,30 @@ internal sealed class District93 {
     prior=value;dim144=hiddenWindow;
    }
    if(lens!=null)lens.Show(value>0f&&light.isActiveAndEnabled&&light.intensity>0f);
-   if(shadows==LightShadows.None)return;
+   bool obscured=useSpill&&spill!=null&&spill.hidden&&value>0f;
+   if(shadows==LightShadows.None){
+    Mask(obscured);
+    if(obscured)skipped.Add(this);
+    return;
+   }
    // A shadowed point renders six faces. Only nearby tubes need them.
    float shade=chemical?Fade(distance,4f,7f):passage?Fade(distance,9f,18f):Fade(distance,ShadowStart,ShadowEnd);
-   if(hiddenWindow || (fixedSpot&&shade>0f&&planes!=null&&Outside(planes))){
+   // Exclude the direct term together with its shadow. Keep source power,
+   // linked fills and the indirect transport independent of the viewpoint.
+   bool blocked=obscured||lampSide*eyeSide<0 && value>0f && !hiddenWindow &&
+    Subgrade132.HiddenLamp(eye,position,radius,planes) && light.range<=radius;
+   pending=shade;
+   bool outside=fixedSpot&&shade>0f&&planes!=null&&Outside(planes);
+   if(fixedSpot && planes!=null && shade>0f && !outside && !hiddenWindow && !blocked){
+    queue.Add(this);
+    return;
+   }
+   ApplyShadow(skipped,blocked,hiddenWindow||outside);
+  }
+  public void ApplyShadow(List<Lamp119> skipped,bool blocked,bool outside=false){
+   Mask(blocked);
+   float shade=pending;
+   if(blocked || outside){
     uncut=shade;skipped.Add(this);shade=0f;
    }
    if(shade!=priorShadow){
@@ -180,10 +268,21 @@ internal sealed class District93 {
    drop=Mathf.Clamp(h.distance*.49f,.25f,1.8f);
   var go=new GameObject("Bounce "+key.name);
   go.transform.SetParent(key.transform,false);
-  go.transform.position=p-Vector3.up*drop;
+  var at=p-Vector3.up*drop;
+  bool porch=key.name.StartsWith("Passage120 Yard YardPorch_",StringComparison.Ordinal);
+  if(porch){
+   // The bounce belongs to the illuminated threshold. Under a flush fitting,
+   // a point directly below the lens has almost no clearance from the wall.
+   // The rear garage faces the other way. Never cross a nearby obstacle.
+   var outward=key.name.EndsWith("_200",StringComparison.Ordinal)?Vector3.forward:Vector3.back;
+   float shift=key.transform.forward.z<-.1f?.48f:.28f;
+   if(!Physics.Raycast(at,outward,shift,DirectMask,QueryTriggerInteraction.Ignore))
+    at+=outward*shift;
+  }
+  go.transform.position=at;
   var fill=go.AddComponent<Light>();
   fill.type=LightType.Point;
-  fill.color=Color.Lerp(key.color,new Color(1f,.875f,.742f),.34f);
+  fill.color=porch?Color.Lerp(key.color,Color.white,.20f):Color.Lerp(key.color,new Color(1f,.875f,.742f),.34f);
   fill.intensity=Mathf.Min(.39f,key.intensity*.103f);
   fill.range=4.5f;
   fill.shadows=LightShadows.None;
@@ -210,20 +309,23 @@ internal sealed class District93 {
  }
 
  public District93(GameObject root){
-  // A small box around a few cars produced a bright edge halfway across
-  // a continuous surface. Feather across the perimeter of the actual lot.
+  // The legacy realtime boxes brighten diffuse surfaces in Factory Day.
+  // Setting the loading bay probe intensity to zero left the box visible.
+  // Limit this to the two legacy sets on this map. Keep authored cubemaps.
+  int retired=0;
   foreach(var probe in root.GetComponentsInChildren<ReflectionProbe>(true)){
-   if(probe.name=="46 · s:13"){
-    probe.center=probe.transform.InverseTransformPoint(new Vector3(-13f,2f,-52f));
-    probe.size=new Vector3(80f,7f,21f);probe.blendDistance=3.25f;probe.intensity=.29f;
-   }else if(probe.name=="46 · r:07"||probe.name=="46 · s:18"){
-    probe.blendDistance=2.3f;probe.intensity=.46f;
+   if(probe.mode!=UnityEngine.Rendering.ReflectionProbeMode.Realtime||!probe.enabled)continue;
+   switch(probe.name){
+    case "27 · local":case "46 · b:27":case "46 · r:07":
+    case "46 · s:11":case "46 · s:13":case "46 · s:18":
+     probe.enabled=false;retired++;break;
    }
   }
+  PassageClimate.Log.LogInfo("Passage daylight: retired legacy reflection volumes="+retired);
   Physics.SyncTransforms();
   var direct=new List<Light>();
   int count=0,yard=0;
-  var secondary=new List<Lamp119>();
+  var secondary=new List<(Light fill,Light key)>();
   void Register(Light l){
    Light owner=null;
    if(IsFill(l)||l.name.EndsWith(" Base",StringComparison.Ordinal)){
@@ -232,7 +334,7 @@ internal sealed class District93 {
      foreach(var other in p.GetComponentsInChildren<Light>(true))
       if(other.type==LightType.Spot&&other.name.EndsWith(" MainSpot",StringComparison.Ordinal)){owner=other;break;}
    }
-   if(owner)secondary.Add(new Lamp119(l,owner));
+   if(owner)secondary.Add((l,owner));
    else controlled119.Add(new Lamp119(l));
   }
   foreach(var l in root.GetComponentsInChildren<Light>(true)){
@@ -268,7 +370,8 @@ internal sealed class District93 {
    if(l.type!=LightType.Directional)l.enabled=false;
   }
   // Tick spill only after its source, including on the first frame in range.
-  controlled119.AddRange(secondary);
+  // Capture calibrated parent intensity even if a fill came first.
+  foreach(var pair in secondary)controlled119.Add(new Lamp119(pair.fill,pair.key));
   try{
    string status=bounce.Build(root,direct,DirectMask);
    PassageClimate.Log.LogInfo($"PASSAZH LIGHT fills={count} yard={yard} {status}");
@@ -322,12 +425,34 @@ internal sealed class District93 {
   culled142.Clear();
   Plane[] frustum=null;
   if(!eye.stereoEnabled){
-   GeometryUtility.CalculateFrustumPlanes(eye,view142);
+   GeometryUtility.CalculateFrustumPlanes(eye,planes142);
+   for(int i=0;i<6;i++)view142[i]=planes142[i];
    frustum=view142;
   }
-  bool deep=frustum!=null&&position.y>=-2.85f&&ShadowCells131.Mask(position)==(ShadowCells131.Second|ShadowCells131.Third);
+  bool deep=frustum!=null&&eye.nearClipPlane<=.45f&&Subgrade132.Sheltered(position);
   under144.Select(position,deep,false);
-  foreach(var controlled in controlled119)controlled.Tick(position,frustum,culled142,under144);
+  int eyeSide=frustum==null?0:Subgrade132.EyeSide(position);
+  candidates.Clear();
+  bool useSpill=frustum!=null&&Sight!=null&&Sight.Covers(eye,position);
+  foreach(var controlled in controlled119)controlled.Tick(position,frustum,culled142,under144,eyeSide,candidates,useSpill);
+  int excess=candidates.Count-SpotBudget;
+  if(excess>0){
+   float now=Time.unscaledTime;
+   foreach(var lamp in candidates)lamp.receivers.Check(position,now);
+   // Only the lowest-ranked blocked lights can go. The list is small.
+   // Keep the order stable when neighbouring fixtures have equal scores.
+   for(int i=1;i<candidates.Count;i++){
+    var lamp=candidates[i];
+    if(!lamp.receivers.Hidden)continue;
+    int j=i;
+    while(j>0 && (!candidates[j-1].receivers.Hidden || candidates[j-1].receivers.Rank>lamp.receivers.Rank)){
+     candidates[j]=candidates[j-1];j--;
+    }
+    candidates[j]=lamp;
+   }
+  }
+  for(int i=0;i<candidates.Count;i++)
+   candidates[i].ApplyShadow(culled142,i<excess && candidates[i].receivers.Hidden);
   bounce.Sync();
   float daylight=Bounce129.Bypass?0f:Bounce129.Beam;
   Transmit(landingSky,position,2.38f*daylight);

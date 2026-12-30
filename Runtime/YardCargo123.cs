@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 // Static cargo on the unloading apron, s:11. Reuse the four original
 // cargo renderers. No changes to the ten Pallet load colliders or the truck.
 internal sealed class YardCargo123 : MonoBehaviour {
+ public YardCargo123(System.IntPtr ptr) : base(ptr) { }
  const string Old="84|Тара • повреждения|";
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var mesh in owned)if(mesh)Destroy(mesh);}
@@ -54,7 +55,7 @@ internal sealed class YardCargo123 : MonoBehaviour {
   if(!Visible(ply,828)||!Visible(paper,8100))return "YardCargo123 left source changed";
   if(!Visible(board,264)||!Visible(cast,960)||!Visible(label,480)||!Visible(zinc,480)||!Visible(wood,288))
    return "YardCargo123 pallet source changed";
-  var owner=root.AddComponent<YardCargo123>();
+  var owner=Plugin.Attach<YardCargo123>(root);
   var trimmed=owner.Trim(ply,360);
   var clean=owner.Trim(paper,1080);
   if(!trimmed||!clean)return "YardCargo123 unexpected left geometry";

@@ -4,6 +4,7 @@ using UnityEngine;
 // along the passage, three of the folds projected back onto themselves
 // and applied the transparent blend several times to the same pixel.
 internal sealed class Curtain125 : MonoBehaviour {
+ public Curtain125(System.IntPtr ptr) : base(ptr) { }
  Mesh fabric;
  void OnDestroy(){if(fabric)Destroy(fabric);}
  internal static string Install(GameObject root){
@@ -45,7 +46,7 @@ internal sealed class Curtain125 : MonoBehaviour {
    var sheet=new Mesh{name=f.sharedMesh.name,hideFlags=HideFlags.DontSave};
    sheet.vertices=pos;sheet.uv=uv;sheet.triangles=indices;
    sheet.RecalculateNormals();sheet.RecalculateBounds();
-   root.AddComponent<Curtain125>().fabric=sheet;
+   Plugin.Attach<Curtain125>(root).fabric=sheet;
    f.sharedMesh=sheet;
    return $"Curtain125 sheets=1 triangles={indices.Length/3}";
   }

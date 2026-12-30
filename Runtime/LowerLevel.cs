@@ -85,6 +85,8 @@ internal static partial class LocalLibrary {
   GameModelData guard132,stick132;
   GameModelData ReadFitting132(GameFiles files,int level,int key,string model,string meshName) {
    try {
+    var binding=SceneSources501.Find(level,key,model);
+    level=binding.Level;key=binding.Id;model=binding.Name;
     var tree=GameSceneTree.ForPlacement(files,level,new long[]{key});
     var node=tree.Get(key);
     if(node==null||!(node.Name==model||node.Name.StartsWith(model+" (",StringComparison.Ordinal)))
@@ -132,7 +134,7 @@ internal static partial class LocalLibrary {
   }
 
   void BindBelow132(Light lamp,MeshRenderer lens,Material glow){
-   var off=lens.sharedMaterials;
+   Material[] off=lens.sharedMaterials;
    var on=(Material[])off.Clone();
    for(int i=0;i<on.Length;i++){
     var original=off[i];

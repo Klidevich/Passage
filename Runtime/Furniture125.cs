@@ -4,6 +4,7 @@ using UnityEngine;
 using V=UnityEngine.Vector3;
 
 internal sealed partial class Furniture125 : MonoBehaviour {
+ public Furniture125(System.IntPtr ptr) : base(ptr) { }
  // Same flat-face and texture conventions as Props124Shapes.
  // Local dimensions in mm, matching the conventions of Equipment122.
  sealed partial class Shapes {
@@ -114,7 +115,7 @@ internal sealed partial class Furniture125 : MonoBehaviour {
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Furniture125>(out var existing))return "Furniture125 present="+existing.owned.Count;
-  var owner=root.AddComponent<Furniture125>();
+  var owner=Plugin.Attach<Furniture125>(root);
   var pending=new HashSet<string>(targets.Keys);
   int parts=0,suspended=0,triangles=0,errors=0;
   var shape=new Shapes();

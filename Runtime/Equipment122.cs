@@ -6,11 +6,13 @@ using V=UnityEngine.Vector3;
 // The original static part, material and physics remain on their GameObject.
 // Only the MeshFilter receives the new map-owned render mesh.
 internal sealed class Equipment122 : MonoBehaviour {
+    public Equipment122(System.IntPtr pointer) : base(pointer) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var mesh in owned)if(mesh)Destroy(mesh);}
  internal static string Install(GameObject root){
-  if(root.TryGetComponent<Equipment122>(out var previous))return "Equipment122 present="+previous.owned.Count;
-  var owner=root.AddComponent<Equipment122>();
+  if(Il2CppInterop.Runtime.Injection.ClassInjector.IsTypeRegisteredInIl2Cpp<Equipment122>()
+     && root.TryGetComponent<Equipment122>(out var previous))return "Equipment122 present="+previous.owned.Count;
+  var owner=Plugin.Attach<Equipment122>(root);
   var draw=new Shapes();
   int pumps=0,stalls=0,small=0,bins=0,wall=0,floor=0,errors=0,unsupported=0,tris=0;
   float drop=0;
@@ -130,7 +132,7 @@ internal sealed class Equipment122 : MonoBehaviour {
   internal void Clear(){v.Clear();idx.Clear();uv.Clear();color.Clear();}
   internal int Fill(Mesh m,Matrix4x4 mat){
    for(int i=0;i<v.Count;i++)v[i]=mat.MultiplyPoint3x4(v[i]);
-   m.SetVertices(v);m.SetUVs(0,uv);m.SetColors(color);m.SetTriangles(idx,0);
+   m.SetVertices(v.ToArray());m.SetUVs(0,uv.ToArray());m.SetColors(color.ToArray());m.SetTriangles(idx.ToArray(),0);
    m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();
    return idx.Count/3;
   }

@@ -118,7 +118,7 @@ internal sealed partial class Windows126 {
   }
   Replace(frame,steel);
   Replace(original,glass);
-  original.gameObject.AddComponent<SectionedGlass126>();
+  Plugin.Attach<SectionedGlass126>(original.gameObject);
   foreach(string label in new[]{"rod09","splinter09"}){
    var dangling=frame.transform.parent.Find(label);
    if(dangling)dangling.gameObject.SetActive(false);

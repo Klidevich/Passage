@@ -5,6 +5,7 @@ using UnityEngine;
 // Fit surface details before the static batch is built. Keep the collision
 // meshes, door transforms, UV2 and the shared stock materials unchanged.
 internal sealed class Walls126 : MonoBehaviour {
+ public Walls126(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> visuals=new List<Mesh>();
  readonly Dictionary<(Material,int),Material> variants=new Dictionary<(Material,int),Material>();
  readonly MaterialPropertyBlock block=new MaterialPropertyBlock();
@@ -133,7 +134,7 @@ internal sealed class Walls126 : MonoBehaviour {
 
  internal static string Install(GameObject root){
   if(root.GetComponent<Walls126>())return "Walls126 already fitted";
-  return root.AddComponent<Walls126>().Apply(root);
+  return Plugin.Attach<Walls126>(root).Apply(root);
  }
 
  string Apply(GameObject root){

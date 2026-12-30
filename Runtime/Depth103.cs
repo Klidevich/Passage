@@ -7,6 +7,15 @@ using EFT.Interactive;
 // Prime the deferred depth buffer with the same large opaque triangles.
 // No texture, colour output, shadow, probe, gameplay or collision work.
 internal sealed class Depth103:IDisposable {
+ // Mesh APIs return native IL2CPP arrays. Bulk copy into the reusable managed
+ // work buffers before running the per-vertex and per-triangle loops.
+ internal static void Read(Mesh mesh,List<Vector3> vertices,List<int> indices){
+  vertices.Clear();indices.Clear();
+  var points=mesh.vertices;
+  var triangles=mesh.GetTriangles(0);
+  vertices.AddRange(points.AsSpan());
+  indices.AddRange(triangles.AsSpan());
+ }
  Mesh mesh;
  GameObject go;
  Material mat;
@@ -36,7 +45,7 @@ internal sealed class Depth103:IDisposable {
     if(!pass||!pass.isSupported||pass.name!="Hidden/Passage/Depth103")return;
     var m=f.sharedMesh;
     if(!m.isReadable||m.subMeshCount!=1||m.GetTopology(0)!=MeshTopology.Triangles)continue;
-    m.GetVertices(temp);m.GetTriangles(tris,0);
+    Read(m,temp,tris);
     var world=r.localToWorldMatrix;
     for(int i=0;i<temp.Count;i++)temp[i]=world.MultiplyPoint3x4(temp[i]);
     for(int i=0;i+2<tris.Count;i+=3){
@@ -48,7 +57,7 @@ internal sealed class Depth103:IDisposable {
    if(indices.Count==0||!pass)return;
    mesh=new Mesh{name="Passage103 opaque depth"};
    if(verts.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
-   mesh.SetVertices(verts);mesh.SetTriangles(indices,0);mesh.UploadMeshData(true);
+   mesh.SetVertices(verts.ToArray());mesh.SetTriangles(indices.ToArray(),0);mesh.UploadMeshData(true);
    mat=new Material(pass){name="Passage103 depth",renderQueue=1900};
    go=new GameObject("Passage103Depth"){layer=11};
    go.transform.SetParent(root.transform,true);

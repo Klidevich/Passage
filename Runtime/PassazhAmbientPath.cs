@@ -13,10 +13,10 @@ internal static class PassazhAmbientPath
     internal static void Resolve(Vector3 ear, Vector3 source, ref ISpatialAudioRoom sourceRoom,
                                  ref float gain, ref float cutoff)
     {
-        if (gain >= .99f || !SpatialAudioSystem.Initialized ||
+        if (gain >= .99f ||
             !MonoBehaviourSingleton<SpatialAudioSystem>.Instantiated) return;
         var system = MonoBehaviourSingleton<SpatialAudioSystem>.Instance;
-        if (!system || system.ListenerCurrentRoom == null ||
+        if (!system || !system.Initialized || system.ListenerCurrentRoom == null ||
             !DataProvider.TryGetData<SpatialAudioDataContainer>(out var data) || data == null || data.IsDisposed) return;
 
         if (sourceRoom == null || !sourceRoom.IsValid)

@@ -7,6 +7,7 @@ using UnityEngine.AI;
 // This component follows the result, including a departure without the payer.
 internal sealed class PassazhRide : MonoBehaviour
 {
+    public PassazhRide(IntPtr pointer) : base(pointer) { }
     internal const float Wheelbase = 2.92f;
     const float Rear = 1.3343f, Straight = 6.6f, Radius = 5.34f;
     const float Bend = Radius * Mathf.PI * .5f;

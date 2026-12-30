@@ -4,6 +4,7 @@ using UnityEngine;
 using V=UnityEngine.Vector3;
 
 internal sealed partial class Street125 : MonoBehaviour {
+ public Street125(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
  sealed partial class Model {
@@ -89,7 +90,7 @@ internal sealed partial class Street125 : MonoBehaviour {
  };
  internal static string Install(GameObject root){
   if(root.GetComponent<Street125>())return "street already installed";
-  var owner=root.AddComponent<Street125>();
+  var owner=Plugin.Attach<Street125>(root);
   int bins=0,objects=0,shards=0,skips=0,tris=0;
   foreach(var f in root.GetComponentsInChildren<MeshFilter>(false)){
    var src=f.sharedMesh;

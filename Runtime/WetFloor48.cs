@@ -4,6 +4,7 @@ using UnityEngine.Rendering;
 // Only the active review camera needs a reflected view. The cut is horizontal in world space.
 [ExecuteAlways, RequireComponent(typeof(Camera)), DisallowMultipleComponent]
 public sealed class WetFloor48 : MonoBehaviour {
+ public WetFloor48(System.IntPtr ptr) : base(ptr) { }
  public Bounds[] wetBounds;
  public bool allowReflection=true;
  public int passes {get;private set;}
@@ -79,9 +80,9 @@ public sealed class WetFloor48 : MonoBehaviour {
   history73=true;
   cut=y;
   if(!mirror){
-   var tmp=new GameObject("Passage wet surface reflection",typeof(Camera));
+   var tmp=new GameObject("Passage wet surface reflection");
    tmp.hideFlags=HideFlags.HideAndDontSave;
-   mirror=tmp.GetComponent<Camera>();mirror.enabled=false;
+   mirror=tmp.AddComponent<Camera>();mirror.enabled=false;
   }
   var width=full63?Mathf.Clamp(eye.pixelWidth/2,128,704):Mathf.Clamp(eye.pixelWidth*3/8,128,512);
   var height=Mathf.Clamp(Mathf.RoundToInt(width/eye.aspect),96,768);

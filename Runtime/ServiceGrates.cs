@@ -69,7 +69,7 @@ internal static partial class LocalLibrary {
      if(wash)return p.x> -18.29f&&p.x< -18.14f&&p.z> -24.23f&&p.z< -23.96f;
      return p.x> -9.97f&&p.x< -9.71f&&p.z> -23.98f&&p.z< -23.09f;
     }
-    var index=m.triangles;
+    int[] index=m.triangles;
     int used=0;
     for(int i=0;i<index.Length;i+=3){
      if(Discard(t.TransformPoint(v[index[i]]))&&Discard(t.TransformPoint(v[index[i+1]]))

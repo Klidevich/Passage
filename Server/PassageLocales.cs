@@ -4,7 +4,7 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 
 namespace PassazhLoot;
 
-// CustomMapLoader 1.9.3 installs locale.json for every language at Preload + 90000.
+// CustomMapLoader installs locale.json for every language at Preload + 90000.
 // Leave its Russian entries intact. Use the English base.json for all other locales.
 [Injectable(typePriority: OnLoadOrder.Preload + 90001)]
 public sealed class PassageLocales(LocationTable locations, LocaleTable locales) : IOnLoad

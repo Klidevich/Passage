@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 // Small items from the original catalogue only. Run after Returns105 and Props124.
 // No changes to object hierarchy, physics, lookup keys, light or loot components.
 internal sealed partial class Items125 : MonoBehaviour {
+ public Items125(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
  static readonly Dictionary<string,(int count,float yaw)> targets=new Dictionary<string,(int,float)>{
@@ -52,7 +53,7 @@ internal sealed partial class Items125 : MonoBehaviour {
  };
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Items125>(out var previous))return "Items125 present="+previous.owned.Count;
-  var owner=root.AddComponent<Items125>();int count=0,tris=0,errors=0,contacts=0;
+  var owner=Plugin.Attach<Items125>(root);int count=0,tris=0,errors=0,contacts=0;
   var supports=new List<string>();
   var local=root.transform.Find("Локальная библиотека EFT");
   var draw=new Builder();

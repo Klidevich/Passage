@@ -17,7 +17,9 @@ internal static partial class LocalLibrary {
   Material Pigment(GameFiles files,int level,int id,string expected,bool graffiti=false){
    if(wallPrints.TryGetValue(expected,out var found))return found;
    try{
-    var f=files.Get("sharedassets"+level+".assets");
+    var source=SceneSources501.Find(level,id,expected,"tx");
+    var f=files.Get("sharedassets"+source.Level+".assets");
+    id=source.Id;
     if(f==null||f.Read(id,"m_Name").Str("m_Name")!=expected)throw new Exception("missing reference");
     var raw=GameModelReader.Texture(files,f,new GamePPtr{PathId=id},1024,out var error);
     if(raw==null)throw new Exception(error);

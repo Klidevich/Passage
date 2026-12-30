@@ -1,18 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework><LangVersion>latest</LangVersion>
-    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.3</Version>
+    <TargetFramework>net10.0</TargetFramework><LangVersion>latest</LangVersion>
+    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.4</Version>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
-    <Managed>$(GameRoot)\EscapeFromTarkov_Data\Managed</Managed>
+    <GameRoot Condition="'$(GameRoot)'==''">$(SPT_ROOT)</GameRoot>
+    <BepRoot>$(GameRoot)\BepInEx</BepRoot>
     <NuGetAudit>false</NuGetAudit>
     <RestoreSources>$(MSBuildProjectDirectory)</RestoreSources>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="$(Managed)\UnityEngine.UI.dll;$(Managed)\Unity.TextMeshPro.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\Sirenix.Serialization.dll"><Private>false</Private></Reference>
-    <Reference Include="$(Managed)\UnityEngine.AIModule.dll"><Private>false</Private></Reference>
-    <Reference Include="$(GameRoot)\BepInEx\core\BepInEx.dll;$(GameRoot)\BepInEx\core\0Harmony.dll;$(Managed)\Assembly-CSharp.dll;$(Managed)\Comfort.dll;$(Managed)\Comfort.Unity.dll;$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.AudioModule.dll;$(Managed)\UnityEngine.UnityWebRequestModule.dll;$(Managed)\UnityEngine.PhysicsModule.dll;$(Managed)\UnityEngine.TerrainModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.AssetBundleModule.dll;$(Managed)\UnityEngine.ImageConversionModule.dll;$(Managed)\Newtonsoft.Json.dll;$(Managed)\UnityEngine.JSONSerializeModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepRoot)\core\BepInEx.Core.dll;$(BepRoot)\core\BepInEx.Unity.IL2CPP.dll;$(BepRoot)\core\BepInEx.Unity.Common.dll;$(BepRoot)\core\Il2CppInterop.Runtime.dll;$(BepRoot)\core\Il2CppInterop.Common.dll;$(BepRoot)\core\0Harmony.dll;$(BepRoot)\plugins\sptushonka\SPTushonka.*.dll;$(BepRoot)\interop\*.dll">
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
+  <Target Name="CheckClientReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(BepRoot)\interop\Assembly-CSharp.dll') Or !Exists('$(BepRoot)\plugins\sptushonka\SPTushonka.Reflection.dll')" Text="Set GameRoot or SPT_ROOT to SPT 5.0.1. Start it once to generate the BepInEx interop assemblies." />
+  </Target>
 <ItemGroup><EmbeddedResource Include="../Data/SDK-LICENSE" LogicalName="SDK.License"/></ItemGroup>  <ItemGroup>
     <None Include="../Data/wet63.tsv;../Data/scene-links.tsv;../Data/anchors63.tsv;../Data/placement.json;../Data/surface63.tsv;../Data/requests.txt"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
@@ -32,4 +36,5 @@
   <ItemGroup><EmbeddedResource Include="../Data/rooms130.tsv" LogicalName="Passage.Rooms130"/></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../Data/cells131.bin" LogicalName="Passage.Cells131"/></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../Data/solar145.bin" LogicalName="Passage.Solar145"/></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../Data/sources501.tsv" LogicalName="Passage.Sources501"/></ItemGroup>
 </Project>

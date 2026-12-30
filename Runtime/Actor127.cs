@@ -46,7 +46,7 @@ internal sealed class RaidActors127 {
     readonly Dictionary<EFT.Player,Actor127> others=new Dictionary<EFT.Player,Actor127>();
     readonly Dictionary<EFT.Player,(Vector3 position,Cell room)> tracked=new Dictionary<EFT.Player,(Vector3,Cell)>();
     readonly List<EFT.Player> expired=new List<EFT.Player>();
-    Light[] lamps;
+    static readonly Light[] NoLights=System.Array.Empty<Light>();
  readonly HashSet<Light> fills=new HashSet<Light>();
 
     // The map's room volumes are world-aligned SDK boxes. Use the individual
@@ -82,16 +82,19 @@ internal sealed class RaidActors127 {
         }
         // Index fixed map fixtures at their original range. RainLight99 can
         // shorten that range at runtime, so Exposure still tests the live light.
-        lamps=map.GetComponentsInChildren<Light>(true);
+        var lamps=map.GetComponentsInChildren<Light>(true);
         foreach(var l in lamps){
             if(l.type!=LightType.Spot&&l.type!=LightType.Point)continue;
    if(District93.IsFill(l))fills.Add(l);
             var p=l.transform.position;
    // The chest selects a tile, but a knee or boot can be in the next one.
-   float range=l.range+1f;
+   float range=l.range+1.8f;
             for(int x=Tile(p.x-range);x<=Tile(p.x+range);x++)
             for(int z=Tile(p.z-range);z<=Tile(p.z+range);z++)
-                if(cells.TryGetValue((x,z),out var cell))cell.lights.Add(l);
+            {
+                if(!cells.TryGetValue((x,z),out var cell))cells.Add((x,z),cell=new Cell());
+                cell.lights.Add(l);
+            }
         }
     }
     internal void Update(EFT.GameWorld world,Camera cam){
@@ -116,8 +119,11 @@ internal sealed class RaidActors127 {
         }
         foreach(var p in expired)others.Remove(p);
         expired.Clear();
-  if(observer&&observer.HealthController?.IsAlive==true)
-   local.Update(observer,cam.transform.position-Vector3.up*.21f,lamps,false,view:cam.transform);
+  if(observer&&observer.HealthController?.IsAlive==true){
+   var eye=cam.transform.position-Vector3.up*.21f;
+   IReadOnlyList<Light> nearby=cells.TryGetValue((Tile(eye.x),Tile(eye.z)),out var tile)?tile.lights:NoLights;
+   local.Update(observer,eye,nearby,false,view:cam.transform);
+  }
         else local.Restore();
         foreach(var pair in tracked){
             var p=pair.Key;
@@ -141,16 +147,18 @@ internal sealed class RaidActors127 {
 // Work on local renderer slots only. Never write into a shared material.
 internal sealed class Actor127 {
  const int Solid=(1<<11)|(1<<18)|(1<<9);
- readonly List<Renderer> gear=new List<Renderer>();
- readonly List<Material> mats=new List<Material>();
- readonly List<Renderer> weapon=new List<Renderer>();
+ readonly Il2CppSystem.Collections.Generic.List<Renderer> gear=new();
+ readonly Il2CppSystem.Collections.Generic.List<Material> mats=new();
+ readonly Il2CppSystem.Collections.Generic.List<Renderer> weapon=new();
  readonly HashSet<Renderer> activeRenderers=new HashSet<Renderer>();
  Transform held;
+ bool drawnKnife;
  readonly Dictionary<(Renderer,int),Slot> slots=new Dictionary<(Renderer,int),Slot>();
  readonly List<(Renderer,int)> expired=new List<(Renderer,int)>();
  readonly Dictionary<Renderer,(LightProbeUsage,ReflectionProbeUsage)> probes=new Dictionary<Renderer,(LightProbeUsage,ReflectionProbeUsage)>();
  readonly List<Renderer> stale=new List<Renderer>();
  float nextScan,nextSample,current=-1,target=1;
+ int powerRevision;
  Vector3 upperLight,lowerLight,targetUpper,targetLower;
  Vector3 faceLight,targetFace,footLight,targetFoot;
  Vector3 bounce,targetBounce,heldLight,targetHeld;
@@ -165,6 +173,7 @@ internal sealed class Actor127 {
   internal int generation;
   internal float applied=-1;
   internal float bodyHeight;
+  internal bool inHands;
   internal Vector3 appliedColour;
   internal MaterialPropertyBlock before=new MaterialPropertyBlock(), active=new MaterialPropertyBlock();
   internal readonly List<(string,Color)> tints=new List<(string,Color)>();
@@ -178,13 +187,13 @@ internal sealed class Actor127 {
    r.GetPropertyBlock(before,index);
    if(before.isEmpty)r.GetPropertyBlock(active);else r.GetPropertyBlock(active,index);
    if(gun)spec=new WeaponReflections(m,active);
-   foreach(string id in colors)if(m.HasProperty(id)&&m.shader.GetPropertyType(m.shader.FindPropertyIndex(id))==ShaderPropertyType.Color)
-    tints.Add((id,active.HasColor(id)?active.GetColor(id):m.GetColor(id)));
-   foreach(string id in strengths)if(m.HasProperty(id)){
-    var type=m.shader.GetPropertyType(m.shader.FindPropertyIndex(id));
-    if(type==ShaderPropertyType.Float||type==ShaderPropertyType.Range)
-     levels.Add((id,active.HasFloat(id)?active.GetFloat(id):m.GetFloat(id)));
-   }
+   // The retail Unity 6 player strips shader property type introspection.
+   // Read only the explicit colour and scalar slots known to these materials.
+   bool hasOverrides=!active.isEmpty;
+   foreach(string id in colors)if(m.HasProperty(id))
+     tints.Add((id,hasOverrides&&active.HasColor(id)?active.GetColor(id):m.GetColor(id)));
+   foreach(string id in strengths)if(m.HasProperty(id))
+     levels.Add((id,hasOverrides&&active.HasFloat(id)?active.GetFloat(id):m.GetFloat(id)));
   }
   internal void Apply(Renderer r,int index,float scale,Vector3 diffuse){
    applied=scale;
@@ -206,7 +215,7 @@ internal sealed class Actor127 {
   foreach(var pair in probes)RestoreProbes(pair.Key,pair.Value);
   probes.Clear();
   foreach(var pair in slots)pair.Value.Restore(pair.Key.Item1,pair.Key.Item2);
-  slots.Clear();held=null;current=-1;
+  slots.Clear();held=null;drawnKnife=false;current=-1;
   upperLight=lowerLight=targetUpper=targetLower=Vector3.zero;
   faceLight=footLight=targetFace=targetFoot=Vector3.zero;
   bounce=targetBounce=heldLight=targetHeld=Vector3.zero;
@@ -216,7 +225,7 @@ internal sealed class Actor127 {
   if(!r)return;
   r.lightProbeUsage=saved.Item1;r.reflectionProbeUsage=saved.Item2;
  }
- void Scan(EFT.Player player,Transform root,Transform item,bool remote,bool firearm){
+ void Scan(EFT.Player player,Transform root,Transform item,bool remote,bool weaponInHands){
   stamp++;
   var views=player.PlayerBody?.SlotViews;
   Transform Equipped(EquipmentSlot slot){
@@ -236,9 +245,11 @@ internal sealed class Actor127 {
    gear.AddRange(weapon);
   }
   foreach(var r in gear){
-   if((!(r is SkinnedMeshRenderer)&&!(r is MeshRenderer))||r.gameObject.layer==19||!r.enabled)continue;
+   if(!r||r.gameObject.layer==19||!r.enabled||
+      (!r.TryCast<SkinnedMeshRenderer>()&&!r.TryCast<MeshRenderer>()))continue;
    var node=r.transform;
-   bool part=(firearm&&item&&node.IsChildOf(item))||(primary&&node.IsChildOf(primary))
+   bool drawn=weaponInHands&&item&&node.IsChildOf(item);
+   bool part=drawn||(primary&&node.IsChildOf(primary))
       ||(sling&&node.IsChildOf(sling))||(holster&&node.IsChildOf(holster));
    // Relative to the rib cage, including when crouched.
    float weight=remote&&!part?(r.bounds.center.y-ground)/height:0;
@@ -257,6 +268,7 @@ internal sealed class Actor127 {
      slots[(r,i)]=slot;
     }
     slot.bodyHeight=weight;
+    slot.inHands=drawn;
     slot.generation=stamp;
     activeRenderers.Add(r);
     if(!probes.ContainsKey(r))probes.Add(r,(r.lightProbeUsage,r.reflectionProbeUsage));
@@ -264,7 +276,7 @@ internal sealed class Actor127 {
     r.reflectionProbeUsage=ReflectionProbeUsage.Off;
    }
   }
-  if(!remote&&stamp==9&&System.IO.Directory.Exists(LocalLibrary.auditDir)){
+  if(!remote&&stamp==9&&LocalLibrary.Diagnostics){
    int armed=0;
    foreach(var r in weapon)if(activeRenderers.Contains(r))armed++;
    PassageClimate.Log.LogInfo($"P127 lighting body={activeRenderers.Count-armed} held={armed} slots={slots.Count}");
@@ -281,6 +293,12 @@ internal sealed class Actor127 {
   expired.Clear();
  }
  static bool Open(Vector3 p,Vector3 d,float distance)=>!Physics.Raycast(p,d,distance,Solid,QueryTriggerInteraction.Ignore);
+ static float Exterior(float sky,float sun)=>Mathf.Lerp(.36f,.51f,sky)+.11f*sun;
+ internal static float GroundExposure(Vector3 position){
+  var sample=position+Vector3.up*.4f;
+  return Exterior(Open(sample,Vector3.up,24f)?1f:0f,
+                  Open(sample,FixedSky100.Direction,68f)?Bounce129.Beam:0f);
+ }
  static float Incident(Vector3 point,Vector3 source,float range,float power,Vector3 forward,float cone){
   Vector3 d=source-point;
   float sq=d.sqrMagnitude;
@@ -322,7 +340,7 @@ internal sealed class Actor127 {
   float sky=Visibility(Vector3.up,24f),sun=Visibility(FixedSky100.Direction,68f)*Bounce129.Beam;
   // An open sky does not guarantee direct sun at the body. Attenuate only
   // the bot's materials, never add light to the environment.
-  if(outside)return Mathf.Lerp(.36f,.51f,sky)+.11f*sun;
+  if(outside)return Exterior(sky,sun);
   if(sky>.99f)return .34f+.17f*sun;
   bool body=subject!=null;
   Vector3 head=p,hips=p,knee=p,ankle=p;
@@ -418,8 +436,28 @@ internal sealed class Actor127 {
    var c=l.color;
    rgb+=new Vector3(c.r,c.g,c.b)*at;
   }
-  rgb*=.32f/(1f+Mathf.Max(rgb.x,Mathf.Max(rgb.y,rgb.z)));
-  return Vector3.Min(Vector3.one,Vector3.one*(target+.12f*rear)+direct+rgb+reflected*1.65f);
+  rgb*=.44f/(1f+Mathf.Max(rgb.x,Mathf.Max(rgb.y,rgb.z)));
+  // Recover the shaded finish under open sky. A window or direct sun
+  // already supplies a strong key, so taper both the fill and its ceiling.
+  float key=Mathf.Clamp01(beam);
+  var fill=new Vector3(.94f,.98f,1f)*(.27f*sky*(1f-key));
+  var indirect=rgb+reflected*1.65f;
+  // A dark receiver was attenuating weak, already occluded light a
+  // second time. Re-map just the measured lamp and bounce energy, keeping
+  // its hue, a zero response in darkness and a soft shoulder near a bulb.
+  float energy=Mathf.Max(indirect.x,Mathf.Max(indirect.y,indirect.z));
+  float response=1f+(1f-sky)*(1f-key)*4.2f/(1f+7f*energy);
+  var lit=Vector3.one*(target+.12f*rear)+direct+indirect*response+fill;
+  // Directly underneath a fixture the surface already receives a strong
+  // per-pixel light. Roll off the extra fill without clipping the warm channel.
+  if(sky==0f&&key==0f){
+   float peak=Mathf.Max(lit.x,Mathf.Max(lit.y,lit.z));
+   if(peak>.66f)lit*=(.66f+.2f*(peak-.66f)/(.2f+peak-.66f))/peak;
+  }
+  var diffuse=Vector3.Min(Vector3.one*Mathf.Lerp(1f,.86f,key),lit);
+  // Recover the steel's low diffuse response in open shade. Taper under
+  // direct sun, keep the same lamp response and add nothing in darkness.
+  return drawnKnife?diffuse*(1f+sky*Mathf.Lerp(.42f,.20f,key)):diffuse;
  }
  internal void Update(EFT.Player player,Vector3 sample,IReadOnlyList<Light> lamps,bool remote,bool outside=false,Transform view=null){
   var root=((Component)player).transform;
@@ -427,15 +465,25 @@ internal sealed class Actor127 {
   // Drop flags the controller as destroyed before HideWeapon finishes.
   // The current firearm still owns its visible model until Destroy releases it.
   var hands=player.HandsController;
-  var gun=hands as EFT.Player.FirearmController;
+  var gun=hands?.TryCast<EFT.Player.FirearmController>();
   var go=hands!=null&&(!hands.Destroyed||(gun!=null&&gun._weaponPrefab))?hands.ControllerGameObject:null;
   var item=go&&go.activeInHierarchy?go.transform:null;
+  // A drawn knife has its own hands controller. Use the same light sample
+  // as a firearm, without brightening a sheathed blade or another player.
   float now=Time.unscaledTime;
-  if(now>=nextScan||item!=held){Scan(player,root,item,remote,gun!=null);nextScan=now+(remote?.5f:.25f);}
-  if(now>=nextSample||outside!=wasOutside){
+  bool switched=item!=held;
+  if(now>=nextScan||switched){
+   drawnKnife=!remote&&item&&gun==null&&hands.TryCast<EFT.Player.KnifeController>()!=null;
+   Scan(player,root,item,remote,gun!=null||drawnKnife);
+   nextScan=now+(remote?.5f:.25f);
+  }
+  bool changed=powerRevision!=District93.PowerRevision;
+  if(switched||changed||now>=nextSample||outside!=wasOutside){
+   powerRevision=District93.PowerRevision;
    target=Exposure(sample,lamps,outside,remote?player:null,out targetUpper,out targetLower);
    targetBounce=ReturnLight(sample);
-   targetHeld=!remote&&gun!=null&&view?HeldLight(sample,view,lamps):Vector3.zero;
+   targetHeld=!remote&&(gun!=null||drawnKnife)&&view?HeldLight(sample,view,lamps):Vector3.zero;
+   if(switched)heldLight=targetHeld;
    if(current<0||outside!=wasOutside){bounce=targetBounce;heldLight=targetHeld;}
    // Entry used to initialise a fresh actor. Do not carry daylight into
    // an unlit room while the normal exposure smoothing catches up.
@@ -444,7 +492,7 @@ internal sealed class Actor127 {
    wasOutside=outside;
    nextSample=now+(remote?.16f:.055f);
   }
-  float blend=1f-Mathf.Exp(-Time.unscaledDeltaTime*8);
+  float blend=changed?1f:1f-Mathf.Exp(-Time.unscaledDeltaTime*8);
   current=current<0?target:Mathf.Lerp(current,target,blend);
   upperLight=Vector3.Lerp(upperLight,targetUpper,blend);
   lowerLight=Vector3.Lerp(lowerLight,targetLower,blend);
@@ -456,16 +504,20 @@ internal sealed class Actor127 {
   foreach(var entry in slots){
    // Opaque grips and stocks can use ordinary diffuse materials, too.
    var slot=entry.Value;
-   var diffuse=!remote&&slot.weaponPart&&gun!=null?heldLight:baseColour;
+   bool blade=drawnKnife&&slot.inHands;
+   bool firstPersonGun=!remote&&slot.weaponPart&&gun!=null;
+   var diffuse=blade||firstPersonGun?heldLight:baseColour;
    if(remote&&!outside&&!slot.weaponPart){
     var y=slot.bodyHeight;
     diffuse+=y<.39f?Vector3.Lerp(footLight,lowerLight,Mathf.InverseLerp(.13f,.39f,y)):
              y<.93f?Vector3.Lerp(lowerLight,upperLight,Mathf.InverseLerp(.39f,.93f,y)):
                     Vector3.Lerp(upperLight,faceLight,Mathf.InverseLerp(.93f,1.1f,y));
    }
-   if(Mathf.Abs(slot.applied-current)<.002f&&(slot.appliedColour-diffuse).sqrMagnitude<.000012f)continue;
+   // The specular lobe is independent of the diffuse fill above.
+   float spec=blade?Mathf.Min(.46f,current):firstPersonGun?Mathf.Min(.32f,current):current;
+   if(Mathf.Abs(slot.applied-spec)<.002f&&(slot.appliedColour-diffuse).sqrMagnitude<.000012f)continue;
    var (r,i)=entry.Key;
-   if(r&&r.enabled&&r.gameObject.activeInHierarchy)slot.Apply(r,i,current,diffuse);
+   if(r&&r.enabled&&r.gameObject.activeInHierarchy)slot.Apply(r,i,spec,diffuse);
   }
  }
 }

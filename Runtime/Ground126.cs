@@ -5,6 +5,7 @@ using UnityEngine.Rendering;
 // Keep all material changes local to renderers in this scene. The materials
 // in the common library are also used by the inventory and other locations.
 internal sealed class Ground126 : MonoBehaviour {
+ public Ground126(System.IntPtr ptr) : base(ptr) { }
  readonly Dictionary<(Material,int,int),Material> variants=new Dictionary<(Material,int,int),Material>();
  void OnDestroy(){
   foreach(var m in variants.Values)if(m)Destroy(m);
@@ -31,7 +32,7 @@ internal sealed class Ground126 : MonoBehaviour {
   return m;
  }
  public static string Install(GameObject root){
-  var owner=root.AddComponent<Ground126>();
+  var owner=Plugin.Attach<Ground126>(root);
   int pavement=0,garage=0,dry=0,shards=0,missing=0,upper=0;
   foreach(var r in root.GetComponentsInChildren<MeshRenderer>()){
    if(!r.enabled||r.forceRenderingOff||!r.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh||!r.sharedMaterial)continue;

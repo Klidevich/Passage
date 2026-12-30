@@ -6,6 +6,7 @@ using UnityEngine;
 // relief meshes in Facade114/115. Several meshes also contain other facades.
 // Edit only the south-facing vertices, before shadow and depth batching.
 internal sealed class Facade121 : MonoBehaviour {
+ public Facade121(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){
   foreach(var mesh in owned)if(mesh)Destroy(mesh);
@@ -72,7 +73,7 @@ internal sealed class Facade121 : MonoBehaviour {
   crown.vertices=points;
   int retired=0;
   for(int s=0;s<src.subMeshCount;s++){
-   var tris=src.GetTriangles(s);
+   int[] tris=src.GetTriangles(s);
    int n=0;
    for(int j=0;j<tris.Length;j+=3){
     if(behind[tris[j]]&&behind[tris[j+1]]&&behind[tris[j+2]]){retired++;continue;}
@@ -132,7 +133,7 @@ internal sealed class Facade121 : MonoBehaviour {
   var normals=copy.normals;
   var tint=copy.colors32;
   if(uv.Length!=points.Length||normals.Length!=points.Length||tint.Length!=points.Length)return 0;
-  var tris=copy.GetTriangles(0);
+  int[] tris=copy.GetTriangles(0);
   int faces=0;
   for(int j=0;j+5<tris.Length;j+=3){
    int i=tris[j],b=tris[j+1],c=tris[j+2],d=tris[j+5];
@@ -159,7 +160,7 @@ internal sealed class Facade121 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.GetComponent<Facade121>())return "P121 facade already fitted";
-  var owner=root.AddComponent<Facade121>();
+  var owner=Plugin.Attach<Facade121>(root);
   int boards=0,moved=0,skipped=0,rims=0,lintelFaces=0;
   float peak=0f;
   var block=new MaterialPropertyBlock();

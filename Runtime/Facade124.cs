@@ -6,6 +6,7 @@ using UnityEngine;
 // selected render meshes get private replacements. Keep the existing
 // materials, property blocks, renderer bounds, shadows and interaction.
 internal sealed class Facade124 : MonoBehaviour {
+ public Facade124(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
 
@@ -23,8 +24,8 @@ internal sealed class Facade124 : MonoBehaviour {
   public Surface(Mesh src,bool keep){
    mapped=src.uv2.Length==src.vertexCount;
    if(!keep)return;
-   src.GetVertices(pos);src.GetNormals(norm);src.GetUVs(0,uv);src.GetColors(tint);
-   if(mapped)src.GetUVs(1,light);
+   pos.AddRange(src.vertices);norm.AddRange(src.normals);uv.AddRange(src.uv);tint.AddRange(src.colors);
+   if(mapped)light.AddRange(src.uv2);
   }
   void Add(P p,Vector3 n,Color c){
    pos.Add(p.v);norm.Add(n);uv.Add(p.uv);tint.Add(c);
@@ -165,7 +166,7 @@ internal sealed class Facade124 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.GetComponent<Facade124>())return "P124 facade installed";
-  var owner=root.AddComponent<Facade124>();
+  var owner=Plugin.Attach<Facade124>(root);
   int boards=0,west=0,centre=0,skipped=0,extra=0;
   foreach(var f in root.GetComponentsInChildren<MeshFilter>()){
    var src=f.sharedMesh;

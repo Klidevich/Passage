@@ -2,16 +2,16 @@
 # Vehicle bays. One bolted-open leaf and one usable leaf per opening.
 207	36096	Gate_metall_01_L	Yard_000_Gate_metall_01_L	yard	-61.0203	0.047	48.9553	103	1.816	0.104	3.07	-	fixed
 207	36088	Gate_metall_01_R	YardLeaf_179	yard	-58.092	0.047	49.898	0	1.816	0.104	3.07	-	right
-13	49496	Fluorescent_lamp_01_source_on	YardPorch_179	yard	-59	3.37	49.821	0	1.27	0.2	0.153	-	warm
+13	49496	Fluorescent_lamp_01_source_on	YardPorch_179	yard	-59	3.37	49.821	0	1.27	0.2	0.153	-	cool
 207	36096	Gate_metall_01_L	Yard_003_Gate_metall_01_L	yard	38.2938	0.047	49.6504	80	2.416	0.104	3.07	-	fixed
 207	36088	Gate_metall_01_R	YardLeaf_191	yard	41.708	0.047	50.898	0	2.416	0.104	3.07	-	right
-13	49496	Fluorescent_lamp_01_source_on	YardPorch_191	yard	40.5	3.337	50.5	0	1.27	0.2	0.153	-	warm
+13	49496	Fluorescent_lamp_01_source_on	YardPorch_191	yard	40.5	3.337	50.5	0	1.27	0.2	0.153	-	cool
 207	36096	Gate_metall_01_L	Yard_006_Gate_metall_01_L	yard	54.3995	0.047	49.5527	118	2.916	0.104	3.07	-	fixed
 207	36088	Gate_metall_01_R	YardLeaf_193	yard	59.458	0.047	50.898	0	2.916	0.104	3.07	-	right
 13	49496	Fluorescent_lamp_01_source_on	YardPorch_193	yard	58	3.337	50.5	0	1.27	0.2	0.153	-	cool
 207	36096	Gate_metall_01_L	Yard_009_Gate_metall_01_L	yard	-27.0824	0.047	53.8966	100	1.916	0.104	3.07	-	fixed
 207	36088	Gate_metall_01_R	YardLeaf_196	yard	-24.042	0.047	54.898	0	1.916	0.104	3.07	-	right
-13	49496	Fluorescent_lamp_01_source_on	YardPorch_196	yard	-25	3.309	53.562	0	1.27	0.2	0.153	-	warm
+13	49496	Fluorescent_lamp_01_source_on	YardPorch_196	yard	-25	3.309	53.562	0	1.27	0.2	0.153	-	cool
 207	36096	Gate_metall_01_L	Yard_012_Gate_metall_01_L	yard	53.395	0.047	37.3531	-99	2.416	0.104	3.07	-	fixed
 207	36088	Gate_metall_01_R	YardLeaf_200	yard	57.208	0.047	36.102	0	2.416	0.104	3.07	-	right
 13	49496	Fluorescent_lamp_01_source_on	YardPorch_200	yard	56	3.363	37.257	0	1.27	0.2	0.153	-	cool
@@ -33,7 +33,7 @@
 248	10151	Factory_Visor_02	Yard_028_Factory_Visor_02	yard	-59	3.535	49.138	0	4.36	1.74	0.56	-	fixed
 305	3014	visor_08	Yard_029_visor_08	yard	-44	2.425	49.41	0	2.57	1.228	0.307	-	fixed
 171	184743	Ladder_Fire_Escape_05	Yard_030_Ladder_Fire_Escape_05	yard	-52.51	0.93	49.635	0	0.74	0.675	4.12	-	fixed
-13	49496	Fluorescent_lamp_01_source_on	YardPorch_180	yard	-44	2.293	49.659	0	1.06	0.175	0.11	-	warm
+13	49496	Fluorescent_lamp_01_source_on	YardPorch_180	yard	-44	2.293	49.659	0	1.06	0.175	0.11	-	cool
 91	1192	Extractor_Fan_Closed	Yard_032_Extractor_Fan_Closed	yard	-50.94	2.724	49.776	0	1.1	0.37	1.1	-	fixed
 321	5388	Grille_small_02	Yard_033_Grille_small_02	yard	-50.94	1.9	49.906	0	1.02	0.1	0.6	-	fixed
 91	1192	Extractor_Fan_Closed	Yard_034_Extractor_Fan_Closed	yard	-49.39	2.724	49.776	0	1.1	0.37	1.1	-	fixed
@@ -211,7 +211,7 @@
 138	75120	Hanger_Bench	Linen_110_Hanger_Bench	yard	23.38	0	56.15	0	2.183	0.544	1.624	-	solid
 13	49496	Fluorescent_lamp_01_source_on	Linen_111_Fluorescent_lamp_01_source_on	yard	25.57	3.874	52.79	90	1.27	0.17	0.176	-	cool
 5	73051	Radiator_03	Linen_112_Radiator_03	yard	27.75	0.135	56.63	90	1.26	0.209	0.683	-	fixed
-13	49496	Fluorescent_lamp_01_source_on	YardPorch_187	yard	25	2.434	50.821	0	1.08	0.2	0.153	-	warm
+13	49496	Fluorescent_lamp_01_source_on	YardPorch_187	yard	25	2.434	50.821	0	1.08	0.2	0.153	-	cool
 118	20701	Cart_industrial_01	Linen_114_Cart_industrial_01	yard	28.19	0	49.94	9	1.003	0.582	0.951	-	solid
 43	125858	bed_sheets_01	Linen_115_bed_sheets_01	yard	28.20	0.277	49.94	8	0.58	0.51	0.192	-	visual
 43	125858	bed_sheets_01	Linen_116_bed_sheets_01	yard	28.214	0.445	49.93	11	0.58	0.51	0.192	-	visual
@@ -415,7 +415,7 @@
 43	75715	notebook	Workshop_16_notebook	yard	46.881	1.077	55.197	64.0	0.264	0.223	0.036	-	visual
 43	86991	Locker_Dressing_Room_Closed	Workshop_17_Locker_Dressing_Room_Closed	yard	45.513	0.0	57.406	90.0	0.666	0.601	2.353	-	solid
 119	86598	Radiator_01	Workshop_18_Radiator_01	yard	50.39	0.145	51.26	180.0	1.356	0.184	0.615	-	solid
-13	49496	Fluorescent_lamp_01_source_on	YardPorch_192	yard	48.5	2.304	50.354	0.0	0.88	0.174	0.153	-	warm
+13	49496	Fluorescent_lamp_01_source_on	YardPorch_192	yard	48.5	2.304	50.354	0.0	0.88	0.174	0.153	-	cool
 13	49496	Fluorescent_lamp_01_source_on	Workshop_20_Fluorescent_lamp_01_source_on	yard	49.853	3.874	54.316	90.0	1.27	0.17	0.176	-	warm
 13	49496	Fluorescent_lamp_01_source_on	Workshop_21_Fluorescent_lamp_01_source_on	yard	57.43	3.874	55.8	90.0	1.27	0.17	0.176	-	cool
 13	49496	Fluorescent_lamp_01_source_on	Workshop_22_Fluorescent_lamp_01_source_on	yard	58.3	3.874	59.24	0.0	1.27	0.17	0.176	-	warm
@@ -510,7 +510,7 @@
 5	62011	Radio	Storage_50_Radio	yard	-15.626	0.761	61.659	91.0	0.605	0.25	0.375	-	visual
 43	75715	notebook	Storage_51_notebook	yard	-15.458	0.761	62.034	85.0	0.264	0.223	0.036	-	visual
 11	25251	Paper_cup_01	Storage_52_Paper_cup_01	yard	-15.805	0.761	62.147	8.0	0.111	0.111	0.167	-	visual
-13	49496	Fluorescent_lamp_01_source_on	YardPorch_197	yard	-12.997	2.411	54.353	0.0	0.884	0.171	0.156	-	warm
+13	49496	Fluorescent_lamp_01_source_on	YardPorch_197	yard	-12.997	2.411	54.353	0.0	0.884	0.171	0.156	-	cool
 13	49496	Fluorescent_lamp_01_source_on	Storage_54_Fluorescent_lamp_01_source_on	yard	-29.56	3.291	53.562	0.0	1.275	0.194	0.154	-	cool
 13	49496	Fluorescent_lamp_01_source_on	Storage_55_Fluorescent_lamp_01_source_on	yard	-18.095	3.291	53.562	0.0	1.275	0.194	0.154	-	warm
 13	49496	Fluorescent_lamp_01_source_on	Storage_56_Fluorescent_lamp_01_source_on	yard	-24.68	3.874	57.815	0.0	1.27	0.17	0.176	-	cool

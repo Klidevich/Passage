@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 // Both pieces are anchored in the broken cover of the same slab and pier.
 // Use the original map's two decorative renderers and leave collision alone.
 internal sealed class Rebar123 : MonoBehaviour {
+ public Rebar123(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
  static V Wall(float x,float y,float depth){
@@ -179,7 +180,7 @@ internal sealed class Rebar123 : MonoBehaviour {
   }
   if(!bars||!old||!mortar||bars.sharedMesh.vertexCount!=6970||old.sharedMesh.vertexCount!=2160)
    return $"P123 cage missing bars={bars!=null} old={old!=null} mortar={mortar!=null}";
-  var owner=root.AddComponent<Rebar123>();
+  var owner=Plugin.Attach<Rebar123>(root);
   var steel=new Faces();var slab=new Faces();
   int inset=owner.RecessOverlays(root);
   Color rust=new Color(.71f,.39f,.21f), iron=new Color(.58f,.48f,.39f);

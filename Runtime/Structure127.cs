@@ -4,6 +4,7 @@ using UnityEngine;
 // Fit the masonry returns and the fixed postal entrance independently
 // of the operable doors. Coordinates are in the same world frame as doors19.
 internal sealed class Structure127 : MonoBehaviour {
+ public Structure127(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var mesh in owned)if(mesh)Destroy(mesh);}
 
@@ -141,7 +142,7 @@ internal sealed class Structure127 : MonoBehaviour {
 
  internal static string Install(GameObject root){
   if(root.GetComponent<Structure127>())return "Structure127 already fitted";
-  var owner=root.AddComponent<Structure127>();
+  var owner=Plugin.Attach<Structure127>(root);
   MeshRenderer loading=null,post=null;Material outside=null,inside=null;
   int loose=0;
   foreach(var f in root.GetComponentsInChildren<MeshFilter>()){

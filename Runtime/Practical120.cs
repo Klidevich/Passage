@@ -7,18 +7,21 @@ internal static class Practical120 {
  // Reuse the transforms, never the baked intensity or an ambient material term.
  internal static string Windows(GameObject root){
   int count=0;
-  foreach(var portal in root.GetComponentsInChildren<Light>(true)){
-   if(portal.type!=LightType.Rectangle||!portal.name.StartsWith("ОК",System.StringComparison.Ordinal)
-      ||!portal.name.EndsWith("|glass",System.StringComparison.Ordinal))continue;
+  // The Factory Day export removes the baked Rectangle component. Its
+  // named transform still carries the exact aperture position and normal.
+  foreach(var portal in root.GetComponentsInChildren<Transform>(true)){
+   var id=portal.name;
+   if(!id.StartsWith("ОК",System.StringComparison.Ordinal)
+      ||!id.EndsWith("|glass",System.StringComparison.Ordinal))continue;
    // The arcade is in the lee of the opposite wing. Leave the sun and
    // skylight in control instead of painting a blue spot at every sill.
-   if(portal.name.Contains("|1:26|")||portal.name.StartsWith("ОК083|",System.StringComparison.Ordinal))continue;
-   var key="Window120 "+portal.name;
-   if(portal.transform.Find(key))continue;
+   if(id.Contains("|1:26|")||id.StartsWith("ОК083|",System.StringComparison.Ordinal))continue;
+   var key="Window120 "+id;
+   if(portal.Find(key))continue;
    var source=new GameObject(key);
-   source.transform.SetParent(portal.transform,false);
+   source.transform.SetParent(portal,false);
    var sky=source.AddComponent<Light>();
-   bool gallery=portal.name.Contains(":Г");
+   bool gallery=id.Contains(":Г");
    sky.type=LightType.Spot;
    sky.color=new Color(.805f,.884f,1f);
    sky.range=gallery?4.1f:6.25f;

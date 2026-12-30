@@ -638,6 +638,13 @@ Shader "Passage/Local09" {
      o.Albedo*=1.-trim116*.27;
     }
     o.Occlusion=Indoor120(coverUv92,i.worldPos.y,ceiling92);
+    #if UNITY_VERSION >= 600000
+    // On the open apron, roll off pale paint and wrapping without
+    // crushing dark rubber, sheltered props or the brick building.
+    half openSky=step(ceiling92,i.worldPos.y+.12)*saturate(_PassazhBounceSun);
+    half pale=dot(o.Albedo,half3(.21,.72,.07));
+    o.Albedo*=rcp(1.+openSky*1.35*max(0.,pale-.105));
+    #endif
     o.Emission+=Indirect129(i.worldPos,o.Albedo,o.Metallic);
     UNITY_BRANCH if(_VExPower>0.)
      o.Emission+=tex2D(_VExEmission,i.uv_MainTex).rgb*_VExPower;

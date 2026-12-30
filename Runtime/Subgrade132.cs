@@ -16,6 +16,55 @@ internal sealed class Subgrade132 {
  const float MinY=-.10f;
  const int Visual=1,Depth=2;
 
+ // A direct path from one level to the other has two segments:
+ // lamp -> receiver -> eye. At least one must pass a basement doorway.
+ // Use the entire light sphere and all seven doors, even if shut.
+ internal static int LampSide(Vector3 p,float range){
+  if(p.y<.3f && p.y>Header)return 0;
+  if(p.y<=Header && ShadowCells131.Shaft(p,.4f,.4f))return 0;
+  float r=range+.3f;
+  foreach(var door in doors){
+   float dx=door.x-p.x,dz=door.y-p.z;
+   float h=Mathf.Max(0f,Mathf.Sqrt(dx*dx+dz*dz)-Aperture);
+   float v=Mathf.Max(0f,p.y-Header);
+   if(h*h+v*v<=r*r)return 0; // the light itself could reach this door
+  }
+  return p.y>0f?1:-1;
+ }
+ // Unlike the floor-wide band mask, the portal test explicitly retains
+ // sightlines and sun paths at the stair openings. Allow it nearer a shaft
+ // while still leaving space for the eye, near plane and cached movement.
+ internal static bool Sheltered(Vector3 eye)=>
+  eye.y<=-.74f&&eye.y>=-2.85f&&!ShadowCells131.Shaft(eye,1.65f,1.65f);
+ internal static int EyeSide(Vector3 eye){
+  if(eye.y>=.74f)return 1;
+  if(eye.y<=-.74f && eye.y>=-2.85f && !ShadowCells131.Shaft(eye,.45f,.45f))return -1;
+  return 0;
+ }
+ internal static bool HiddenLamp(Vector3 eye,Vector3 lamp,float range,UnityEngine.Plane[] planes){
+  float x=lamp.x-eye.x,z=lamp.z-eye.z,r=range+.30f;
+  foreach(var door in doors){
+   float a=door.x-eye.x,b=door.y-eye.z;
+   float d=Mathf.Sqrt(a*a+b*b);
+   if(d<=Aperture+.35f)return false;
+   // Receiver must be beyond the near edge and within the tangent rays
+   // of the aperture. Expand both tests by the receiver sphere radius.
+   float along=(x*a+z*b)/d;
+   if(along+r<d-Aperture)continue;
+   float across=Mathf.Abs(x*b-z*a)/d,s=Aperture/d;
+   if(across*Mathf.Sqrt(1f-s*s)>along*s+r)continue;
+   bool outside=false;
+   var c=new Vector3(door.x,-1.55f,door.y);
+   foreach(var plane in planes){
+    var n=plane.normal;
+    float reach=Aperture*(Mathf.Abs(n.x)+Mathf.Abs(n.z))+1.35f*Mathf.Abs(n.y);
+    if(plane.GetDistanceToPoint(c)<-reach-.25f){outside=true;break;}
+   }
+   if(!outside)return false;
+  }
+  return true;
+ }
+
  internal struct Target {
   public bool surface,keepShadow,hidden,cut;
   public Vector2 sc,sh;

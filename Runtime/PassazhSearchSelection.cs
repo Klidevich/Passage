@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using Il2CppInterop.Runtime.InteropTypes;
 using EFT;
 using EFT.Interactive;
 using UnityEngine;
@@ -17,12 +17,17 @@ internal static class PassazhSearchSelection
         var root = GameObject.Find("Passazh_SearchBindings");
         if (!root) return;
 
-        var selected = new HashSet<LootableContainer>(world.LootList.OfType<LootableContainer>());
+        var selected = new HashSet<int>();
+        foreach (var loot in world.LootList)
+        {
+            var container = (loot as Il2CppObjectBase)?.TryCast<LootableContainer>();
+            if (container) selected.Add(container.GetInstanceID());
+        }
         int active = 0, hidden = 0;
         foreach (var box in root.GetComponentsInChildren<LootableContainer>(true))
         {
             if (!box || box.Id == null || !box.Id.StartsWith("passazh_search_s150_", StringComparison.Ordinal)) continue;
-            if (selected.Contains(box) || box.IsInitialized || box.ItemOwner != null)
+            if (selected.Contains(box.GetInstanceID()) || box.IsInitialized || box.ItemOwner != null)
             {
                 active++;
                 continue;

@@ -22,7 +22,7 @@ internal sealed class StaticShadows101 : IDisposable {
    return id;
   }
   public void Add(MeshRenderer r,Mesh m,List<Vector3> vs,List<int> ix,List<int> remap){
-   m.GetVertices(vs);m.GetTriangles(ix,0);remap.Clear();
+   Depth103.Read(m,vs,ix);remap.Clear();
    var matrix=r.localToWorldMatrix;
    foreach(var vert in vs)remap.Add(Vertex(matrix.MultiplyPoint3x4(vert)));
    int first=indices.Count;
@@ -59,6 +59,31 @@ internal sealed class StaticShadows101 : IDisposable {
  readonly List<MeshRenderer> originals=new List<MeshRenderer>();
  readonly List<ShadowCastingMode> modes=new List<ShadowCastingMode>();
  readonly List<MeshRenderer> combined=new List<MeshRenderer>();
+ readonly List<(MeshRenderer renderer, Mesh mesh)> immutable=new();
+ Material solidDepth;
+ // Only depth renderers with a constant index buffer can be batched.
+ // The smaller solar mesh is still swappable whenever a local light moves.
+ internal string BatchDepth(GameObject root){
+  if(immutable.Count==0)return "";
+  var objects=new List<GameObject>(immutable.Count);
+  int batched=0;
+  try{
+   solidDepth=new Material(immutable[0].renderer.sharedMaterial){name="Passage opaque depth",hideFlags=HideFlags.HideAndDontSave};
+   solidDepth.DisableKeyword("PASSAGE_SIMPLE108");
+   solidDepth.DisableKeyword("PASSAGE_DRY109");
+   solidDepth.EnableKeyword("PASSAGE_SOLID102");
+   foreach(var (renderer,mesh) in immutable){
+    renderer.sharedMaterial=solidDepth;
+    if(mesh.vertexCount<65000)objects.Add(renderer.gameObject);
+   }
+   if(objects.Count>1)StaticBatchingUtility.Combine(objects.ToArray(),root);
+   foreach(var (renderer,_) in immutable)if(renderer.isPartOfStaticBatch)batched++;
+  }finally{
+   foreach(var (_,mesh) in immutable)if(mesh&&mesh.isReadable)mesh.UploadMeshData(true);
+   immutable.Clear();
+  }
+  return $" architecture depth batch={batched}/{objects.Count}";
+ }
  readonly List<Mesh> owned=new List<Mesh>();
  readonly Sun108 sunlight=new Sun108();
  internal void Solar145(bool fixedSun,List<ShadowSource146> sources)=>sunlight.Solar145(fixedSun,sources);
@@ -68,6 +93,9 @@ internal sealed class StaticShadows101 : IDisposable {
 #endif
  internal int Objects=>originals.Count;
  internal int Cells=>combined.Count;
+ internal void Register148(ShadowClip148 clip){
+  foreach(var renderer in combined)clip.Add(renderer,false);
+ }
  internal HashSet<MeshRenderer> Sources102()=>new HashSet<MeshRenderer>(originals);
  public int Input,Output,RoomBins146;
  public StaticShadows101(GameObject root){
@@ -96,7 +124,7 @@ internal sealed class StaticShadows101 : IDisposable {
     }
     if(layer==0||(layer==11&&!Sun108.Build)){
      var mesh=f.sharedMesh;
-     mesh.GetVertices(vs);mesh.GetTriangles(ix,0);
+     Depth103.Read(mesh,vs,ix);
      if(ix.Count==0)continue;
      Scatter(r,layer,vs,ix,bins);
      if(layer==11)coverage.Add(r,vs,ix);
@@ -143,12 +171,13 @@ internal sealed class StaticShadows101 : IDisposable {
     var mesh=new Mesh{name="Passage101 static depth"};
     owned.Add(mesh);
     if(b.coords.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
-    mesh.SetVertices(b.coords);mesh.SetTriangles(b.indices,0,true);
+    mesh.SetVertices(b.coords.ToArray());mesh.SetTriangles(b.indices.ToArray(),0,true);
     // Vertices are in world space. Keep the transform identity after parenting.
     var go=new GameObject("Depth101"){layer=first.gameObject.layer};
     go.transform.SetParent(root.transform,true);
     var filter=go.AddComponent<MeshFilter>();
     filter.sharedMesh=mesh;
+    int before=owned.Count;
     if(first.gameObject.layer==0&&!Sun108.Build)coverage.Prepare(sunlight,filter,b.coords,b.indices,owned);
     if(b.covers.Count!=0)sunlight.Prepare(filter,b.coords,b.indices,b.covers,owned);
     var caster=go.AddComponent<MeshRenderer>();
@@ -163,7 +192,11 @@ internal sealed class StaticShadows101 : IDisposable {
     caster.receiveShadows=false;caster.lightProbeUsage=LightProbeUsage.Off;
     caster.reflectionProbeUsage=ReflectionProbeUsage.Off;
     caster.allowOcclusionWhenDynamic=false;
-    mesh.UploadMeshData(true);
+    // Keep the van's world-space cut and any non-default shadow layers.
+    if(before==owned.Count&&(go.layer==0||go.layer==11)&&
+       !box.Intersects(new Bounds(new Vector3(14.68f,1.52f,-10.77f),new Vector3(.65f,1.2f,2.1f))))
+     immutable.Add((caster,mesh));
+    else mesh.UploadMeshData(true);
     outputIndices+=b.indices.Count;Output+=b.coords.Count;
    }
 #if PASSAGE_BAKE145
@@ -174,7 +207,7 @@ internal sealed class StaticShadows101 : IDisposable {
    foreach(var item in originals)item.shadowCastingMode=ShadowCastingMode.Off;
    foreach(var item in combined)item.enabled=true;
    sunlight.Start(root);
-   Camera.onPreCull+=Before144;
+   Camera.onPreCull+=(beforeCull??=(Camera.CameraCallback)Before144);
   }catch{Dispose();throw;}
  }
  sealed class Surface {
@@ -184,11 +217,12 @@ internal sealed class StaticShadows101 : IDisposable {
  }
  readonly List<Surface> above=new List<Surface>();
  readonly Subgrade132 deep144=new Subgrade132();
+ Camera.CameraCallback beforeCull;
  void Before144(Camera cam){
   if(!cam)return;
   Vector3 eye=cam.transform.position;
   bool active=PassageClimate.Ready93&&cam.cameraType==CameraType.Game&&!cam.orthographic&&!cam.stereoEnabled&&
-   cam==Camera.main&&eye.y>=-2.85f&&ShadowCells131.Mask(eye)==(ShadowCells131.Second|ShadowCells131.Third);
+   cam==Camera.main&&cam.nearClipPlane<=.45f&&Subgrade132.Sheltered(eye);
   if(!deep144.Select(eye,false,active))return;
   foreach(var entry in above){
    bool previous=entry.target.cut;
@@ -197,12 +231,13 @@ internal sealed class StaticShadows101 : IDisposable {
   }
  }
  public void Dispose(){
-  Camera.onPreCull-=Before144;
+  if(beforeCull!=null)Camera.onPreCull-=beforeCull;
   above.Clear();
   sunlight.Dispose();
   for(int i=0;i<originals.Count;i++)if(originals[i])originals[i].shadowCastingMode=modes[i];
   foreach(var item in combined)if(item){item.enabled=false;UnityEngine.Object.Destroy(item.gameObject);}
   foreach(var mesh in owned)if(mesh)UnityEngine.Object.Destroy(mesh);
-  owned.Clear();combined.Clear();originals.Clear();modes.Clear();
+  if(solidDepth)UnityEngine.Object.Destroy(solidDepth);
+  immutable.Clear();owned.Clear();combined.Clear();originals.Clear();modes.Clear();
  }
 }

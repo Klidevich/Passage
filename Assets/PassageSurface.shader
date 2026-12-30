@@ -45,6 +45,7 @@ Shader "Passage/Faceted"
    #define _PassazhRain 0.0
   #endif
   sampler2D _PassazhRoof92;
+  #define PASSAGE_STRUCTURE 1
   #include "Indoor104.cginc"
   #include "MaterialDetail110.cginc"
   half _Metal,_Gain,_Patina;
@@ -257,6 +258,11 @@ Shader "Passage/Faceted"
    // horizontal motion can put several centimetres inside one pixel.
    float filter126=max(length(ddx(i.worldPos)),length(ddy(i.worldPos)));
    enabled110*=1.-smoothstep(.004,.032,filter126);
+   // Avoid pumping the wall's local contrast as the texel footprint changes.
+   // Keep the existing horizontal surface response and close brick detail.
+   float3 plane126=cross(ddy(i.worldPos),ddx(i.worldPos));
+   float wall126=1.-saturate(abs(plane126.y)*rsqrt(max(dot(plane126,plane126),1.e-20)));
+   enabled110*=1.-wall126*lerp(.28,.92,smoothstep(.002,.016,filter126));
    // Back off texture sharpening only on unresolved metalwork.
    if(_Role28>3.5)enabled110*=1.-.84*smoothstep(.011,.046,length(fwidth(i.worldPos)));
    // The isolated atlas cores are just 6 and 28 texels high. Do not
@@ -370,8 +376,8 @@ Shader "Passage/Faceted"
      half3 coarse121=tex2Dbias(_Aggregate28,float4(gravel,0.,1.9)).rgb;
      // Keep the local stock grain inside each face. Reconstruct only
      // diffuse texture detail, never a screen-space silhouette.
-     half3 fine122=tex2Dbias(_Aggregate28,float4(gravel,0.,-.48)).rgb;
-     raw=Detail110(lerp(raw,fine122,.68),coarse121,1.);
+     half3 fine122=tex2Dbias(_Aggregate28,float4(gravel,0.,-.48*enabled110)).rgb;
+     raw=Detail110(lerp(raw,fine122,.68),coarse121,enabled110);
     }
     half lum=saturate(dot(raw,half3(.28,.6,.12)));
     float k=band126(g,filter126,6.13)*.38+band126(g,filter126,21.35)*.24+band126(g,filter126,68.)*.17+.21*lum;
@@ -485,9 +491,14 @@ Shader "Passage/Faceted"
   }
   if(_Finish47>2.5 && _Finish47<3.5){
     float2 q=float2(i.worldPos.x+i.worldPos.z*.81,i.worldPos.y);
-    float field=.55*noiseP(q*.88)+.28*noiseP(q*5.61)+.17*noiseP(q*22.);
-    float skin47=smoothstep(.38,.48,field);
+    // Keep the outline of each chalk patch in world space. Filtering a
+    // fine octave *inside* the threshold made its edge move with the eye.
+    float grain47=noiseP(q*5.61);
+    float field=.55*noiseP(q*.88)+.28*grain47+.085;
+    float skin47=smoothstep(.362,.498,field);
+    float fine47=band126(q,filter126,22.)-.5;
     o.Albedo*=lerp(half3(.73,.64,.553),half3(.99,.986,.969),skin47);
+    o.Albedo*=1.+fine47*(.068+.14*skin47*(1.-skin47));
     o.Albedo*=.77+.23*smoothstep(.04,1.39,i.worldPos.y);
     o.Smoothness*=.53;
     // Chalking on old lime render between the dark streaks, with exposed edges kept dark.
@@ -501,11 +512,15 @@ Shader "Passage/Faceted"
     float2 cell73=pp*float2(2.45,2.52);
     float2 id73=floor(cell73);
     float2 d73=frac(cell73)-.17-float2(noiseP(id73+2),noiseP(id73+58))*.66;
-    float radial=length(d73)+.048*noiseP(pp*58.);
+    // The chip radius is fixed as well. Only its fine relief loses
+    // contrast when the camera can no longer resolve the grain.
+    float radial=length(d73)+.048*grain47;
     float cluster73=smoothstep(.48,.71,noiseP(pp*.212)+noiseP(id73*1.1)*.159)*smoothstep(.48,.73,noiseP(id73));
-    float alias73=1.-smoothstep(.035,.27,fwidth(radial));
+    // The local radius wraps abruptly at a cell edge. Its derivative was
+    // toggling the entire worn patch on camera motion. Filter by metres.
+    float alias73=1.-smoothstep(.10,.30,filter126*2.52);
     float lip73=(1.-smoothstep(.024,.084,abs(radial-.138)))*cluster73*alias73;
-    o.Albedo*=1.+lip73*.28-.877*cluster73*alias73*(1.-smoothstep(.041,.131,radial));
+    o.Albedo*=1.+lip73*(.28+.17*fine47)-.877*cluster73*alias73*(1.-smoothstep(.041,.131,radial));
   }
   UNITY_BRANCH if(_Finish47>3.5 && _Finish47<4.5){
     float2 q=float2(i.worldPos.x+i.worldPos.z*.971,i.worldPos.y);

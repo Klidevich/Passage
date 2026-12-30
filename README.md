@@ -1,6 +1,8 @@
 # Passage
 
-**[Download 0.8.3 Beta](https://github.com/Klidevich/Passage/releases/download/v0.8.3-beta/Passage-0.8.3.zip)** · [Install](#installation) · [Report a bug](https://github.com/Klidevich/Passage/issues/new)
+**0.8.4 Beta source for SPT 5.0.1** · [Build guide](SPT5.md) · [Install](#installation)
+
+Still playing on SPT 4.1.x? [Download 0.8.3 Beta](https://github.com/Klidevich/Passage/releases/download/v0.8.3-beta/Passage-0.8.3.zip) and follow [the 4.1 installation guide](https://github.com/Klidevich/Passage/blob/5f70c17ffaceac746d9525c495b648f9391aec24/README.md#installation). That build was tested on SPT 4.1.6 and 4.1.7.
 
 Passage is a **150 × 150 m custom map for SPT**. I built it around a real Soviet building.
 
@@ -8,11 +10,11 @@ I left the marked room unlocked for the beta. Tagilla handles access control. He
 
 ## Installation
 
-Passage has been tested on **SPT 4.1.7**. You’ll need **CustomMapLoader 1.9.3**. Fika is untested. Back up your profile before trying the beta.
+Passage 0.8.4 targets **SPT 5.0.1** and EFT 1.3.5.1.48982. Tested in solo play. Fika is untested. Back up your profile before trying the beta.
 
-1. Close the game and server. Open the SPT folder that contains `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
-2. Install [TushonkaMappingSDK](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/download/1.9.3/CustomMapLoader.zip), client and server. If you already have it, skip this step.
-3. Extract the `BepInEx` and `SPT_Runtime` folders from [the 0.8.3 Beta ZIP](https://github.com/Klidevich/Passage/releases/download/v0.8.3-beta/Passage-0.8.3.zip) into that same SPT folder. Overwrite the old map files if you’re updating.
+1. Close the game and server. Open the SPT folder containing `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
+2. Install both the client and the server from [CustomMapLoader 2.0.0](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/tag/2.0.0). Use the same version on both sides.
+3. Extract the `BepInEx` and `SPT_Runtime` folders from `Passage-0.8.4-SPT-5.0.1.zip` into that same SPT folder.
 4. Start SPT as usual. Look for **Passage** in the raid menu, or **Пассаж** if you play in Russian. Raids start at **15:28**.
 
 The third folder contains both plans, the file list and checksums. Keep it wherever you like.
@@ -29,7 +31,7 @@ Both the client and server use the mod GUID `com.klidedemana.passage`. The inter
 
 ### Ground level
 
-In **0.8.3 Beta**, you can start at **visitor parking (01A)**, **the photo shop (01B)**, **the boiler control room (02A)**, **the laundry changing room (03A)**, **the rental garage (03B)** or **the bus terminal (04A)**. Each diamond marks a group of five possible starting positions.
+You can start at **visitor parking (01A)**, **the photo shop (01B)**, **the boiler control room (02A)**, **the laundry changing room (03A)**, **the rental garage (03B)** or **the bus terminal (04A)**. Each diamond marks a group of five possible starting positions. In 0.8.2, you always start at visitor parking.
 
 [![Passage site overview with six player spawn areas, four extracts and stairwells S1–S7](docs/Passage-Overview.jpg)](docs/Passage-Overview.jpg)
 
@@ -83,4 +85,4 @@ Please tell me if you get stuck, see shadows disappear on the stairs or lose fra
 
 Passage is an independent community map for SPT.
 
-[Build from source](https://github.com/Klidevich/Passage/blob/main/BUILD.md) · [SDK license](https://github.com/Klidevich/Passage/blob/main/Data/SDK-LICENSE) · [SHA-256 checksum](https://github.com/Klidevich/Passage/releases/download/v0.8.3-beta/SHA256SUMS.txt)
+[Build from source](SPT5.md) · [SDK license](Data/SDK-LICENSE)

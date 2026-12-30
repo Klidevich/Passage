@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using EFT;
 using EFT.Interactive;
 using HarmonyLib;
@@ -11,9 +10,8 @@ using UnityEngine.AI;
 // length of the leaf. Keep DoorForward unchanged for EFT's player interactions.
 internal sealed class PassageDoorways128 : MonoBehaviour
 {
+    public PassageDoorways128(IntPtr pointer) : base(pointer) { }
     static PassageDoorways128 current;
-    static readonly FieldInfo OpenCache = AccessTools.Field(typeof(NavMeshDoorLink), "segmentOpen");
-    static readonly FieldInfo CloseCache = AccessTools.Field(typeof(NavMeshDoorLink), "segmentClose");
     readonly Dictionary<Door, Leaf> leaves = new Dictionary<Door, Leaf>(144);
     readonly Dictionary<BotOwner, DoorApproach> approaches = new Dictionary<BotOwner, DoorApproach>();
     readonly Dictionary<Vector2Int, List<Leaf>> cells = new Dictionary<Vector2Int, List<Leaf>>();
@@ -91,8 +89,8 @@ internal sealed class PassageDoorways128 : MonoBehaviour
             l.Close2_Breach = l.Close1 + At(swing - Mathf.Sign(swing - Door.CloseAngle) * 16f);
             l.MidOpen = (l.Open1 + l.Open2) * .5f;
             l.MidClose = (l.Close1 + l.Close2_Normal) * .5f;
-            OpenCache?.SetValue(l, null);
-            CloseCache?.SetValue(l, null);
+            l.segmentOpen = null;
+            l.segmentClose = null;
             Place(l.Carver_Closed, l.Open2 - l.Open1);
             Place(l.Carver_Opened, l.Close2_Normal - l.Close1);
             Place(l.Carver_Breached, l.Close2_Breach - l.Close1);
@@ -141,7 +139,7 @@ internal sealed class PassageDoorways128 : MonoBehaviour
                     CarvedDirection = actual;
                     Link.Close2_Normal = Link.Close1 + actual;
                     Link.MidClose = Link.Close1 + actual * .5f;
-                    CloseCache?.SetValue(Link, null);
+                    Link.segmentClose = null;
                 }
             }
             if (open.enabled != standing) open.enabled = standing;
@@ -183,7 +181,9 @@ internal sealed class PassageDoorways128 : MonoBehaviour
         var door = link.Door;
         if (door.gameObject.scene != gameObject.scene || !door.Operatable ||
             door.Id == null || !door.Id.StartsWith("passazh_", StringComparison.Ordinal) ||
-            !(door.Collider is BoxCollider box) || box.isTrigger) return;
+            door.Collider == null) return;
+        var box = door.Collider.TryCast<BoxCollider>();
+        if (!box || box.isTrigger) return;
 
         if (leaves.TryGetValue(door, out var existing))
         {
@@ -314,20 +314,21 @@ internal sealed class PassageDoorways128 : MonoBehaviour
         }
     }
     // Only the moving collider of a registered Passage leaf constrains this step.
-    static void LimitMotion(MovementContext __instance, Player ____player, ref Vector3 __0)
+    static void LimitMotion(MovementContext __instance, ref Vector3 __0)
     {
+        var player = __instance._player;
         var owner = current;
         // SAIN's MovementContextIsAIPatch returns false even for bots.
         // ORBIT also masks that property while controlling an actor.
-        if (!owner || !____player || ____player.AIData?.BotOwner == null) return;
-        owner.Guard(____player.AIData.BotOwner, __instance.TransformPosition, __instance.CharacterController.radius, ref __0);
+        if (!owner || !player || player.AIData?.BotOwner == null) return;
+        owner.Guard(player.AIData.BotOwner, __instance.TransformPosition, __instance.CharacterController.radius, ref __0);
     }
 
     // Let EFT finish its interactions before applying a door or corner correction.
     static bool Busy(BotOwner bot)
     {
         var player = bot.GetPlayer;
-        if (!player || player.HandsController is Player.MedsController || bot.DoorOpener?.Interacting == true)
+        if (!player || player.HandsController?.TryCast<Player.MedsController>() != null || bot.DoorOpener?.Interacting == true)
             return true;
         var med = bot.Medecine;
         var loot = bot.LootOpener;
@@ -337,6 +338,7 @@ internal sealed class PassageDoorways128 : MonoBehaviour
 
     // Resolve only the current physical displacement against a collider.
     // A closed operable leaf is handled separately, outside the collision hook.
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     void Approach(BotOwner bot, Vector3 pos, float radius, ref Vector3 motion)
     {
         var planar = new Vector3(motion.x, 0f, motion.z);
@@ -460,6 +462,7 @@ internal sealed class PassageDoorways128 : MonoBehaviour
         return true;
     }
 
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     Leaf ClosedContact(Vector3 pos, float radius, Vector3 intent)
     {
         if (!Physics.Raycast(pos + Vector3.up, intent, out var hit, radius + .08f,
@@ -480,6 +483,7 @@ internal sealed class PassageDoorways128 : MonoBehaviour
         return null;
     }
 
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     void RetryOpen(Leaf leaf, float now)
     {
         var bot = leaf.Pending;
@@ -500,6 +504,7 @@ internal sealed class PassageDoorways128 : MonoBehaviour
         player.ExecuteInteraction(leaf.Door, request.Value);
     }
 
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     bool FindLane(Vector3 pos, float radius, Vector3 intent, out Vector3 normal, out Vector3 target)
     {
         normal = target = Vector3.zero;
@@ -579,6 +584,7 @@ internal sealed class PassageDoorways128 : MonoBehaviour
             fullRadius ? radius : radius * .9f, delta.normalized, delta.magnitude, solids, QueryTriggerInteraction.Ignore);
     }
 
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     void Guard(BotOwner bot, Vector3 pos, float radius, ref Vector3 motion)
     {
         DoorClearance.LowerL6(pos, ref motion);

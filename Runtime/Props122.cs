@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 // Install before Returns105 so each small prop inherits the audited support
 // shift once. Keep the original part name, renderer, material and collision.
 internal sealed class Props122 : MonoBehaviour {
+ public Props122(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  readonly List<MeshRenderer> details=new List<MeshRenderer>();
  internal static void Track(MeshRenderer r){
@@ -41,7 +42,7 @@ internal sealed class Props122 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Props122>(out var previous))return $"Props122 already installed meshes={previous.owned.Count}";
-  var owner=root.AddComponent<Props122>();
+  var owner=Plugin.Attach<Props122>(root);
   var draw=new Builder();
   int appliances=0,desk=0,bowls=0,radiators=0,triangles=0,errors=0;
   foreach(var f in root.GetComponentsInChildren<MeshFilter>(false)){

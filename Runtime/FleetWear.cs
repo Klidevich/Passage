@@ -73,7 +73,7 @@ internal static partial class LocalLibrary {
    var finishes=new Dictionary<Material,Material>();
    foreach(var f in all){
     var rr=f.GetComponent<MeshRenderer>();
-    var mats=rr.sharedMaterials;
+    Material[] mats=rr.sharedMaterials;
     for(int k=0;k<mats.Length;k++){
      var src=mats[k];
      if(!src||!src.HasProperty("_FleetMark")||
@@ -112,7 +112,7 @@ internal static partial class LocalLibrary {
     var mesh=f.sharedMesh;
     if(!mesh||!mesh.isReadable||mesh.name.IndexOf("trunk",StringComparison.OrdinalIgnoreCase)>=0)continue;
     var renderer=f.GetComponent<MeshRenderer>();
-    var mats=renderer.sharedMaterials;
+    Material[] mats=renderer.sharedMaterials;
     if(mats.Length!=mesh.subMeshCount)continue;
     var verts=mesh.vertices;
     var local=root.worldToLocalMatrix*f.transform.localToWorldMatrix;
@@ -184,7 +184,7 @@ internal static partial class LocalLibrary {
    float halfLength=original.x*tr.localScale.x*.5f;
    foreach(var f in all){
     var renderer=f.GetComponent<MeshRenderer>();
-    var mats=renderer.sharedMaterials;
+    Material[] mats=renderer.sharedMaterials;
     bool changed=false;
     for(int k=0;k<mats.Length;k++){
      var source=mats[k];

@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 // Run after local model attachment but before modifying or batching the old
 // construction meshes. Never edit a borrowed mesh, material or texture in place.
 internal sealed partial class Models126 : MonoBehaviour {
+ public Models126(System.IntPtr ptr) : base(ptr) { }
  readonly List<UnityEngine.Object> owned=new List<UnityEngine.Object>();
  void OnDestroy(){foreach(var o in owned)if(o)Destroy(o);}
  internal T Own<T>(T o) where T:UnityEngine.Object {o.hideFlags=HideFlags.DontSave;owned.Add(o);return o;}
@@ -191,7 +192,7 @@ internal sealed partial class Models126 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Models126>(out var old))return "Models126 present="+old.owned.Count;
-  var owner=root.AddComponent<Models126>();
+  var owner=Plugin.Attach<Models126>(root);
   var lib=root.transform.Find("Локальная библиотека EFT");
   int scales=owner.Weights(lib);
   var form=owner.Notices(lib);

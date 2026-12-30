@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using EFT;
 using EFT.Bots;
 using EFT.Game.Spawning;
@@ -13,6 +14,7 @@ using V = UnityEngine.Vector3;
 // The scene has one AI zone and core 0. Keep its markers intact for all AI.
 internal sealed class PassazhBossFloors : MonoBehaviour
 {
+    public PassazhBossFloors(IntPtr pointer) : base(pointer) { }
     static PassazhBossFloors active;
     readonly Harmony hooks = new Harmony("local.passage.runtime.boss-floors");
     readonly List<Guard> guards = new List<Guard>(2);
@@ -51,9 +53,14 @@ internal sealed class PassazhBossFloors : MonoBehaviour
                 prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(SpreadSquads)));
             hooks.Patch(AccessTools.Method(typeof(SpawnPoint), nameof(SpawnPoint.IsInPlayersIndividualLimits)),
                 postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(ScavStarts)));
-            hooks.Patch(AccessTools.Method(typeof(LocalGame), nameof(LocalGame.ModifySettings)),
-                prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(SaveWaves)),
-                postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(RestoreWaves)));
+            // Read the final start-raid data after other prefixes have copied it
+            // into the location, including the SPT 5 response used by Gravity.
+            hooks.Patch(AccessTools.DeclaredMethod(typeof(LocalGame), nameof(LocalGame.Create)),
+                prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(SaveWaves)) { priority = Priority.Last },
+                postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(ClearWaves)));
+            hooks.Patch(AccessTools.DeclaredMethod(typeof(WavesSpawnScenario), nameof(WavesSpawnScenario.Create)),
+                prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(RestoreWaves)),
+                postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(ReportWaves)));
             PassageClimate.Log.LogInfo("PASSAZH BOSSES ready ZoneMain, floor guards enabled");
         }
         catch(Exception ex) {
@@ -64,6 +71,7 @@ internal sealed class PassazhBossFloors : MonoBehaviour
     void OnDestroy()
     {
         if(active!=this)return;
+        pending = null;
         active=null;
         hooks.UnpatchSelf();
         guards.Clear();
@@ -74,37 +82,126 @@ internal sealed class PassazhBossFloors : MonoBehaviour
     static void ScavStarts(SpawnPoint __instance, BotCreationData __0, ref bool __result)
     {
         if (!active || !__result || __instance.Categories == ESpawnCategoryMask.Bot) return;
-        if (__0?._profileData is GetProfileDataParams profile &&
-            (profile.Role == WildSpawnType.assault || profile.Role == WildSpawnType.cursedAssault))
+        if (__0?._profileData != null && __0._profileData.TryGetRole(out var role, out _) &&
+            (role == WildSpawnType.assault || role == WildSpawnType.cursedAssault))
             __result = false;
     }
 
-    // LocalGame reduces the range to a single count before WavesSpawnScenario
-    // rolls it. Keep the map's authored ranges only on the default AI setting.
-    static void SaveWaves(WavesSettings __0, WildSpawnWave[] __1, out int[] __state)
+    // Build 48982 inlines ModifySettings in LocalGame.Create. EFT can pass
+    // copies to the scenario, so compare the map and wave data, not pointers.
+    sealed class WaveRanges
     {
-        __state = null;
-        if (!active || __0.BotAmount != EBotAmount.AsOnline || __1?.Length != 8) return;
-        var counts = new int[__1.Length * 2];
+        internal string LocationId;
+        internal bool Tagged;
+        internal readonly (int Min, int Max, int Start, int End, EPlayerSide Side, bool KeepZone)[] Counts
+            = new (int, int, int, int, EPlayerSide, bool)[8];
+    }
+    WaveRanges pending;
+    string waveMode;
+    bool waitingForScenario;
+
+    static bool IsPassage(JsonType.LocationSettings.Location location) =>
+        location != null && string.Equals(location.Id, "passazh", StringComparison.OrdinalIgnoreCase);
+
+    static void SaveWaves(JsonType.LocationSettings.Location __6, WavesSettings __8)
+    {
+        if (!active) return;
+        active.pending = null;
+        if (!IsPassage(__6)) return;
+        active.waveMode = __8.BotAmount.ToString();
+        active.waitingForScenario = true;
+        var waves = __6.waves;
+        if (__8.BotAmount == EBotAmount.AsOnline && __6.OldSpawn && waves?.Length == 8)
+            active.pending = CaptureWaves(__6, waves, __8.IsTaggedAndCursed);
+        PassageClimate.Log.LogInfo($"PASSAZH wave setup amount={active.waveMode} oldSpawn={__6.OldSpawn} " +
+            $"scav={waves?.Length ?? 0} bossAndPmc={__6.BossLocationSpawn?.Length ?? 0} saved={active.pending != null}");
+    }
+
+    static WaveRanges CaptureWaves(JsonType.LocationSettings.Location location,
+        Il2CppReferenceArray<WildSpawnWave> waves, bool tagged)
+    {
+        var saved = new WaveRanges { LocationId = location.Id, Tagged = tagged };
+        for (int i = 0; i < waves.Length; i++)
+        {
+            var wave = waves[i];
+            if (wave == null || wave.isPlayers || wave.SpawnPoints != "ZoneMain" || wave.WildSpawnType != WildSpawnType.assault ||
+                wave.slots_min < 0 || wave.slots_max < wave.slots_min) return null;
+            saved.Counts[i] = (wave.slots_min, wave.slots_max, wave.time_min, wave.time_max, wave.BotSide, wave.KeepZoneOnSpawn);
+        }
+        return saved;
+    }
+
+    static void ClearWaves()
+    {
+        if (!active) return;
+        if (active.waitingForScenario) PassageClimate.Log.LogInfo("PASSAZH wave setup finished without a Scav scenario callback");
+        active.waitingForScenario = false;
+        active.waveMode = null;
+        active.pending = null;
+    }
+
+    static void RestoreWaves(Il2CppReferenceArray<WildSpawnWave> __1,
+        JsonType.LocationSettings.Location __3, out bool __state)
+    {
+        __state = false;
+        if (!active || active.pending == null) return;
+        var saved = active.pending;
+        if (!IsPassage(__3) || !string.Equals(__3.Id, saved.LocationId, StringComparison.OrdinalIgnoreCase)) return;
+        if (!__3.OldSpawn || __1 == null || __1.Length != saved.Counts.Length)
+        {
+            PassageClimate.Log.LogInfo($"PASSAZH wave skipped reason=scenario oldSpawn={__3.OldSpawn} count={__1?.Length ?? 0} expected={saved.Counts.Length}");
+            return;
+        }
+        // Build 48982 passed a copy with all eight counts set to 2, including
+        // the 1–3 and 2–4 waves. Calling ToBotAmountSlots again returned 1 for
+        // the very same 2–4 wave. Do not roll the engine's selector twice.
+        // Only accept the complete observed conversion or an intact schedule.
+        // Respect a disabled wave or a custom preset that differs in any slot.
+        bool converted = true;
+        bool original = true;
         for (int i = 0; i < __1.Length; i++)
         {
             var wave = __1[i];
-            if (wave.SpawnPoints != "ZoneMain" || wave.WildSpawnType != WildSpawnType.assault) return;
-            counts[2*i] = wave.slots_min;
-            counts[2*i+1] = wave.slots_max;
+            var source = saved.Counts[i];
+            string reason = null;
+            if (wave == null) reason = "missing";
+            else if (wave.isPlayers || wave.BotSide != source.Side) reason = "side";
+            else if (wave.SpawnPoints != "ZoneMain" || wave.KeepZoneOnSpawn != source.KeepZone) reason = "zone";
+            else if (wave.time_min != source.Start || wave.time_max != source.End) reason = "time";
+            else if (wave.WildSpawnType != WildSpawnType.assault && !(saved.Tagged && wave.WildSpawnType == WildSpawnType.cursedAssault)) reason = "role";
+            else if (source.Min <= 0 || wave.slots_min <= 0) reason = "disabled";
+            else
+            {
+                original &= wave.slots_min == source.Min && wave.slots_max == source.Max;
+                converted &= wave.slots_min == 2 && wave.slots_max == 2 &&
+                    ((source.Min == 2 && source.Max == 4) || (source.Min == 1 && source.Max == 3));
+                if (!original && !converted) reason = "custom-count";
+            }
+            if (reason == null) continue;
+            PassageClimate.Log.LogInfo($"PASSAZH wave skipped index={i} reason={reason} source={source.Min}-{source.Max} " +
+                $"received={wave?.slots_min}-{wave?.slots_max} " +
+                $"time={wave?.time_min}-{wave?.time_max} sourceTime={source.Start}-{source.End}");
+            return;
         }
-        __state = counts;
+        active.pending = null;
+        for (int i = 0; i < __1.Length; i++)
+        {
+            __1[i].slots_min = saved.Counts[i].Min;
+            __1[i].slots_max = saved.Counts[i].Max;
+        }
+        __state = true;
     }
 
-    static void RestoreWaves(WildSpawnWave[] __result, int[] __state)
+    static void ReportWaves(WavesSpawnScenario __result, JsonType.LocationSettings.Location __3, bool __state)
     {
-        if (__state == null || __result == null || __state.Length != __result.Length * 2) return;
-        for (int i = 0; i < __result.Length; i++)
-        {
-            __result[i].slots_min = __state[2*i];
-            __result[i].slots_max = __state[2*i+1];
-        }
-        PassageClimate.Log.LogInfo($"PASSAZH scheduled Scav waves={__result.Length} AsOnline");
+        if (!active || !IsPassage(__3)) return;
+        active.waitingForScenario = false;
+        var scheduled = __result ? __result.SpawnWaves : null;
+        var counts = new int[scheduled?.Length ?? 0];
+        for (int i = 0; i < counts.Length; i++) counts[i] = scheduled[i]?.BotsCount ?? 0;
+        string ranges = __state ? "restored" : active.pending == null ? "native" : "different-input";
+        PassageClimate.Log.LogInfo($"PASSAZH scheduled Scav waves={counts.Length} {active.waveMode ?? "unknown"} " +
+            $"slots={string.Join(",", counts)} ranges={ranges}");
     }
 
     // Called after the engine has rejected blocked and occupied points. With
@@ -125,7 +222,7 @@ internal sealed class PassazhBossFloors : MonoBehaviour
             if (score > best) { best = score; chosen = point; }
         }
         active.squads.Add(chosen.Position);
-        __instance.ApplySorting(p => p == chosen ? 0 : 1);
+        __instance.ApplySorting(p => p.Id == chosen.Id ? 0 : 1);
     }
 
     // EFT duplicates a group's anchor. Place the partner on open ground
@@ -156,17 +253,17 @@ internal sealed class PassazhBossFloors : MonoBehaviour
     // Do this before activation, not as a teleport from a visible street spawn.
     static void Place(BotCreationData __instance, ref V __0)
     {
-        if(!active || !(__instance._profileData is GetProfileDataParams profile))return;
-        if(profile.Role==WildSpawnType.pmcUSEC || profile.Role==WildSpawnType.pmcBEAR)
+        if(!active || __instance._profileData == null || !__instance._profileData.TryGetRole(out var role, out _))return;
+        if(role==WildSpawnType.pmcUSEC || role==WildSpawnType.pmcBEAR)
         {
             // The leader and escort can arrive as separate BotCreationData objects.
             bool partner = !active.placed.Add(__0);
             if (partner) SeparatePartner(ref __0);
-            PassageClimate.Log.LogInfo($"PASSAZH squad {profile.Role} partner={partner} at {__0}");
+            PassageClimate.Log.LogInfo($"PASSAZH squad {role} partner={partner} at {__0}");
             return;
         }
-        if(!IsBoss(profile.Role))return;
-        bool upper=profile.Role==WildSpawnType.bossKilla;
+        if(!IsBoss(role))return;
+        bool upper=role==WildSpawnType.bossKilla;
         var choices=upper?Upper:Lower;
         int start=UnityEngine.Random.Range(0,choices.Length);
         __0=choices[0];
@@ -175,7 +272,7 @@ internal sealed class PassazhBossFloors : MonoBehaviour
             __0=point;
             break;
         }
-        PassageClimate.Log.LogInfo($"PASSAZH BOSSES placing {profile.Role} at {__0}");
+        PassageClimate.Log.LogInfo($"PASSAZH BOSSES placing {role} at {__0}");
     }
 
     static bool Sample(V seed,bool upper,out V point)

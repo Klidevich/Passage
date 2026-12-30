@@ -7,6 +7,7 @@ using V=UnityEngine.Vector3;
 // 60 mm jamb. The two sides can differ on clipped and angled frames.
 // Coordinates come from triangle sections in wall105.dat (stops.py).
 internal sealed class FrameStops124 : MonoBehaviour {
+ public FrameStops124(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){
   foreach(var m in owned)if(m)Destroy(m);
@@ -130,7 +131,7 @@ internal sealed class FrameStops124 : MonoBehaviour {
  };
  internal static string Install(GameObject root){
   if(root.TryGetComponent<FrameStops124>(out var previous))return "FrameStops124 already installed";
-  var owner=root.AddComponent<FrameStops124>();
+  var owner=Plugin.Attach<FrameStops124>(root);
   // Keep the frame geometry, its vertex layout and its existing users
   // untouched. Build the additions once per material and spatial cell.
   var groups=new Dictionary<(Material material,int layer,int x,int z),Trim>();

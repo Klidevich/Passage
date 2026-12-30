@@ -69,7 +69,7 @@ internal static partial class LocalLibrary {
  static MeshFilter Model(AssetBundle ab){
   if(!ab)return null;
   foreach(var name in ab.GetAllAssetNames().Where(s=>s.ToLowerInvariant().EndsWith(".prefab"))){
-   var p=ab.LoadAsset<GameObject>(name);if(!p)continue;
+   var p=ab.LoadAsset(name,Il2CppInterop.Runtime.Il2CppType.Of<GameObject>())?.TryCast<GameObject>();if(!p)continue;
    var mf=p.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(x=>x.sharedMesh&&x.GetComponent<MeshRenderer>()&& !x.name.ToLowerInvariant().Contains("shadow")&&!x.name.ToLowerInvariant().Contains("collider")&&!x.name.ToLowerInvariant().Contains("lod1"));
    if(mf)return mf;
   }
@@ -78,9 +78,9 @@ internal static partial class LocalLibrary {
  static Texture Surface(string code,string tex){
   var ab=Local(code);if(!ab)return null;
   var name=ab.GetAllAssetNames().FirstOrDefault(s=>s.ToLowerInvariant().EndsWith("/"+tex+".tga"));
-  if(name!=null)return ab.LoadAsset<Texture2D>(name);
+  if(name!=null)return ab.LoadAsset(name,Il2CppInterop.Runtime.Il2CppType.Of<Texture2D>())?.TryCast<Texture2D>();
   foreach(var n in ab.GetAllAssetNames().Where(s=>s.ToLowerInvariant().EndsWith(".prefab"))){
-    var p=ab.LoadAsset<GameObject>(n);if(!p)continue;
+    var p=ab.LoadAsset(n,Il2CppInterop.Runtime.Il2CppType.Of<GameObject>())?.TryCast<GameObject>();if(!p)continue;
     foreach(var mr in p.GetComponentsInChildren<MeshRenderer>(true))
      foreach(var m in mr.sharedMaterials)if(m&&m.name.ToLowerInvariant().Contains(tex)){
       var texture=Diff(m);if(texture)return texture;

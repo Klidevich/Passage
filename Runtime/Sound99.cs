@@ -5,6 +5,7 @@ using System.Collections.Generic;
 // Supplements the SDK's Day/Night, Wind and Rain beds. Never changes the
 // listener, global mixer or other maps. All sources die with this scene.
 public sealed class PassageSound99 : MonoBehaviour {
+    public PassageSound99(IntPtr pointer) : base(pointer) { }
  sealed class Point99 {
   public AudioSource src;
   public AudioLowPassFilter filter;
@@ -63,8 +64,10 @@ public sealed class PassageSound99 : MonoBehaviour {
  }
  int lastFrame=-1;
  public Vector3 Ear99 {get; private set;}
- public void Setup(){
-  Camera.onPreCull+=Before99;
+ Camera.CameraCallback preCull;
+    public void Setup(){
+        preCull = (Action<Camera>)Before99;
+  Camera.onPreCull+=preCull;
  }
  void Update(){
   if(!PassageClimate.Ready93||AudioListener.pause||!Camera.main)return;
@@ -114,7 +117,7 @@ public sealed class PassageSound99 : MonoBehaviour {
   s.pitch=.9f+(float)random.NextDouble()*.2f;s.volume=.42f*transmission;s.Play();
  }
  int obstacleMask;
- readonly RaycastHit[] hits104=new RaycastHit[16];
+ readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<RaycastHit> hits104=new(16);
  // Small aperture at the source. A difference in elevation alone does
  // not imply a ceiling (e.g. stairwells, balconies and the courtyard).
  float Path104(Vector3 ear,Vector3 position,out float cutoff){
@@ -159,5 +162,5 @@ public sealed class PassageSound99 : MonoBehaviour {
    }
   }
  } 
- void OnDestroy(){Camera.onPreCull-=Before99;foreach(var c in made)if(c)Destroy(c);}
+ void OnDestroy(){if(preCull!=null)Camera.onPreCull-=preCull;foreach(var c in made)if(c)Destroy(c);}
 }

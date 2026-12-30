@@ -7,6 +7,7 @@ using UnityEngine;
 // the interior wall are separate surfaces, 103 mm apart. Only the render mesh
 // of the finish is recessed. Keep the original colliders and window cuts.
 internal sealed class YardBrick123 : MonoBehaviour {
+ public YardBrick123(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
 
@@ -224,7 +225,7 @@ internal sealed class YardBrick123 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.GetComponent<YardBrick123>())return "P123 yard already fitted";
-  var owner=root.AddComponent<YardBrick123>();
+  var owner=Plugin.Attach<YardBrick123>(root);
   var front=new Bed(true);var side=new Bed(false);var curve=new Bed(true,true);
   curve.Spall(-32.62f,5.15f,.51f,.82f);
   curve.Spall(-25.45f,5.16f,.245f,.73f);

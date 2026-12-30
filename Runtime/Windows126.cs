@@ -6,9 +6,11 @@ using V=UnityEngine.Vector3;
 
 // Only these panes have the independent, 24-vertex lights understood by
 // PassagePane99. Existing irregular fractures keep the original impact path.
-internal sealed class SectionedGlass126 : MonoBehaviour { }
+internal sealed class SectionedGlass126 : MonoBehaviour {
+ public SectionedGlass126(System.IntPtr ptr) : base(ptr) { } }
 
 internal sealed partial class Windows126 : MonoBehaviour {
+ public Windows126(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);owned.Clear();}
 
@@ -297,7 +299,7 @@ internal sealed partial class Windows126 : MonoBehaviour {
   }
   var plateShape=sheet.GetComponent<MeshCollider>();
   sheet.sharedMesh=plate;plateShape.sharedMesh=plate;
-  sheet.gameObject.AddComponent<SectionedGlass126>();
+  Plugin.Attach<SectionedGlass126>(sheet.gameObject);
   frame.sharedMesh=trim;
   frame.gameObject.layer=b.Route?layer:11;
   var old=frame.GetComponent<MeshCollider>();
@@ -338,7 +340,7 @@ internal sealed partial class Windows126 : MonoBehaviour {
   if(root.TryGetComponent<Windows126>(out _))return "Windows126 already installed";
   int layer=LayerMask.NameToLayer("LowPolyCollider");
   if(layer!=18)return "Windows126 missing EFT sill layer";
-  var owner=root.AddComponent<Windows126>();
+  var owner=Plugin.Attach<Windows126>(root);
   var frames=new Dictionary<string,MeshFilter>(StringComparer.Ordinal);
   var panels=new Dictionary<string,MeshFilter>(StringComparer.Ordinal);
   foreach(var mf in root.GetComponentsInChildren<MeshFilter>(false)){

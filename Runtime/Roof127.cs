@@ -4,6 +4,7 @@ using UnityEngine;
 using V=UnityEngine.Vector3;
 
 internal sealed class Roof127:MonoBehaviour {
+ public Roof127(System.IntPtr ptr) : base(ptr) { }
  // Surveyed X,Z pairs from the union of the 20 deck meshes at 8.90 m.
  // Seven roof rooms including all stair cores are cut out before tracing.
  // The three courtyard boundaries close on themselves across the bridges.
@@ -199,7 +200,7 @@ internal sealed class Roof127:MonoBehaviour {
   if(LayerMask.NameToLayer("LowPolyCollider")!=18)return "Roof127 missing EFT layer";
   var go=new GameObject("Roof127");
   go.transform.SetParent(root.transform,true);
-  var roof=go.AddComponent<Roof127>();
+  var roof=Plugin.Attach<Roof127>(go);
   roof.Cleanup(root);
   if(!roof.metal)return "Roof127 missing railing material";
   for(int i=0;i<runs.Length;i++)roof.Rail(runs[i],i);

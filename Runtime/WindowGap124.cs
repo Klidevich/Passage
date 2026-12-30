@@ -7,6 +7,7 @@ using V=UnityEngine.Vector3;
 // so it did not receive any of the Returns105 jambs. No glass, wall,
 // collider or neighbouring window is changed here.
 internal sealed class WindowGap124 : MonoBehaviour {
+ public WindowGap124(System.IntPtr ptr) : base(ptr) { }
  Mesh addition,combined;
  void OnDestroy(){
   if(addition)Destroy(addition);
@@ -14,7 +15,7 @@ internal sealed class WindowGap124 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.TryGetComponent<WindowGap124>(out var previous))return "WindowGap124 already installed";
-  var owner=root.AddComponent<WindowGap124>();int fixedFrames=0;
+  var owner=Plugin.Attach<WindowGap124>(root);int fixedFrames=0;
   foreach(var f in root.GetComponentsInChildren<MeshFilter>(false)){
    var src=f.sharedMesh;
    if(!src)continue;
@@ -27,7 +28,7 @@ internal sealed class WindowGap124 : MonoBehaviour {
    if((b.center-(narrow?new V(-31.095f,6.0795f,4.90f):new V(-10.25f,5.7545f,25))).sqrMagnitude>.000004f||
       (b.size-(narrow?new V(.192f,2.141f,.294f):new V(1.562f,.891f,.272f))).sqrMagnitude>.000009f)
     continue;
-   var target=narrow?root.AddComponent<WindowGap124>():owner;
+   var target=narrow?Plugin.Attach<WindowGap124>(root):owner;
    target.Fit(f,src,narrow);fixedFrames++;
   }
   return $"WindowGap124 frames={fixedFrames} jambs={2*fixedFrames}";

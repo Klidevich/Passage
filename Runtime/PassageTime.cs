@@ -1,6 +1,5 @@
 using System;
-using System.Globalization;
-using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 using EFT;
 using EFT.UI.Matchmaker;
 using HarmonyLib;
@@ -10,63 +9,70 @@ using JsonType;
 // own conditions panel to show a single read-only time on this map.
 internal static class PassageTime
 {
-    internal static DateTime Day => LocationConditionsPanel.FactoryDayTime;
+    internal const int Minutes = 15 * 60 + 28;
+    internal const string Label = "15:28";
     internal static bool Here(string id) => string.Equals(id, "passazh", StringComparison.OrdinalIgnoreCase);
 
-    [HarmonyPatch(typeof(MatchMakerSelectionLocationScreen), nameof(MatchMakerSelectionLocationScreen.OnLocationSelected))]
+    // OnLocationSelected is inlined in ShowInternal in 48982.
+    [HarmonyPatch(typeof(MatchMakerSelectionLocationScreen), nameof(MatchMakerSelectionLocationScreen.ShowInternal),
+        new[] { typeof(RaidSettings) })]
     internal static class Selection
     {
-        static void Prefix(LocationSettings.Location location, ref EDateTime ____selectedDateTime)
+        static void Prefix(MatchMakerSelectionLocationScreen __instance, RaidSettings __0)
         {
-            if (Here(location?.Id)) ____selectedDateTime = EDateTime.CURR;
-        }
-
-        static void Postfix(MatchMakerSelectionLocationScreen __instance, RaidSettings ____raidSettings)
-        {
-            var selected = __instance.SelectedLocation;
-            if (!Here(selected?.Id) || selected.Locked || !__instance._conditions) return;
-            var controller = Traverse.Create(__instance).Property("ScreenController")
-                .GetValue<MatchMakerSelectionLocationScreen.SelectionLocationScreenController>();
-            if (controller?.Session != null)
-                __instance._conditions.Set(controller.Session, ____raidSettings, true);
+            if (!Here(__0?.SelectedLocation?.Id)) return;
+            __instance._selectedDateTime = EDateTime.CURR;
+            __0.SelectedDateTime = EDateTime.CURR;
         }
     }
 
-    [HarmonyPatch(typeof(LocationConditionsPanel), nameof(LocationConditionsPanel.Set))]
+    [HarmonyPatch(typeof(LocationConditionsPanel), nameof(LocationConditionsPanel.Set),
+        new[] { typeof(IMatchmakerSession<RaidSettings>), typeof(RaidSettings), typeof(bool) })]
     internal static class Conditions
     {
         sealed class State
         {
-            public bool current, next, label;
+            public bool current, next, label, weather, timer;
         }
-        static readonly ConditionalWeakTable<LocationConditionsPanel, State> saved = new();
+        // Managed IL2CPP wrappers can be recreated between selections.
+        static readonly Dictionary<int, State> saved = new();
 
         // The same panel is reused for other locations, including night Factory.
-        static void Prefix(LocationConditionsPanel __instance)
+        static void Prefix(LocationConditionsPanel __instance, RaidSettings __1)
         {
             var p = __instance;
-            if (!saved.TryGetValue(p, out var old)) return;
-            if (p._amTimeToggle) p._amTimeToggle.interactable = old.current;
-            if (p._pmTimeToggle) p._pmTimeToggle.gameObject.SetActive(old.next);
-            if (p._nextPhaseTime) p._nextPhaseTime.gameObject.SetActive(old.label);
-            saved.Remove(p);
+            if (saved.Remove(p.GetInstanceID(), out var old))
+            {
+                if (p._amTimeToggle) p._amTimeToggle.interactable = old.current;
+                if (p._pmTimeToggle) p._pmTimeToggle.gameObject.SetActive(old.next);
+                if (p._nextPhaseTime) p._nextPhaseTime.gameObject.SetActive(old.label);
+                if (p._weatherIcon) p._weatherIcon.gameObject.SetActive(old.weather);
+                p._needTimerUpdate = old.timer;
+            }
+            if (!Here(__1?.SelectedLocation?.Id)) return;
+            __1.SelectedDateTime = EDateTime.CURR;
+            p._selectedDateTime = EDateTime.CURR;
+            var screen = p.GetComponentInParent<MatchMakerSelectionLocationScreen>();
+            if (screen) screen._selectedDateTime = EDateTime.CURR;
         }
 
-        static void Postfix(LocationConditionsPanel __instance, RaidSettings raidSettings, ref bool ____needTimerUpdate)
+        static void Postfix(LocationConditionsPanel __instance, RaidSettings __1)
         {
-            if (!Here(raidSettings?.SelectedLocation?.Id)) return;
+            if (!Here(__1?.SelectedLocation?.Id)) return;
             var p = __instance;
-            ____needTimerUpdate = false;
-            saved.Add(p, new State {
+            saved[p.GetInstanceID()] = new State {
+                weather = p._weatherIcon && p._weatherIcon.gameObject.activeSelf,
+                timer = p._needTimerUpdate,
                 current = p._amTimeToggle && p._amTimeToggle.interactable,
                 next = p._pmTimeToggle && p._pmTimeToggle.gameObject.activeSelf,
                 label = p._nextPhaseTime && p._nextPhaseTime.gameObject.activeSelf
-            });
+            };
+            p._needTimerUpdate = false;
             if (p._amTimeToggle) p._amTimeToggle.interactable = false;
             if (p._pmTimeToggle) p._pmTimeToggle.gameObject.SetActive(false);
             if (p._nextPhaseTime) p._nextPhaseTime.gameObject.SetActive(false);
             if (p._weatherIcon) p._weatherIcon.gameObject.SetActive(false);
-            if (p._currentPhaseTime) p._currentPhaseTime.text = Day.ToString("HH:mm", CultureInfo.InvariantCulture);
+            if (p._currentPhaseTime) p._currentPhaseTime.text = Label;
         }
     }
 }

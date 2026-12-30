@@ -91,10 +91,29 @@ internal static partial class LocalLibrary {
   }
   internal Diffuser130 LookupDiffuser130(Light source)=>
    diffusers130.TryGetValue(source,out var group)?group:null;
+  // The library shares one glass slot across warm and cool fixtures.
+  // Keep the template, housing and switched-off glass intact.
+  readonly Dictionary<Color,Material> litGlass130=new Dictionary<Color,Material>();
+  Material[] MatchGlass130(Light main,Material[] on){
+   if(!yardGlow||!yardGlow.HasProperty("_Color"))return on;
+   Material[] result=null;
+   for(int i=0;i<on.Length;i++){
+    if(on[i]!=yardGlow)continue;
+    var tint=main.color;
+    if(!litGlass130.TryGetValue(tint,out var lens)){
+     lens=Temp(new Material(yardGlow){name="Lit diffuser"});
+     lens.SetColor("_Color",Color.Lerp(tint,Color.white,.46f));
+     litGlass130.Add(tint,lens);
+    }
+    if(result==null)result=(Material[])on.Clone();
+    result[i]=lens;
+   }
+   return result??on;
+  }
   void LinkLens130(Light main,MeshRenderer mesh,Material[] on,Material[] off){
    if(!main){mesh.sharedMaterials=off;return;}
    if(!diffusers130.TryGetValue(main,out var group))diffusers130.Add(main,group=new Diffuser130());
-   group.Add(mesh,on,off);
+   group.Add(mesh,MatchGlass130(main,on),off);
   }
   // Existing local reader normalises the longest horizontal axis to X.
   // Use only the client's mesh and material references for each variant.
@@ -169,7 +188,7 @@ internal static partial class LocalLibrary {
    foreach(var filter in host.GetComponentsInChildren<MeshFilter>()){
     var renderer=filter.GetComponent<MeshRenderer>();
     if(!renderer||!filter.sharedMesh)continue;
-    var off=renderer.sharedMaterials;
+    Material[] off=renderer.sharedMaterials;
     var on=(Material[])off.Clone();
     bool diffuser=false;
     for(int i=0;i<off.Length;i++){
@@ -283,7 +302,7 @@ internal static partial class LocalLibrary {
 
   public string FitLamps130(GameObject root) {
    var receivers=root.GetComponentsInChildren<MeshRenderer>(true);
-   var lamps=root.GetComponentsInChildren<Light>(true);
+   Light[] lamps=root.GetComponentsInChildren<Light>(true);
    Material steel=null;
    foreach(var r in receivers)if(r.sharedMaterial&&r.sharedMaterial.name.Equals("zinc",StringComparison.OrdinalIgnoreCase)){
     steel=r.sharedMaterial;break;

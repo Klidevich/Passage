@@ -25,7 +25,7 @@ internal static class Render97 {
   });
   var tx=new Texture2D(width,width,TextureFormat.R16,false,true){
    name="Passage grain 102",wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Bilinear,anisoLevel=0};
-  tx.SetPixelData(table,0);tx.Apply(false,true);
+  tx.SetPixelData<ushort>(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<ushort>(table),0);tx.Apply(false,true);
   Shader.SetGlobalTexture("_PassageGrain102",tx);
   return tx;
  }
@@ -34,10 +34,26 @@ internal static class Render97 {
  internal sealed class Opaque109 : IDisposable {
   readonly Dictionary<Material,Material> copies=new Dictionary<Material,Material>();
   readonly List<(MeshRenderer renderer,Material[] original)> changed=new List<(MeshRenderer,Material[])>();
-  internal string Summary=>$"opaque draws={changed.Count} shared variants={copies.Count}";
+  readonly HashSet<Texture> blended=new HashSet<Texture>();
+  internal string Summary=>$"opaque draws={changed.Count} shared variants={copies.Count} facade mip blends={blended.Count}";
+
+  // Lime render and plinth share the same procedural wear. Blend all three
+  // authored maps across mip boundaries so their detail fades together.
+  internal void BlendFacadeMaps(IEnumerable<Material> surfaces){
+   foreach(var m in surfaces){
+    if(m.GetFloat("_Finish47")!=3f)continue;
+    Blend(m.GetTexture("_MainTex"));
+    Blend(m.GetTexture("_Relief"));
+    Blend(m.GetTexture("_Rough"));
+   }
+  }
+  void Blend(Texture tex){
+   if(tex && tex.mipmapCount>1 && tex.filterMode==FilterMode.Bilinear && blended.Add(tex))
+    tex.filterMode=FilterMode.Trilinear;
+  }
   internal void Split(List<MeshRenderer> fixedDraws,HashSet<Material> conflicts){
    foreach(var r in fixedDraws){
-    var originals=r.sharedMaterials;
+    Material[] originals=r.sharedMaterials;
     Material[] assigned=null;
     for(int i=0;i<originals.Length;i++){
      var source=originals[i];
@@ -58,6 +74,8 @@ internal static class Render97 {
    }
   }
   public void Dispose(){
+   foreach(var tex in blended)if(tex && tex.filterMode==FilterMode.Trilinear)tex.filterMode=FilterMode.Bilinear;
+   blended.Clear();
    foreach(var entry in changed)if(entry.renderer)entry.renderer.sharedMaterials=entry.original;
    foreach(var m in copies.Values)if(m)UnityEngine.Object.Destroy(m);
    changed.Clear();copies.Clear();
@@ -82,6 +100,7 @@ internal static class Render97 {
    }
   }
   Opaque=new Opaque109();
+  Opaque.BlendFacadeMaps(possible.Union(keep));
   Opaque.Split(fixedDraws,keep);
   possible.ExceptWith(keep);
   var result=possible.Where(m=>!m.IsKeywordEnabled("PASSAGE_SOLID102")).ToList();
@@ -117,7 +136,7 @@ internal static class Render97 {
     // removes the original name. Never use the collision mesh as a substitute.
     var vertices=m.vertices;
     var matrix=r.localToWorldMatrix;
-    Deck117=Array.ConvertAll(m.triangles,index=>matrix.MultiplyPoint3x4(vertices[index]));
+    Deck117=Array.ConvertAll((int[])m.triangles,index=>matrix.MultiplyPoint3x4(vertices[index]));
    }
    if(m.vertexCount<3 || m.vertexCount>=65000 || r.HasPropertyBlock()||r.gameObject.layer==22)continue;
    candidates.Add(r.gameObject);verts+=m.vertexCount;

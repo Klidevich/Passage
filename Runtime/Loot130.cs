@@ -41,18 +41,18 @@ internal sealed class Loot130 {
     r.SetPropertyBlock(block,slot);
     return;
    }
+   // The player build strips Shader.GetPropertyType. Only use the known
+   // colour and float slots below and keep any pre-existing slot overrides.
+   bool hasOverrides = !block.isEmpty;
    foreach(var id in channels){
     if(!material.HasProperty(id))continue;
-    if(material.shader.GetPropertyType(material.shader.FindPropertyIndex(id))!=ShaderPropertyType.Color)continue;
-    var c=block.HasColor(id)?block.GetColor(id):material.GetColor(id);
+    var c=hasOverrides&&block.HasColor(id)?block.GetColor(id):material.GetColor(id);
     float gain=id=="_Color"||id=="_BaseColor"?amount+bounced:amount;
     block.SetColor(id,new Color(c.r*gain,c.g*gain,c.b*gain,c.a));
    }
    foreach(var id in specular){
     if(!material.HasProperty(id))continue;
-    var type=material.shader.GetPropertyType(material.shader.FindPropertyIndex(id));
-    if(type==ShaderPropertyType.Range||type==ShaderPropertyType.Float)
-     block.SetFloat(id,amount*(block.HasFloat(id)?block.GetFloat(id):material.GetFloat(id)));
+    block.SetFloat(id,amount*(hasOverrides&&block.HasFloat(id)?block.GetFloat(id):material.GetFloat(id)));
    }
 
    weapon?.Apply(block,.084f,.084f+bounced);
@@ -72,8 +72,8 @@ internal sealed class Loot130 {
  static readonly string[] specular={"_Specularness","_Glossness","_ReflectionStrength"};
  readonly Dictionary<(Renderer,int),Entry> edits=new Dictionary<(Renderer,int),Entry>();
  readonly List<(Renderer,int)> expired=new List<(Renderer,int)>();
- readonly List<Renderer> renderers=new List<Renderer>();
- readonly List<Material> mats=new List<Material>();
+ readonly Il2CppSystem.Collections.Generic.List<Renderer> renderers=new();
+ readonly Il2CppSystem.Collections.Generic.List<Material> mats=new();
  int frame;
  float next;
  bool reported;
@@ -88,22 +88,30 @@ internal sealed class Loot130 {
    if(!item||!item.gameObject.activeInHierarchy)continue;
    var pos=item.transform.position;
    bool closed=Interior108.Closed(pos);
-   bool firearm=item.Item is EFT.InventoryLogic.Weapon;
+   bool firearm=item.Item?.TryCast<EFT.InventoryLogic.Weapon>() != null;
    bool sheltered=closed||Roof92.Dry(pos);
-   if(!sheltered&&!firearm)continue;
-   float amount=!sheltered?1f:closed?.32f:pos.y<0?.37f:.49f;
+   // The game removes dead actors from AllAlivePlayersList. Their bodies
+   // move to LootItems and still need the same outdoor probe treatment.
+   var corpse=item.TryCast<EFT.Interactive.Corpse>();
+   bool shadeBody=sheltered||corpse;
+   if(!shadeBody&&!firearm)continue;
+   float amount=sheltered?(closed?.32f:pos.y<0?.37f:.49f):
+                 corpse?Actor127.GroundExposure(pos):1f;
    var f=sheltered?Bounce129.Irradiance(pos+Vector3.up*.08f):Color.clear;
    float bounced=Mathf.Min(.16f,.26f*f.a+.18f*f.maxColorComponent);
-   item.GetComponentsInChildren<Renderer>(false,renderers);
+   var body=corpse?corpse.PlayerBody:null;
+   if(body&&!body.transform.IsChildOf(item.transform))
+    body.GetComponentsInChildren<Renderer>(false,renderers);
+   else item.GetComponentsInChildren<Renderer>(false,renderers);
    foreach(var r in renderers){
-    if(!r.enabled||!(r is MeshRenderer || r is SkinnedMeshRenderer)||r.gameObject.layer==19)continue;
+    if(!r.enabled||(r.TryCast<MeshRenderer>()==null && r.TryCast<SkinnedMeshRenderer>()==null)||r.gameObject.layer==19)continue;
     r.GetSharedMaterials(mats);
     Entry sibling=null;
     for(int i=0;i<mats.Count;i++){
      var m=mats[i];
      if(!m||!m.shader||m.renderQueue>2500)continue;
      bool gun=firearm&&WeaponReflections.Supports(m);
-     if(!gun&&!sheltered)continue;
+    if(!gun&&!shadeBody)continue;
      var key=(r,i);
      if(!edits.TryGetValue(key,out var e)||e.material!=m||(e.weapon!=null)!=gun){
       e?.Restore();
@@ -114,7 +122,7 @@ internal sealed class Loot130 {
      if(closed)dark++;
      e.Shade(amount,bounced);
     }
-    sibling?.SetSheltered(sheltered);
+    sibling?.SetSheltered(shadeBody);
    }
   }
   foreach(var pair in edits)if(pair.Value.frame!=frame){

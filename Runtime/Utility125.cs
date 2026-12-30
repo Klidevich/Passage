@@ -4,6 +4,7 @@ using UnityEngine;
 using V=UnityEngine.Vector3;
 
 internal sealed partial class Utility125 : MonoBehaviour {
+ public Utility125(System.IntPtr ptr) : base(ptr) { }
  // Same flat-face and texture conventions as Props124Shapes.
  // Local dimensions in mm, matching the conventions of Equipment122.
  sealed partial class Shapes {
@@ -194,7 +195,7 @@ internal sealed partial class Utility125 : MonoBehaviour {
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Utility125>(out var previous))return "Utility125 present="+previous.owned.Count;
-  var owner=root.AddComponent<Utility125>();
+  var owner=Plugin.Attach<Utility125>(root);
   var pending=new HashSet<string>{"s:20-10|s:20|part","r:12-02|r:12|part","s:16-04|s:16|part"};
   var draw=new Shapes();
   int errors=0,tris=0;

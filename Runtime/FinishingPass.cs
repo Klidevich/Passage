@@ -19,8 +19,9 @@ internal static partial class LocalLibrary {
     GameObject host=null;
     try{
      if(!loaded.TryGetValue(index,out var refModel)){
-      var tree=GameSceneTree.ForPlacement(files,scene,new long[]{index});var n=tree.Get(index);
-      if(n==null||!(n.Name==name||n.Name.StartsWith(name+" (",StringComparison.Ordinal)))
+      var binding=SceneSources501.Find(scene,index,name);
+      var tree=GameSceneTree.ForPlacement(files,binding.Level,new long[]{binding.Id});var n=tree.Get(binding.Id);
+      if(n==null||!(n.Name==binding.Name||n.Name.StartsWith(binding.Name+" (",StringComparison.Ordinal)))
        throw new InvalidOperationException("Unexpected source "+name);
       if(!System.Numerics.Matrix4x4.Decompose(n.World,out _,out var rot,out _))
        throw new InvalidOperationException("Invalid pose "+name);

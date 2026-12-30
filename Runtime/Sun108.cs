@@ -119,7 +119,7 @@ internal sealed partial class Sun108 : IDisposable {
   var mesh=new Mesh{name="Passage108 fixed sun depth"};
   owned.Add(mesh);
   if(compact.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
-  mesh.SetVertices(compact);mesh.SetTriangles(keep,0,false);
+  mesh.SetVertices(compact.ToArray());mesh.SetTriangles(keep.ToArray(),0,false);
   mesh.bounds=full.bounds; // Keep exactly the same per-cascade culling volume.
   mesh.UploadMeshData(true);
   cells.Add(new Cell{filter=filter,full=full,trimmed=mesh,box=full.bounds,saved=removed});
@@ -134,7 +134,7 @@ internal sealed partial class Sun108 : IDisposable {
   Debug.Log($"P108_SUN build={Build} cells={cells.Count} tested={tested} savedTriangles={saved} savedVertices={vertices}");
   if(cells.Count==0)return;
   root=scene.transform;initial=root.localToWorldMatrix;
-  Camera.onPreCull+=BeforeCamera;
+  Camera.onPreCull+=(beforeCull??=(Camera.CameraCallback)BeforeCamera);
  }
  static bool Casts(Light l)=>l && l.isActiveAndEnabled && l.shadows!=LightShadows.None &&
                              (l.cullingMask&(1<<Layer))!=0;
@@ -179,6 +179,7 @@ internal sealed partial class Sun108 : IDisposable {
    if(reduce){ActiveCells++;ActiveSavedTriangles+=cell.saved;}
   }
  }
+ Camera.CameraCallback beforeCull;
  void BeforeCamera(Camera cam){
   try{
    local.Clear();
@@ -190,7 +191,7 @@ internal sealed partial class Sun108 : IDisposable {
     Debug.Log($"P108_SUN active={ActiveCells} savedTriangles={ActiveSavedTriangles} local={local.Count}");
    }
   }catch(Exception e){
-   Camera.onPreCull-=BeforeCamera;
+   if(beforeCull!=null)Camera.onPreCull-=beforeCull;
    Restore();
    Debug.LogWarning("P108_SUN restored full shadow meshes: "+e.Message);
   }
@@ -200,7 +201,7 @@ internal sealed partial class Sun108 : IDisposable {
   ActiveCells=ActiveSavedTriangles=0;
  }
  public void Dispose(){
-  Camera.onPreCull-=BeforeCamera;
+  if(beforeCull!=null)Camera.onPreCull-=beforeCull;
   Restore();cells.Clear();local.Clear();
  }
 }

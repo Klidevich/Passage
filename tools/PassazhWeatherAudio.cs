@@ -47,7 +47,10 @@ internal static class PassazhWeatherAudio
             BitConverter.ToInt16(wav, 34) != 16 || BitConverter.ToInt32(wav, 36) != 0x61746164 ||
             BitConverter.ToInt32(wav, 40) != wav.Length - 44)
             throw new InvalidDataException("Unexpected Passazh WAV layout " + file);
-        double gain = Math.Pow(10, -3.0 / 20);
+        // Only the outdoor wind loop needs an extra 6 dB of headroom.
+        // Do not change indoor weather, rain, or the user's environment mixer.
+        double gainDb = clip == "WindOutdoor" ? -9.0 : -3.0;
+        double gain = Math.Pow(10, gainDb / 20);
         for (int i = 44; i < wav.Length; i += 2)
         {
             int sample = (int)Math.Round(BitConverter.ToInt16(wav, i) * gain);
@@ -77,6 +80,6 @@ internal static class PassazhWeatherAudio
         foreach (string clip in new[] { "Day", "Night", "WindOutdoor", "RainOutdoorLight",
                                       "RainOutdoorMedium", "RainOutdoorHeavy" })
             TrimOutdoor(clip);
-        Debug.Log($"PASSAZH WEATHER indoorRanges={indoor} outdoorClips=6 outdoorGainDb=-3");
+        Debug.Log($"PASSAZH WEATHER indoorRanges={indoor} outdoorClips=6 outdoorGainDb=-3 windOutdoorDb=-9");
     }
 }

@@ -36,7 +36,7 @@ internal static class Rect120 {
   if(!shader)foreach(var s in Resources.FindObjectsOfTypeAll<Shader>())
    if(s && s.name=="Hidden/AreaLight" && s.isSupported){shader=s;break;}
   if(!shader||!shader.isSupported){state="shader-unavailable";return;}
-  var quad=Primitive(PrimitiveType.Quad);var cube=Primitive(PrimitiveType.Cube);
+  var quad=Primitive(PrimitiveType.Quad);
   foreach(var l in owner.GetComponentsInChildren<Light>(true)){
    if(l.type!=LightType.Spot||!l.name.EndsWith(" MainSpot",StringComparison.Ordinal))continue;
     // The unshadowed ceiling panel is always projected straight down.
@@ -54,8 +54,8 @@ internal static class Rect120 {
    mesh.shadowCastingMode=ShadowCastingMode.Off;mesh.receiveShadows=false;
    mesh.lightProbeUsage=LightProbeUsage.Off;mesh.reflectionProbeUsage=ReflectionProbeUsage.Off;
    var area=go.AddComponent<AreaLight>();
-   area.m_Quad=quad;area.m_Cube=cube;area.m_ProxyShader=shader;
-   area.m_Shadows=false;area.m_RenderSource=false;area.m_Specular=false;
+   area.m_Quad=quad;
+   area.m_RenderSource=false;area.m_Specular=false;
    // Diffuse panel footprint around the physical lens. The visible lamp
    // geometry stays unchanged. Native AreaLight uses length as an aspect.
    area.size=1.04f;area.length=1.55f;
@@ -89,11 +89,13 @@ internal static class Rect120 {
    float distance=(at-item.position).sqrMagnitude;
    if(distance>=196f&&item.asleep)continue;
    var l=item.main;var a=item.area;
-   if(!l||!a)continue;
+   if(!a)continue;
    float t=Mathf.Clamp01((distance-64f)/132f);
    float falloff=1f-t*t*(3f-2f*t);
-   bool active=!Bypass&&l.isActiveAndEnabled&&l.intensity>0f&&falloff>0f;
+   bool active=!Bypass&&l&&l.isActiveAndEnabled&&l.intensity>0f&&falloff>0f;
    if(active){
+    var tint=l.color;
+    if(a.m_Color!=tint)a.m_Color=tint;
     a.m_Intensity=item.power*falloff*Mathf.Clamp01(l.intensity/2.5f);
     on++;
    }

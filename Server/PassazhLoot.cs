@@ -22,12 +22,12 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "Passage Loot";
     public string Author { get; init; } = "Klidevich";
     public List<string>? Contributors { get; init; }
-    public Version Version { get; init; } = new("0.8.3");
-    public Range SptVersion { get; init; } = new("~4.1.6");
+    public Version Version { get; init; } = new("0.8.4");
+    public Range SptVersion { get; init; } = new("~5.0.1");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
     public Dictionary<string, Range>? ModDependencies { get; init; } =
-        new() { ["com.mizmii.custommaploader"] = new("~1.9.3") };
+        new() { ["com.mizmii.custommaploader"] = new("~1.10.0 || ~2.0.0") };
     public string? Url { get; init; } = "https://github.com/Klidevich/Passage";
     public string License { get; init; } = "NOASSERTION";
 }

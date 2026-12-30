@@ -69,7 +69,10 @@ internal static partial class LocalLibrary {
    var glass=Regex.IsMatch(l,"glass|steklo|window")&&!l.Contains("glass_broken");
    bool body=Regex.IsMatch(l,"2106|gazel|uaz|buhank|wagon|cab|body|hyundai|kamaz|logan|paint|car.?col|metal.?col|color")&&!Regex.IsMatch(l,"wheel|tire|disc|interior|inside|salon|inter_|light|lamp|bumper|glass|window");
    if(tag=="truck"&&l.Contains("krane"))mat.SetFloat("_Cut",2f);
-   if(tag=="truck"&&l.Contains("kabina")){mat.SetFloat("_Mix",.79f);tint=new Color(.844f,.304f,.186f);}
+   if(tag=="truck"&&l.Contains("kabina")){mat.SetFloat("_Mix",.79f);tint=new Color(.458f,.139f,.079f);}
+   // Keep the yellow enamel separate from the loader's chassis and rubber.
+   else if(tag=="yard"&&l=="loader_01_part_01")tint=new Color(.613f,.482f,.136f);
+   else if(tag=="yard"&&l=="loader_01_part_02")tint=new Color(.62f,.60f,.57f);
    else if(glass){tint=new Color(.36f,.425f,.418f);mat.SetFloat("_Wet",.61f);}
    else if(leaves){
      mat.SetFloat("_Foliage",tag=="conifer"?2:tag=="under46"?3:tag=="brush"?4:1);
@@ -184,18 +187,19 @@ internal static partial class LocalLibrary {
    try{
     using var files=new GameFiles(path);
     InstallInk(root.go.transform,files);
-    foreach(var level in rows.GroupBy(r=>int.Parse(r[0])).OrderBy(g=>g.Key)){
+    foreach(var level in rows.GroupBy(r=>SceneSources501.Placement(r).Level).OrderBy(g=>g.Key)){
      GameSceneCache.Clear();
-     var tree=GameSceneTree.ForPlacement(files,level.Key,level.Select(r=>long.Parse(r[1])).Distinct());
-     foreach(var group in level.GroupBy(r=>r[1])){
+     var tree=GameSceneTree.ForPlacement(files,level.Key,level.Select(r=>(long)SceneSources501.Placement(r).Id).Distinct());
+     foreach(var group in level.GroupBy(SceneSources501.Placement)){
       var src=group.First();
       try{
-       var node=tree.Get(long.Parse(group.Key));
-       if(node==null||!(node.Name==src[2]||node.Name.StartsWith(src[2]+" (")))throw new IOException("ID mismatch "+node?.Name);
+       var node=tree.Get(group.Key.Id);
+       if(node==null||!(node.Name==group.Key.Name||node.Name.StartsWith(group.Key.Name+" (")))throw new IOException("ID mismatch "+node?.Name);
        if(!Mat4.Decompose(node.World,out _,out var up,out _))throw new IOException("unknown rotation");
         var model=GameModelReader.Model(files,tree,node,1024);
         if(src[4]=="yard"&&src[13]=="vex")LoadExtractionLamps(files,tree,node);
        if(model.Parts.Count==0)throw new IOException("no parts "+model.Error);
+    CaseworkMesh[] casework=null;
        foreach(var r in group){
         var host=Node(r[3]+" · "+r[2],loose.transform);
         try{
@@ -204,7 +208,8 @@ internal static partial class LocalLibrary {
           // Already removed by the raid roll. No static replacement.
           Object.Destroy(host);drawn++;yardBuilt++;continue;
          }
-         Spawn(host,model,Q(up),r);
+         Spawn(host,model,PassagePose501.For(r,Q(up)),r);
+     AttachCasework(files,tree,node,host,r,ref casework);
          if(optional)host.transform.SetParent(views[r[3]],true);
          drawn++;if(r[3].StartsWith("R130_",StringComparison.Ordinal))roomsPlaced++;if(r[4]=="yard")yardBuilt++;}
         catch(Exception ex){host.SetActive(false);report.Add("skip\t"+r[3]+"\t"+r[2]+"\t"+ex.Message);}
@@ -599,7 +604,7 @@ internal static partial class LocalLibrary {
    if(row[2]=="Ford_Focus_closed_off")FocusLenses(filters,obj.transform,size);
    if(tag=="yard"&&row[13]=="vex"){
     Contact09(obj.transform,size,.016f/scale.y);
-    obj.AddComponent<PassazhRide>().Install(extractionLamps);
+    Plugin.Attach<PassazhRide>(obj).Install(extractionLamps);
    }
    if(row[3]=="P117_b:02-03"&&row[2]=="cardboard_box"){
     // Close the sagging lid under the folded towel. Keep the deck and

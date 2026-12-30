@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 // Run once after LocalLibrary.Attach, before static shadow and visibility batching.
 // Source meshes, materials, game data and physical colliders remain untouched.
 internal sealed class Wash121 : MonoBehaviour {
+ public Wash121(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){
   foreach(var mesh in owned)if(mesh)Destroy(mesh);
@@ -288,7 +289,7 @@ internal sealed class Wash121 : MonoBehaviour {
   var v=src.vertices;
   for(int s=0;s<src.subMeshCount;s++){
    if(src.GetTopology(s)!=MeshTopology.Triangles)continue;
-   var tris=src.GetTriangles(s);
+   int[] tris=src.GetTriangles(s);
    int n=0;
    for(int i=0;i<tris.Length;i+=3){
     var a=v[tris[i]];var b=v[tris[i+1]];var c=v[tris[i+2]];
@@ -309,7 +310,7 @@ internal sealed class Wash121 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.GetComponent<Wash121>())return "P121 wash already installed";
-  var owner=root.AddComponent<Wash121>();
+  var owner=Plugin.Attach<Wash121>(root);
   var library=root.transform.Find("Локальная библиотека EFT");
   if(!library)return "P121 wash no local library";
   int sinks=0,racks=0,cartons=0,upper=0,bowls=0;

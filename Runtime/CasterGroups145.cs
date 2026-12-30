@@ -13,20 +13,61 @@ internal sealed partial class Visibility97 {
   public bool enabled,wanted;
  }
  readonly List<DepthGroup145> groups145=new List<DepthGroup145>();
+ // The depth groups have already rejected interactives, physics, moving
+ // parts, cutouts, wind and property blocks. Keep individual renderers.
+ // Local09's tree path adds a world-space sway, transformed back to object
+ // space, so baking its rigid transform keeps both wind and alpha tests.
+ // The grass (ParkSurface) path uses local-space sway and stays separate.
+ static bool TreeBatch(MeshRenderer r){
+  if(!r||!r.transform.parent||r.transform.parent.name!="pose"||r.HasPropertyBlock()||
+     r.localToWorldMatrix.determinant<=0||!r.TryGetComponent<MeshFilter>(out var f)||
+     !f.sharedMesh||!f.sharedMesh.isReadable||f.sharedMesh.vertexCount>=65000||
+     f.sharedMesh.subMeshCount!=1||r.sharedMaterials.Length!=1)return false;
+  return true;
+ }
+ internal string BatchColour(GameObject root){
+  var byMaterial=new Dictionary<Material,List<GameObject>>();
+  foreach(ref readonly var item in items.AsSpan()){
+   if(item.group145==null&&(!item.crown||!TreeBatch(item.renderer)))continue;
+   var r=item.renderer;
+   if(!r||r.isPartOfStaticBatch||r.forceRenderingOff||!r.enabled)continue;
+   var material=r.sharedMaterial;
+   if(!byMaterial.TryGetValue(material,out var list))
+    byMaterial.Add(material,list=new List<GameObject>());
+   // Items are already spatially sorted by the visibility tree.
+   list.Add(r.gameObject);
+  }
+  var objects=new List<GameObject>();
+  foreach(var list in byMaterial.Values)if(list.Count>1)objects.AddRange(list);
+  if(objects.Count>1)StaticBatchingUtility.Combine(objects.ToArray(),root);
+  int batched=0;
+  foreach(var o in objects)if(o.GetComponent<MeshRenderer>().isPartOfStaticBatch)batched++;
+  var depth=new List<GameObject>(groups145.Count);
+  int depthCount=0;
+  try{
+   foreach(var g in groups145)
+    if(g.mesh.vertexCount<65000)depth.Add(g.renderer.gameObject);
+   if(depth.Count>1)StaticBatchingUtility.Combine(depth.ToArray(),root);
+   foreach(var g in groups145)if(g.renderer.isPartOfStaticBatch)depthCount++;
+  }finally{
+   foreach(var g in groups145)if(g.mesh&&g.mesh.isReadable)g.mesh.UploadMeshData(true);
+  }
+  return $"Passage static props batched={batched}/{objects.Count} materials={byMaterial.Count} prop depth batch={depthCount}/{depth.Count}"+depth145?.BatchDepth(root);
+ }
  void Join145(GameObject root){
   var bins=new Dictionary<(int x,int y,int z,int room),List<int>>();
-  var parts=new List<Material>();
+  var parts=new Il2CppSystem.Collections.Generic.List<Material>();
   for(int i=0;i<items.Length;i++){
    ref var it=ref items[i];
    var r=it.renderer;
    if(!it.fixed145||it.shadows!=ShadowCastingMode.TwoSided||it.detail||
-      it.h.x>1.45f||it.h.y>1.45f||it.h.z>1.45f||r.isPartOfStaticBatch||r.HasPropertyBlock()||
+      it.h.x>2.3f||it.h.y>2.3f||it.h.z>2.3f||r.isPartOfStaticBatch||r.HasPropertyBlock()||
       !r.transform.parent||r.transform.parent.name!="pose"||r.localToWorldMatrix.determinant<=0||
       r.GetComponentInParent<Light>()||r.GetComponentInParent<LootableContainer>()||
       !r.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh)continue;
    var mesh=f.sharedMesh;
    if(!mesh.isReadable||mesh.subMeshCount!=1||mesh.GetTopology(0)!=MeshTopology.Triangles||
-      mesh.GetIndexCount(0)>4800||mesh.GetIndexCount(0)==0||mesh.vertexCount>6400)continue;
+      mesh.GetIndexCount(0)>18000||mesh.GetIndexCount(0)==0||mesh.vertexCount>16000)continue;
    r.GetSharedMaterials(parts);
    if(parts.Count!=1)continue;
    var mat=parts[0];
@@ -37,7 +78,8 @@ internal sealed partial class Visibility97 {
       mat.GetFloat("_Cut")>=0||mat.GetFloat("_ParkSurface")!=0||mat.GetFloat("_Fleet78")!=0||
       mat.GetFloat("_Tree")!=0||mat.GetFloat("_Foliage")!=0)continue;
    int room=RoomShadows146.Key(it.c);
-   var key=(Mathf.FloorToInt(it.c.x/4f),Mathf.FloorToInt((it.c.y+.12f)/4.3f),Mathf.FloorToInt(it.c.z/4f),room);
+   float span=room==0?7f:5.5f;
+   var key=(Mathf.FloorToInt(it.c.x/span),Mathf.FloorToInt((it.c.y+.12f)/4.3f),Mathf.FloorToInt(it.c.z/span),room);
    if(!bins.TryGetValue(key,out var bin))bins[key]=bin=new List<int>();
    bin.Add(i);
   }
@@ -68,8 +110,8 @@ internal sealed partial class Visibility97 {
     only.shadowCastingMode=ShadowCastingMode.ShadowsOnly;
     only.receiveShadows=false;only.allowOcclusionWhenDynamic=false;
     only.lightProbeUsage=LightProbeUsage.Off;only.reflectionProbeUsage=ReflectionProbeUsage.Off;
-    only.sharedMaterial=first.sharedMaterial;
-    merged.UploadMeshData(true);
+    // The eligibility checks above guarantee identical opaque depth passes.
+    only.sharedMaterial=groups145.Count==0?first.sharedMaterial:groups145[0].renderer.sharedMaterial;
     var group=new DepthGroup145{renderer=only,mesh=merged,enabled=true};
     groups145.Add(group);
     foreach(var i in bucket){

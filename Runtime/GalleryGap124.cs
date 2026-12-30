@@ -6,6 +6,7 @@ using UnityEngine;
 // and the window profiles by different amounts. Join each standing jamb
 // to its own reveal, irrespective of how much glazing has survived.
 internal sealed class GalleryGap124 : MonoBehaviour {
+ public GalleryGap124(System.IntPtr ptr) : base(ptr) { }
  static readonly Vector3 Origin=new Vector3(-5.94f,0f,-6.475f);
  static readonly Vector3 Run=new Vector3(-2.06f,0f,3.43f).normalized;
  static readonly Vector3 Across=new Vector3(3.43f,0f,2.06f).normalized;
@@ -80,7 +81,7 @@ internal sealed class GalleryGap124 : MonoBehaviour {
    if(int.TryParse(key.Substring(2,3),out int id)&&id>=94&&id<=101)windows[id-94]=f;
   }
   if(!skin)return "P124 gallery skin unavailable";
-  var owner=root.AddComponent<GalleryGap124>();
+  var owner=Plugin.Attach<GalleryGap124>(root);
   var wall=Survey(skin);
   int total=0;
   float min=1f,max=0f;

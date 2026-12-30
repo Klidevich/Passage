@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 // Run after Returns105, Wash121, Props122 and Equipment122. All substitutions
 // use the original renderer and surface material. Leave the physical mesh alone.
 internal sealed partial class Props124 : MonoBehaviour {
+ public Props124(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  internal readonly HashSet<MeshRenderer> details=new HashSet<MeshRenderer>();
  void OnDestroy(){foreach(var mesh in owned)if(mesh)Destroy(mesh);}
@@ -121,7 +122,7 @@ internal sealed partial class Props124 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Props124>(out var previous))return "Props124 present="+previous.owned.Count;
-  var owner=root.AddComponent<Props124>();
+  var owner=Plugin.Attach<Props124>(root);
   var draw=new Shapes();
   int shelving=0,goods=0,seat=0,dropped=0,relocated=0,tris=0,errors=0,unverified=0;
   var local=root.transform.Find("Локальная библиотека EFT");

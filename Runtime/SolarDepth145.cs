@@ -132,7 +132,7 @@ internal sealed partial class Sun108 {
      remaining[i]=map[source]-1;
     }
     if(points.Count>=65535)compact.indexFormat=IndexFormat.UInt32;
-    compact.SetVertices(points);compact.SetTriangles(remaining,0,false);
+    compact.SetVertices(points.ToArray());compact.SetTriangles(remaining.ToArray(),0,false);
     compact.RecalculateBounds();compact.UploadMeshData(true);
    }else{
     // Empty submeshes have no effect on a camera but some renderers warn

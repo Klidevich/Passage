@@ -11,6 +11,10 @@ internal sealed class Bounce129 : IDisposable {
  static readonly int Field=Shader.PropertyToID("_PassazhBounce");
  static readonly int Gain=Shader.PropertyToID("_PassazhBounceGain");
  static readonly int Sun=Shader.PropertyToID("_PassazhBounceSun");
+ static readonly int DayScatter=Shader.PropertyToID("_PassazhDayScatter");
+ // Sky and warm return on horizontal and vertical receivers respectively.
+ // The stronger return belongs to sunlit masonry, not to the pavement.
+ static readonly Vector4 Scatter=new Vector4(2.4f,23f,.65f,27f);
  static readonly int Grid=Shader.PropertyToID("_PassazhBounceGrid");
  Texture3D field;
  internal static bool Bypass;
@@ -68,7 +72,7 @@ internal sealed class Bounce129 : IDisposable {
    var m=renderer.sharedMaterial;
    float reflectance=(1f-Mathf.Clamp01(m.GetFloat("_Metal")))*
     (m.GetFloat("_YardPaving")>0?.46f:m.GetFloat("_Slab126")>0?.63f:m.GetFloat("_Fragile")>0?.95f:.77f);
-   mesh.GetVertices(verts);mesh.GetTriangles(indices,0);
+   Depth103.Read(mesh,verts,indices);
    var world=f.transform.localToWorldMatrix;
    for(int i=0;i<verts.Count;i++)verts[i]=GridPoint(world.MultiplyPoint3x4(verts[i]));
    for(int t=0;t<indices.Count;t+=3){
@@ -205,12 +209,12 @@ internal sealed class Bounce129 : IDisposable {
     var tmp=dst;dst=src;src=tmp;
    }
   }
-  internal Sample[] Take(int[] remap,List<Cell> cells,bool[] closed){
+  internal Sample[] Take(int[] remap,List<Cell> cells,bool[] closed,float gain){
    var samples=new List<Sample>();
    for(int y=y0;y<=y1;y++)for(int z=z0;z<=z1;z++){
     int row=y*Plane+z*W;
     for(int n=row+x0;n<=row+x1;n++){
-     float weight=src[n]*Units;
+    float weight=src[n]*Units*gain;
      src[n]=dst[n]=0f;
      if(weight<.5f)continue;
      int id=remap[n];
@@ -257,9 +261,15 @@ internal sealed class Bounce129 : IDisposable {
   readonly Light light;
   readonly Sample[] samples;
   Color applied=Color.clear;
-  internal Source(Light l,Sample[] data){light=l;samples=data;}
+  readonly float nominalPower,nominalRange;
+  internal Source(Light l,Sample[] data){
+   light=l;samples=data;nominalPower=l.intensity;nominalRange=l.range;
+  }
   internal bool Sync(Bounce129 volume){
-   Color value=light&&light.isActiveAndEnabled&&light.intensity>0f?light.color:Color.clear;
+   // Transport weights already include authored power. Quantise the live
+   // fraction so small distance fades do not dirty the 3D texture each tick.
+   float gain=Mathf.Round(District93.RelativePower(light,nominalPower,nominalRange)*16f)/16f;
+   Color value=gain>0f?light.color*gain:Color.clear;
    if(value.r==applied.r&&value.g==applied.g&&value.b==applied.b)return false;
    foreach(var s in samples)volume.active[s.id].Change(volume,s.weight,applied,value);
    applied=value;
@@ -269,6 +279,12 @@ internal sealed class Bounce129 : IDisposable {
  readonly List<Source> sources=new List<Source>();
  Cell[] active;
  Color32[] pixels;
+ Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Color32> upload;
+ void Upload(){
+  if(upload==null || upload.Length!=pixels.Length)upload=new(pixels.Length);
+  pixels.AsSpan().CopyTo(upload.AsSpan());
+  field.SetPixelData<Color32>(upload,0);
+ }
  // Keep the lamp sums reversible. Only the displayed RGB mixes those
  // with the reflected sun. The alpha channel remains available to doors.
  byte[] solar;
@@ -291,7 +307,7 @@ internal sealed class Bounce129 : IDisposable {
   }
   foreach(var source in sources)dirty|=source.Sync(this);
   if(!dirty)return;
-  field.SetPixelData(pixels,0);
+  Upload();
   field.Apply(false,false);
  }
 
@@ -458,7 +474,12 @@ internal sealed class Bounce129 : IDisposable {
     local.Spread(walls);
     if(fixture){FixtureReturn(local,l,mask);fixtures++;}
    }
-   var samples=local.Take(remap,cells,closed);
+   // Restore the return from ceiling lamps only. Emergency lamps and tubes
+   // have their own calibrated response. Scale before the reversible sum
+   // so power, colour and removal all use the same path for actors and walls.
+   bool overhead=l.type==LightType.Spot && l.transform.position.y<0 &&
+      District93.IsPractical(l) && !l.name.StartsWith("Passage120 Emergency ",StringComparison.Ordinal);
+   var samples=local.Take(remap,cells,closed,overhead?3.8f:1f);
    if(samples.Length==0)continue;
    sources.Add(new Source(l,samples));
    entries+=samples.Length;
@@ -466,10 +487,11 @@ internal sealed class Bounce129 : IDisposable {
   active=cells.ToArray();
   field=new Texture3D(W,W,H,UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm,UnityEngine.Experimental.Rendering.TextureCreationFlags.None){
    name="Passazh diffuse transport",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
-  field.SetPixelData(pixels,0);field.Apply(false,false);
+  Upload();field.Apply(false,false);
   Shader.SetGlobalTexture(Field,field);
   Shader.SetGlobalVector(Grid,new Vector4(1f/(W*Step),1f/(H*Rise),-Bottom,Bottom+H*Rise));
   Shader.SetGlobalFloat(Sun,1);
+  Shader.SetGlobalVector(DayScatter,Scatter);
   current=this;
   Shader.SetGlobalFloat(Gain,Strength);
   return $"bounce cells={Count} structure={faces} lamps={direct.Count} switched={sources.Count} cellsRGB={active.Length} samples={entries} sky={day} build={(Time.realtimeSinceStartup-start)*1000:F0}ms fixtures={fixtures} tubes={tubes} solar={reflected}";
@@ -493,9 +515,10 @@ internal sealed class Bounce129 : IDisposable {
  }
  public void Dispose(){
   Shader.SetGlobalFloat(Gain,0);
+  Shader.SetGlobalVector(DayScatter,Vector4.zero);
   Shader.SetGlobalTexture(Field,null);
   if(field)UnityEngine.Object.Destroy(field);
-  field=null;active=null;pixels=null;solar=null;sources.Clear();
+  field=null;active=null;pixels=null;upload=null;solar=null;sources.Clear();
   if(current==this)current=null;
   streetLeaves.Clear();hallLeaves.Clear();entry.Clear();entryState=-1;entryAttempts=0;nextEntryAttempt=0;
   Bypass=false;

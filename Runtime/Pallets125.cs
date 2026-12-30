@@ -5,6 +5,7 @@ using V=UnityEngine.Vector3;
 
 // Single indoor pallets only. The original source also backs linked collision.
 internal sealed class Pallets125 : MonoBehaviour {
+ public Pallets125(System.IntPtr ptr) : base(ptr) { }
  static readonly Dictionary<string,int> Targets=new Dictionary<string,int>{
   {"1:13-06|1:13|part",180},{"1:05-05|1:05|part",0},{"1:05-06|1:05|part",180},
   {"b:15-01|b:15|part",0},{"b:12-05|b:12|part",0},{"a:04-01|a:04|part",90},
@@ -100,7 +101,7 @@ internal sealed class Pallets125 : MonoBehaviour {
  }
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Pallets125>(out var existing))return "Pallets125 present="+existing.owned.Count;
-  var owner=root.AddComponent<Pallets125>();
+  var owner=Plugin.Attach<Pallets125>(root);
   int count=0,triangles=0,errors=0;
   var seen=new HashSet<string>();
   foreach(var f in root.GetComponentsInChildren<MeshFilter>(false)){

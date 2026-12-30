@@ -28,14 +28,17 @@ internal static class PassazhVehicleExit
             return () => { };
         }
 
+        // The IL2CPP event bridge relies on the managed delegate at removal.
+        Action<ExfiltrationPoint, EExfiltrationStatus> listener = null;
         void Changed(ExfiltrationPoint exit, EExfiltrationStatus previous)
         {
             if (exit.Status != EExfiltrationStatus.NotPresent) return;
-            exit.OnStatusChanged -= Changed;
+            exit.OnStatusChanged -= listener;
             if (previous == EExfiltrationStatus.Countdown) depart();
             else hide();
         }
-        point.OnStatusChanged += Changed;
-        return () => { if (point) point.OnStatusChanged -= Changed; };
+        listener = Changed;
+        point.OnStatusChanged += listener;
+        return () => { if (point) point.OnStatusChanged -= listener; };
     }
 }

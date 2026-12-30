@@ -43,21 +43,16 @@ namespace PassagePreview {
                     throw new FormatException("Incompatible vertex layout "+data.Name+" stream "+slot);
             }
             for (int s = 0; s < data.Streams.Length; s++)
-                mesh.SetVertexBufferData(data.Streams[s], 0, 0, data.Streams[s].Length, s, flags);
+                {
+                var buffer = System.Runtime.InteropServices.GCHandle.Alloc(data.Streams[s], System.Runtime.InteropServices.GCHandleType.Pinned);
+                try { mesh.InternalSetVertexBufferData(s, buffer.AddrOfPinnedObject(), 0, 0, data.Streams[s].Length, 1, flags); }
+                finally { buffer.Free(); }
+            }
             int indices = data.Indices.Length / (data.Wide ? 4 : 2);
             mesh.SetIndexBufferParams(indices, data.Wide ? IndexFormat.UInt32 : IndexFormat.UInt16);
-            if (data.Wide)
-            {
-                var u = new uint[indices];
-                Buffer.BlockCopy(data.Indices, 0, u, 0, indices * 4);
-                mesh.SetIndexBufferData(u, 0, 0, indices, flags);
-            }
-            else
-            {
-                var u = new ushort[indices];
-                Buffer.BlockCopy(data.Indices, 0, u, 0, indices * 2);
-                mesh.SetIndexBufferData(u, 0, 0, indices, flags);
-            }
+            var raw = System.Runtime.InteropServices.GCHandle.Alloc(data.Indices, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { mesh.InternalSetIndexBufferData(raw.AddrOfPinnedObject(), 0, 0, indices, data.Wide ? 4 : 2, flags); }
+            finally { raw.Free(); }
             mesh.subMeshCount = data.SubMeshes.Length;
             for (int i = 0; i < data.SubMeshes.Length; i++)
             {

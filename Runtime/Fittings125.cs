@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 // Explicit matches only. Replace the visual mesh on an already visible object.
 // The source collider, material, persistent object and visibility flags stay intact.
 internal sealed class Fittings125 : MonoBehaviour {
+ public Fittings125(System.IntPtr ptr) : base(ptr) { }
  readonly List<Mesh> owned=new List<Mesh>();
  void OnDestroy(){foreach(var m in owned)if(m)Destroy(m);}
  static readonly Dictionary<string,(int count,float yaw)> targets=new Dictionary<string,(int,float)>{
@@ -42,7 +43,7 @@ internal sealed class Fittings125 : MonoBehaviour {
  };
  internal static string Install(GameObject root){
   if(root.TryGetComponent<Fittings125>(out var prev))return "Fittings125 present="+prev.owned.Count;
-  var owner=root.AddComponent<Fittings125>();
+  var owner=Plugin.Attach<Fittings125>(root);
   var draw=new Builder();
   int n=0,tris=0,errors=0;
   foreach(var f in root.GetComponentsInChildren<MeshFilter>(false)){

@@ -519,19 +519,34 @@ internal static partial class LocalLibrary {
    }
    if(mode!="warm"&&mode!="cool")return;
    // Register with District93's distance controller like the other practicals.
-   var lamp=Node("Passage120 Yard "+row[3],host.transform);
    bool entrance=row[3].StartsWith("YardPorch_",StringComparison.Ordinal);
-   lamp.transform.position=host.transform.position+Vector3.down*.075f;
+   var mount=host.transform.position;
+   if(entrance && host.GetComponentInChildren<MeshRenderer>() is MeshRenderer housing){
+    // Keep the top of the original sconce on the canopy. Its brass lip
+    // hides the recessed glass from eye level when it faces straight down.
+    var before=housing.bounds;
+    float tilt=row[3]=="YardPorch_200"?-54f:54f;
+    host.transform.RotateAround(before.center,Vector3.right,tilt);
+    host.transform.position+=Vector3.up*(before.max.y-housing.bounds.max.y);
+   }
+   var lamp=Node("Passage120 Yard "+row[3],host.transform);
+   lamp.transform.position=mount+Vector3.down*.075f;
    lamp.transform.rotation=Quaternion.LookRotation(Vector3.down,Vector3.forward);
    var light=lamp.AddComponent<Light>();
-   RememberYardLamp130(host,row[3],light);
    light.type=LightType.Spot;
    light.color=mode=="warm"?new Color(1f,.77f,.47f):new Color(.78f,.91f,1f);
-   light.range=entrance?4.95f:6.45f;
-   light.spotAngle=105;
-   light.innerSpotAngle=49;
-   light.intensity=entrance?2.45f:4.75f;
-   var position=host.transform.position;
+   // The three flush mounts are less than 14 cm from the leaf plane.
+   // Aim towards the threshold to clear the top of the frame.
+   bool flush=entrance&&(row[3]=="YardPorch_186"||row[3]=="YardPorch_187"||row[3]=="YardPorch_179");
+   if(flush){
+            lamp.transform.position+=Vector3.back*.38f;
+            lamp.transform.rotation=Quaternion.LookRotation(Vector3.down+Vector3.back*.13f,Vector3.forward);
+   }
+   light.range=entrance?4.12f:6.45f;
+        light.spotAngle=flush?124f:entrance?94f:105f;
+        light.innerSpotAngle=flush?22f:entrance?41f:49f;
+        light.intensity=flush?.58f:entrance?1.08f:4.75f;
+   var position=mount;
    if(position.x>5 && position.x<28 && position.z>51 && position.z<66){
     // The ironing hall already has a working centre lamp. These flank it.
     bool pressing=position.x<15 && position.z>59;
@@ -643,11 +658,14 @@ internal static partial class LocalLibrary {
   else if(!entrance && light.intensity>3f)
    light.intensity*=.85f;
   light.shadows=LightShadows.Soft;
-   light.shadowStrength=.91f;
+        // Simulate the wide diffuser at the shallow doors. A full-strength
+        // shadow from the lintel otherwise cuts across the leaf at eye level.
+        light.shadowStrength=flush?.18f:.91f;
    light.shadowBias=.012f;
    light.shadowNormalBias=.21f;
    light.shadowNearPlane=.085f;
    light.cullingMask=~LayerMask.GetMask("Player","FirstPerson","Hands")&~(1<<19);
+   RememberYardLamp130(host,row[3],light);
    yardLamps++;
   }
  }

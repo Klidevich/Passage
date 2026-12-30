@@ -18,7 +18,7 @@ internal sealed class Gallery116 : IDisposable {
    if(c.y<4.2f||c.y>8.5f||c.x>1f||c.x< -32f||c.z< -20f||c.z>1f)continue;
    tested++;
    if(!src.isReadable || src.subMeshCount!=1 || src.HasVertexAttribute(VertexAttribute.TexCoord2))continue;
-   var v=src.vertices;var ix=src.triangles;
+   Vector3[] v=src.vertices;int[] ix=src.triangles;
    if(ix.Length==0||ix.Length>65000)continue;
    var keys=new int[v.Length];
    var unique=new Dictionary<Vector3Int,int>();
@@ -46,10 +46,10 @@ internal sealed class Gallery116 : IDisposable {
    if(open==0)continue;
    T[] Corners<T>(T[] channel)=>channel.Length==v.Length?Array.ConvertAll(ix,i=>channel[i]):Array.Empty<T>();
    var m=new Mesh{name=src.name};
-   m.vertices=Corners(v);m.normals=Corners(src.normals);m.uv=Corners(src.uv);
-   if(src.HasVertexAttribute(VertexAttribute.TexCoord1))m.uv2=Corners(src.uv2);
-   if(src.HasVertexAttribute(VertexAttribute.Tangent))m.tangents=Corners(src.tangents);
-   if(src.HasVertexAttribute(VertexAttribute.Color))m.colors=Corners(src.colors);
+   m.vertices=Corners(v);m.normals=Corners<Vector3>(src.normals);m.uv=Corners<Vector2>(src.uv);
+   if(src.HasVertexAttribute(VertexAttribute.TexCoord1))m.uv2=Corners<Vector2>(src.uv2);
+   if(src.HasVertexAttribute(VertexAttribute.Tangent))m.tangents=Corners<Vector4>(src.tangents);
+   if(src.HasVertexAttribute(VertexAttribute.Color))m.colors=Corners<Color>(src.colors);
    m.SetUVs(2,coords);
    for(int j=0;j<ix.Length;j++)ix[j]=j;
    m.triangles=ix;m.bounds=src.bounds;
