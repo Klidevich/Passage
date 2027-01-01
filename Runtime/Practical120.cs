@@ -86,8 +86,11 @@ internal static class Practical120 {
    l.intensity=scale*Mathf.Clamp(reach*reach*.339f,2.25f,4.65f);
    if(id=="2:33-19"){
     var at=lens.position;var rot=lens.rotation;
-    // Keep the club spot on the microphone side, off the dining tables.
-    t.rotation=Quaternion.LookRotation(new Vector3(.81f,-1f,.78f),Vector3.forward);
+    // Cover the area below the luminous square, retaining a slight tilt
+    // towards the microphone. Keep its original power and damage controls.
+    t.rotation=Quaternion.LookRotation(new Vector3(.09f,-1f,.08f),Vector3.forward);
+    l.intensity=3.35f;
+    l.range=6.1f;
     l.color=Color.Lerp(l.color,new Color(.72f,.81f,1f),.52f);
     lens.SetPositionAndRotation(at,rot);
    }
@@ -97,7 +100,7 @@ internal static class Practical120 {
    // the cabinet stands west of the pendant. Keep the adjacent exchange
    // narrower, with light on the counter instead of the corridor floor.
    if(id=="1:Л2-03")l.spotAngle=52f;
-   if(id=="2:33-19")l.spotAngle=65f;
+   if(id=="2:33-19")l.spotAngle=96f;
    if(id=="1:24-06" || id=="1:23-06"){
     bool pharmacy=id=="1:24-06";
     var target=pharmacy?new Vector3(27.88f,1.26f,7.925f):new Vector3(26.06f,.81f,7.43f);

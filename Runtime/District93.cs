@@ -19,22 +19,49 @@ internal sealed class District93 {
  readonly Plane[] view142=new Plane[6];
  readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Plane> planes142=new(6);
  readonly List<Lamp119> culled142=new List<Lamp119>();
- readonly List<Lamp119> candidates=new List<Lamp119>(32);
- const int SpotBudget=6;
  internal Visibility97 Sight;
  // Bounds are built once from the reach of fixed, map-owned sources.
  // Dynamic equipment and the main directional light never enter this list.
  internal sealed class Spill {
   public Vector3 c,h;
+  public Portals151.Lamp beam;
+  public ulong open=ulong.MaxValue;
+  // The lens may lie behind the camera while the beam lights the ground
+  // ahead. Reject only a completely separated, padded influence volume.
+  public bool Outside(Plane plane){
+   var n=plane.normal;
+   return n.x*c.x+n.y*c.y+n.z*c.z+plane.distance+
+          Math.Abs(n.x)*h.x+Math.Abs(n.y)*h.y+Math.Abs(n.z)*h.z<-.30f;
+  }
+  // Intersect the live frustum with the portions of the light still
+  // visible through walls. Returning false on the first possible hit
+  // preserves both the direct term and its local shadows.
+  public bool OutsideOpenings(Plane[] planes){
+   if(open==ulong.MaxValue)return false;
+   var e=new System.Numerics.Vector3(h.x*.25f,h.y*.25f,h.z*.25f);
+   for(ulong bits=open;bits!=0;bits&=bits-1){
+    var offset=Portals151.Tile(System.Numerics.BitOperations.TrailingZeroCount(bits))*e;
+    float x=c.x+offset.X,y=c.y+offset.Y,z=c.z+offset.Z;
+    bool outside=false;
+    foreach(var plane in planes){
+     var n=plane.normal;
+     float far=n.x*x+n.y*y+n.z*z+plane.distance+
+      Math.Abs(n.x)*e.X+Math.Abs(n.y)*e.Y+Math.Abs(n.z)*e.Z;
+     if(far<-.22f){outside=true;break;}
+    }
+    if(!outside)return false;
+   }
+   return true;
+  }
   public bool hidden;
  }
  internal IEnumerable<Spill> Spills(){
   foreach(var source in controlled119)if(source.spill!=null)yield return source.spill;
  }
+ static readonly int Club155=Shader.PropertyToID("_PassageClub155");
  sealed class Lamp119 {
   internal readonly Spill spill;
   const float ShadowStart=10f,ShadowEnd=16f;
-  const float LightStart=30f,LightEnd=38f,BaseStart=10f,BaseEnd=20f;
   readonly Light light,owner;
   readonly bool dependent;
   readonly float ownerPower,ownerRange;
@@ -43,13 +70,19 @@ internal sealed class District93 {
   bool interrupted;
   readonly LocalLibrary.Diffuser130 lens;
   readonly Vector3 position;
-  readonly float intensity,strength,start,end;
+  readonly float intensity,strength;
   readonly LightShadows shadows;
   readonly bool fill,chemical,passage;
-  readonly bool fixedSpot,window144;
+  readonly bool fixedSpot,window144,club155;
+  readonly bool window;
+  readonly float fillEnd;
+  float sheen155=-1;
+  void ClubPower155(float amount){
+   if(sheen155==amount)return;
+   sheen155=amount;
+   Shader.SetGlobalVector(Club155,new Vector4(position.x,position.y,position.z,amount));
+  }
   readonly int lampSide;
-  internal readonly LightReceivers receivers;
-  internal float pending;
   int savedMask;
   bool masked;
   bool dim144;
@@ -61,14 +94,16 @@ internal sealed class District93 {
    // Fixed fixtures created under this map's root. Player lights and
    // moving equipment are never registered with this controller.
    position=source.transform.position;
+   club155=source.name=="2:33-19"&&source.type==LightType.Spot;
    light=source;intensity=light.intensity;strength=light.shadowStrength;shadows=light.shadows;
+   window=source.name.StartsWith("Window120 ",StringComparison.Ordinal);
+   radius=light.range;
+   lampSide=Subgrade132.LampSide(position,radius);
    if(shadows!=LightShadows.None && light.type==LightType.Spot && light.spotAngle>0f && light.spotAngle<179f){
-    fixedSpot=true;forward=light.transform.forward;radius=light.range;
-    lampSide=Subgrade132.LampSide(position,radius);
+    fixedSpot=true;forward=light.transform.forward;
     float half=light.spotAngle*(Mathf.Deg2Rad*.5f);
-    receivers=new LightReceivers(light,position,forward,radius,half);
     cos=Mathf.Cos(half);sin=Mathf.Sin(half);
-    window144=position.y>0f && source.name.StartsWith("Window120 ",StringComparison.Ordinal)
+    window144=position.y>0f && window
       && !ShadowCells131.Shaft(position,radius+.6f,radius+.6f);
     if(window144)spill144.surface=true;
    }
@@ -78,13 +113,13 @@ internal sealed class District93 {
     ownerTint=lastTint=owner.color;fillTint=light.color;
    }
    lens=LocalLibrary.FindDiffuser130(source);
-   bool small=source.name.EndsWith(" Base",StringComparison.Ordinal);
    chemical=IsChemical(source);
    passage=position.y<0 && Mathf.Abs(position.z-11.5f)<1.24f &&
            position.x>=-16f && position.x<46.5f;
    fill=IsFill(source);
-   start=chemical?12f:small?BaseStart:fill?18f:LightStart;
-   end=chemical?20f:small?BaseEnd:fill?30f:LightEnd;
+   // Sub-metre contact lights augment the stable grid. Give larger
+   // footprints a longer blend. Real fixtures and their lenses never fade.
+   fillEnd=dependent?Mathf.Clamp(23f+6f*light.range,28f,52f):0f;
    if(light.type==LightType.Point||light.type==LightType.Spot){
     float r=light.range;
     var low=Vector3.one*(-r);var high=Vector3.one*r;
@@ -97,6 +132,13 @@ internal sealed class District93 {
      }
     }
     spill=new Spill{c=position+(low+high)*.5f,h=(high-low)*.5f+Vector3.one*.2f};
+    var direction151=light.transform.forward;
+    var angle=light.type==LightType.Spot?light.spotAngle:0f;
+    float half=angle>0&&angle<170?(angle*.5f+1f)*Mathf.Deg2Rad:0;
+    spill.beam=new Portals151.Lamp(
+     new System.Numerics.Vector3(position.x,position.y,position.z),
+     new System.Numerics.Vector3(direction151.x,direction151.y,direction151.z),r+.20f,
+     half>0?Mathf.Cos(half):0,Mathf.Sin(half));
    }
   }
   static float Fade(float distance2,float a,float b){
@@ -136,18 +178,41 @@ internal sealed class District93 {
     light.shadows=shadows;light.shadowStrength=strength*uncut;
    }
   }
-  public void Tick(Vector3 eye,Plane[] planes,List<Lamp119> skipped,Subgrade132 under,int eyeSide,List<Lamp119> queue,bool useSpill){
+  public void Tick(Vector3 eye,Plane[] planes,List<Lamp119> skipped,Subgrade132 under,int eyeSide,bool useSpill){
    // The map owns hundreds of lights. Do the early-out in managed
    // arithmetic before consulting any Unity object through IL2CPP.
    float dx=eye.x-position.x,dy=eye.y-position.y,dz=eye.z-position.z;
    float distance=dx*dx+dy*dy+dz*dz;
-   if(distance>=end*end&&prior==0f)return;
-   // Only an external power change invalidates the actor sample. Distance
-   // culling, temporarily dim windows and dependent lights are ours.
+   // Static skylight from every window is already stored by Bounce129.
+   // The extra near-field projection must have a shadow. Beyond its shadow
+   // range an unshadowed cone would project through walls and ceilings.
+   float local=window?Fade(distance,6.5f,12f):
+    dependent?Fade(distance,fillEnd*.55f,fillEnd):1f;
+   if(local<=0&&prior==0&&!masked&&!dim144)return;
+   // Evaluate visibility before doing per-light native calls. Plane 4 is
+   // the actual near plane, including oblique projections. Re-test on the
+   // current view, never on a view cached before a turn.
+   bool obscured=spill!=null&&((planes!=null&&spill.Outside(planes[4]))||(useSpill&&spill.hidden));
+   if(!obscured&&planes!=null&&spill!=null){
+    if(fixedSpot)obscured=Outside(planes);
+    else foreach(var plane in planes)if(spill.Outside(plane)){obscured=true;break;}
+    if(!obscured&&useSpill)obscured=spill.OutsideOpenings(planes);
+   }
+   // Even unshadowed return lights must pass through one of the
+   // seven basement mouths. Test the complete sphere, never the bulb.
+   if(!obscured&&lampSide*eyeSide<0&&Subgrade132.HiddenLamp(eye,position,radius,planes)&&
+      light&&light.range<=radius)obscured=true;
+   if(obscured&&masked&&!window&&priorShadow<=0&&!dim144&&!club155&&lens==null&&!dependent&&!interrupted){
+    uncut=shadows==LightShadows.None?0:chemical?Fade(distance,4f,7f):passage?Fade(distance,9f,18f):Fade(distance,ShadowStart,ShadowEnd);
+    skipped.Add(this);
+    return;
+   }
+   // The mask excludes direct rendering only. Lens, parent, reflected
+   // irradiance and light controls retain their real electrical state.
    bool cut=!light||(!dependent&&!dim144&&prior>0f&&(!light.isActiveAndEnabled||light.intensity<=0f));
    if(cut!=interrupted){interrupted=cut;PowerRevision++;}
-   if(cut){Mask(false);lens?.Show(false);return;}
-   float value=fill&&Bounce129.Bypass?0f:Fade(distance,start,end);
+   if(cut){if(club155)ClubPower155(0);Mask(false);lens?.Show(false);return;}
+   float value=fill&&Bounce129.Bypass?0f:local;
    if(dependent&&value>0f){
     value*=RelativePower(owner,ownerPower,ownerRange);
     if(value>0f){
@@ -164,38 +229,31 @@ internal sealed class District93 {
     hiddenWindow=spill144.hidden;
    }
    if(value!=prior || hiddenWindow!=dim144){
-    light.enabled=value>0;light.intensity=hiddenWindow?0f:intensity*value;
+    // The primary circuit is independent of the contact-light blend.
+    if(prior<0f||(prior>0f)!=(value>0f))light.enabled=value>0;
+    light.intensity=hiddenWindow?0f:intensity*value;
     prior=value;dim144=hiddenWindow;
    }
+   if(club155)ClubPower155(value>0?RelativePower(light,intensity,radius):0);
    if(lens!=null)lens.Show(value>0f&&light.isActiveAndEnabled&&light.intensity>0f);
-   bool obscured=useSpill&&spill!=null&&spill.hidden&&value>0f;
+   obscured&=value>0;
    if(shadows==LightShadows.None){
     Mask(obscured);
     if(obscured)skipped.Add(this);
     return;
    }
    // A shadowed point renders six faces. Only nearby tubes need them.
-   float shade=chemical?Fade(distance,4f,7f):passage?Fade(distance,9f,18f):Fade(distance,ShadowStart,ShadowEnd);
+   float shade=window?(value>0f?1f:0f):chemical?Fade(distance,4f,7f):passage?Fade(distance,9f,18f):Fade(distance,ShadowStart,ShadowEnd);
    // Exclude the direct term together with its shadow. Keep source power,
    // linked fills and the indirect transport independent of the viewpoint.
-   bool blocked=obscured||lampSide*eyeSide<0 && value>0f && !hiddenWindow &&
-    Subgrade132.HiddenLamp(eye,position,radius,planes) && light.range<=radius;
-   pending=shade;
-   bool outside=fixedSpot&&shade>0f&&planes!=null&&Outside(planes);
-   if(fixedSpot && planes!=null && shade>0f && !outside && !hiddenWindow && !blocked){
-    queue.Add(this);
-    return;
-   }
-   ApplyShadow(skipped,blocked,hiddenWindow||outside);
-  }
-  public void ApplyShadow(List<Lamp119> skipped,bool blocked,bool outside=false){
-   Mask(blocked);
-   float shade=pending;
-   if(blocked || outside){
+   // The fallback stays visible if any part of the footprint is in view.
+   // Fixed sample rays cannot establish invisibility through a narrow opening.
+   Mask(obscured);
+   if(obscured || hiddenWindow){
     uncut=shade;skipped.Add(this);shade=0f;
    }
    if(shade!=priorShadow){
-    light.shadows=shade>0?shadows:LightShadows.None;
+    if(priorShadow<0f||(priorShadow>0f)!=(shade>0f))light.shadows=shade>0?shadows:LightShadows.None;
     light.shadowStrength=strength*shade;priorShadow=shade;
    }
   }
@@ -204,6 +262,7 @@ internal sealed class District93 {
  readonly Light landingSky,entrySky;
  public void Dispose(){
   Restore142();
+  Shader.SetGlobalVector(Club155,Vector4.zero);
   if(landingSky)UnityEngine.Object.Destroy(landingSky.gameObject);
   if(entrySky)UnityEngine.Object.Destroy(entrySky.gameObject);
   bounce.Dispose();
@@ -225,11 +284,8 @@ internal sealed class District93 {
   sky.cullingMask&=~(1<<19);
   return sky;
  }
- static void Transmit(Light aperture,Vector3 observer,float gain){
+ static void Transmit(Light aperture,float value,Plane[] planes){
   if(!aperture)return;
-  float distance2=(observer-aperture.transform.position).sqrMagnitude;
-  float weight=Mathf.SmoothStep(1,0,Mathf.InverseLerp(12f*12f,19f*19f,distance2));
-  float value=gain*weight;
   if(!Mathf.Approximately(aperture.intensity,value))aperture.intensity=value;
   if(aperture.enabled!=(value>0))aperture.enabled=value>0;
  }
@@ -412,6 +468,8 @@ internal sealed class District93 {
  }
  public int FadedCount=>controlled119.Count;
  public void Restore142(){
+  if(landingSky&&landingSky.intensity>0&&!landingSky.enabled)landingSky.enabled=true;
+  if(entrySky&&entrySky.intensity>0&&!entrySky.enabled)entrySky.enabled=true;
   foreach(var source in culled142)source.Restore();
   culled142.Clear();
  }
@@ -432,30 +490,11 @@ internal sealed class District93 {
   bool deep=frustum!=null&&eye.nearClipPlane<=.45f&&Subgrade132.Sheltered(position);
   under144.Select(position,deep,false);
   int eyeSide=frustum==null?0:Subgrade132.EyeSide(position);
-  candidates.Clear();
   bool useSpill=frustum!=null&&Sight!=null&&Sight.Covers(eye,position);
-  foreach(var controlled in controlled119)controlled.Tick(position,frustum,culled142,under144,eyeSide,candidates,useSpill);
-  int excess=candidates.Count-SpotBudget;
-  if(excess>0){
-   float now=Time.unscaledTime;
-   foreach(var lamp in candidates)lamp.receivers.Check(position,now);
-   // Only the lowest-ranked blocked lights can go. The list is small.
-   // Keep the order stable when neighbouring fixtures have equal scores.
-   for(int i=1;i<candidates.Count;i++){
-    var lamp=candidates[i];
-    if(!lamp.receivers.Hidden)continue;
-    int j=i;
-    while(j>0 && (!candidates[j-1].receivers.Hidden || candidates[j-1].receivers.Rank>lamp.receivers.Rank)){
-     candidates[j]=candidates[j-1];j--;
-    }
-    candidates[j]=lamp;
-   }
-  }
-  for(int i=0;i<candidates.Count;i++)
-   candidates[i].ApplyShadow(culled142,i<excess && candidates[i].receivers.Hidden);
+  foreach(var controlled in controlled119)controlled.Tick(position,frustum,culled142,under144,eyeSide,useSpill);
   bounce.Sync();
   float daylight=Bounce129.Bypass?0f:Bounce129.Beam;
-  Transmit(landingSky,position,2.38f*daylight);
-  Transmit(entrySky,position,2.38f*daylight*bounce.StreetOpening);
+  Transmit(landingSky,2.38f*daylight,frustum);
+  Transmit(entrySky,2.38f*daylight*bounce.StreetOpening,frustum);
  }
 }

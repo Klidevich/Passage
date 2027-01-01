@@ -153,6 +153,10 @@ internal sealed class Walls126 : MonoBehaviour {
       !r.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh)continue;
    var mesh=f.sharedMesh;
    string k=mesh.name;
+   // Edge sections may also contain complete runs of overhead ducting.
+   if(r.name=="paper08"&&mesh.subMeshCount==1&&mesh.GetIndexCount(0)==0){
+    r.enabled=false;continue;
+   }
    if(ObsoleteSpall(k)&&!f.GetComponent<Collider>()){
     r.enabled=false;spalls++;continue;
    }

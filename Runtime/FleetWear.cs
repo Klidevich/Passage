@@ -26,9 +26,9 @@ internal static partial class LocalLibrary {
    ["s:13-18"]=new Strike(-.89f,.52f,-.71f,.196f,1.14f,.29f,.472f,.416f),
    ["s:13-22"]=new Strike(.16f,.51f,.94f,.158f,1.25f,.522f,.267f,.218f),
    ["s:13-23"]=new Strike(.21f,.95f,-.46f,.193f,1.02f,.38f,.479f,.536f),
-   ["s:15-01"]=new Strike(-.83f,.44f,-.87f,.182f,1.39f,.754f,.486f,.174f),
-   ["s:15-02"]=new Strike(.34f,.38f,.92f,.093f,1.12f,.765f,.69f,.474f),
-   ["s:15-03"]=new Strike(.63f,.901f,-.76f,.135f,.935f,.259f,.463f,.639f),
+   ["s:15-01"]=new Strike(-.856f,.447f,.69f,.215f,1.06f,.754f,.486f,.174f),
+   ["s:15-02"]=new Strike(.446f,.540f,.86f,.154f,1.07f,.765f,.69f,.474f),
+   ["s:15-03"]=new Strike(.317f,.923f,.73f,.204f,1.23f,.259f,.463f,.639f),
    ["s:14-01"]=new Strike(.94f,.38f,.58f,.185f,.91f,.54f,.272f,.164f),
    ["s:14-02"]=new Strike(-.41f,.84f,-.75f,.141f,.872f,.327f,.358f,.234f),
    ["s:14-03"]=new Strike(.73f,.37f,-.93f,.104f,.64f,.644f,.573f,.289f),
@@ -167,6 +167,12 @@ internal static partial class LocalLibrary {
   void FleetWear(MeshFilter[] all,Transform tr,Vector3 original,string[] row){
    if(row[2]=="Bus_liaz_5256"){CoachFinish(all,tr);return;}
    string id=row[3];
+   if(id=="Hall_3_Boiler_system"){Exhaust160(all);return;}
+   if(row[2]=="Gazel_Taxi_off"){
+    YardFit160.Taxi(id,tr);
+    if(id=="s:15-03")ShutTaxi160(all,tr);
+   }
+   bool buckled=id=="s:15-01";
    if(!strikes.TryGetValue(id,out var hit)){
     if(row[4]!="car"||!id.StartsWith("Env46_",StringComparison.Ordinal)||!int.TryParse(id.Substring(6),out int n))return;
     float u=Mathf.Repeat(n*.618034f,1),v=Mathf.Repeat(n*.41183f,1);
@@ -213,9 +219,10 @@ internal static partial class LocalLibrary {
      Vector3 d=point-centre;
      float x=Vector3.Dot(d,axis)/hit.width,z=Vector3.Dot(d,forward)/.884f,y=d.y/.62f;
      float influence=1-x*x-y*y-z*z;
-     if(influence<=0&&van!=2)continue;
+     if(influence<=0&&van!=2&&!buckled)continue;
      float weight=Mathf.SmoothStep(0,1,influence)*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.29f,.56f,point.y-tr.position.y));
      Vector3 displacement=delta*weight;
+     if(buckled)displacement+=Crease160(point-tr.position,axis,forward);
      if(van==2){
       // Fold the leading edge of the bonnet back towards the cab. The same
       // field on adjacent parts keeps the seams continuous.

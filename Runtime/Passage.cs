@@ -65,7 +65,7 @@ internal static partial class LocalLibrary {
   CloseStockArchives();
  }
 }
-[BepInPlugin("com.klidedemana.passage","Passage Runtime","0.8.4")]
+[BepInPlugin("com.klidedemana.passage","Passage Runtime","0.8.5")]
 public sealed class PassagePlugin : BasePlugin {
  BepInEx.Logging.ManualLogSource Logger => Log;
  readonly HarmonyLib.Harmony climate=new HarmonyLib.Harmony("local.passage.runtime.climate92");
@@ -103,6 +103,7 @@ public sealed class PassagePlugin : BasePlugin {
     var f=line.Split('\t').Select(v=>float.Parse(v,CultureInfo.InvariantCulture)).ToArray();
     return new Bounds(new Vector3(f[0],f[1],f[2]),new Vector3(f[3],f[4],f[5]));}).ToArray();
    LocalLibrary.Attach(root);
+   Logger.LogInfo(YardFit160.Install(root));
    Logger.LogInfo(Models126.Install(root));
    Logger.LogInfo(Facade121.Install(root));
    Logger.LogInfo(YardBrick123.Install(root));
@@ -132,6 +133,7 @@ public sealed class PassagePlugin : BasePlugin {
    Logger.LogInfo(Walls126.Install(root));
    Logger.LogInfo(Windows126.Install(root));
    Logger.LogInfo(Structure127.Install(root));
+   Logger.LogInfo(DoorFit160.Install(root));
    Logger.LogInfo(Props127.Install(root));
    Logger.LogInfo(Roof127.Install(root));
    Logger.LogInfo(Ground126.Install(root));
@@ -145,6 +147,8 @@ public sealed class PassagePlugin : BasePlugin {
    Logger.LogInfo(Upper124.Install(root));
    Logger.LogInfo(Models126.Inside132(root));
    Logger.LogInfo(FixturePlan130.Install(root));
+   Logger.LogInfo(PropsFit160.Install(root));
+   Logger.LogInfo(Wheels160.Install(root));
    LocalLibrary.EmergencyLighting(root);
    district93=new District93(root);Logger.LogInfo("Passazh local objects loaded, faded lights "+district93.FadedCount);
    beforeCull=(System.Action<Camera>)BeforeDistrict98;

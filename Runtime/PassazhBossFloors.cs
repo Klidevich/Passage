@@ -16,6 +16,7 @@ internal sealed class PassazhBossFloors : MonoBehaviour
 {
     public PassazhBossFloors(IntPtr pointer) : base(pointer) { }
     static PassazhBossFloors active;
+    static Guard basementGuard;
     readonly Harmony hooks = new Harmony("local.passage.runtime.boss-floors");
     readonly List<Guard> guards = new List<Guard>(2);
 
@@ -30,7 +31,7 @@ internal sealed class PassazhBossFloors : MonoBehaviour
         new V(6,4.25f,11.5f), new V(-15,4.25f,13)
     };
     static readonly V[] Lower = {
-        new V(-9.9f,-2.55f,16.86f), new V(-15,-2.55f,23),
+        new V(-9.9f,-2.55f,15.66f), new V(-15,-2.55f,23),
         new V(23,-2.55f,11.5f), new V(-27,-2.55f,56.5f),
         new V(-15,-2.55f,46), new V(-7,-2.55f,11.5f)
     };
@@ -48,6 +49,9 @@ internal sealed class PassazhBossFloors : MonoBehaviour
                 postfix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(Track)));
             hooks.Patch(AccessTools.Method(typeof(BotPathController), nameof(BotPathController.SetCurPath)),
                 prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(CheckPath)));
+            // Direct combat steering can bypass the path controller altogether.
+            hooks.Patch(AccessTools.DeclaredMethod(typeof(Player), nameof(Player.Move),new[]{typeof(Vector2)}),
+                prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(BasementDirection)));
             hooks.Patch(AccessTools.Method(typeof(SpawnSystem.SpawnPointsFilteredCollection),
                 nameof(SpawnSystem.SpawnPointsFilteredCollection.ClampPointsCountToMaximum)),
                 prefix:new HarmonyMethod(typeof(PassazhBossFloors),nameof(SpreadSquads)));
@@ -72,6 +76,7 @@ internal sealed class PassazhBossFloors : MonoBehaviour
     {
         if(active!=this)return;
         pending = null;
+        basementGuard=null;
         active=null;
         hooks.UnpatchSelf();
         guards.Clear();
@@ -275,13 +280,22 @@ internal sealed class PassazhBossFloors : MonoBehaviour
         PassageClimate.Log.LogInfo($"PASSAZH BOSSES placing {role} at {__0}");
     }
 
+    const float FeetOffset=.035f;
+    // The patrol mesh rises on the way to the sauna. Match the authored
+    // basement routes, but keep recovery positions down on the landing.
+    const float BasementTop=-2.10f;
+    const float LandingTop=-2.48f;
+
+    static bool CanRecover(V feet,bool upper) =>
+        Allowed(feet,upper) && (upper || feet.y<=LandingTop);
+
     static bool Sample(V seed,bool upper,out V point)
     {
         point=seed;
         if(!NavMesh.SamplePosition(seed,out var hit,.8f,NavMesh.AllAreas) ||
            Mathf.Abs(seed.y-hit.position.y)>.21f || !Allowed(hit.position,upper))return false;
-        point=hit.position+.035f*V.up;
-        return !Physics.CheckCapsule(point+.41f*V.up,point+1.53f*V.up,.33f,
+        point=hit.position+FeetOffset*V.up;
+        return CanRecover(point,upper) && !Physics.CheckCapsule(point+.41f*V.up,point+1.53f*V.up,.33f,
             Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
     }
 
@@ -291,7 +305,9 @@ internal sealed class PassazhBossFloors : MonoBehaviour
         var role=__0.Profile.Info.Settings.Role;
         if(!IsBoss(role))return;
         foreach(var g in active.guards)if(g.Bot==__0)return;
-        active.guards.Add(new Guard(__0,role==WildSpawnType.bossKilla));
+        var guard=new Guard(__0,role==WildSpawnType.bossKilla);
+        active.guards.Add(guard);
+        if(role==WildSpawnType.bossTagilla)basementGuard=guard;
         PassageClimate.Log.LogInfo($"PASSAZH BOSSES active {role} at {__0.Position}");
     }
 
@@ -309,7 +325,7 @@ internal sealed class PassazhBossFloors : MonoBehaviour
 
     internal static bool Allowed(V p,bool upper)
     {
-        if(!upper)return p.y>=-3.1f && p.y<=-2.31f;
+        if(!upper)return p.y>=-3.1f && p.y<=BasementTop;
         if(p.y<3.89f || p.y>9.2f)return false;
         if(p.y<=4.72f)return true;
         return Gallery(p.x,p.z) ||
@@ -333,18 +349,32 @@ internal sealed class PassazhBossFloors : MonoBehaviour
         return true;
     }
 
+    // Only the tracked basement boss has a route here. No player or other
+    // bot is steered, including bosses on other maps.
+    static void BasementDirection(Player __instance,ref Vector2 __0)
+    {
+        var g=basementGuard;
+        if(g==null || g.Actor!=__instance.Pointer || !g.Rerouting)return;
+        g.Steer(__instance,ref __0);
+    }
+
     void LateUpdate()
     {
         for(int i=guards.Count-1;i>=0;i--) {
             var g=guards[i];
-            if(!g.Bot || !g.Bot.GetPlayer || !g.Bot.GetPlayer.HealthController.IsAlive)guards.RemoveAt(i);
+            if(!g.Bot || !g.Bot.GetPlayer || !g.Bot.GetPlayer.HealthController.IsAlive) {
+                if(g==basementGuard)basementGuard=null;
+                guards.RemoveAt(i);
+            }
             else if(g.Bot.BotState==EBotState.Active && g.Bot.Mover!=null)g.Tick();
+            else g.Release();
         }
     }
 
     sealed class Guard
     {
         public readonly BotOwner Bot;
+        public readonly IntPtr Actor;
         readonly bool upper;
         readonly V[] anchors;
         readonly NavMeshPath patrol=new NavMeshPath();
@@ -355,7 +385,79 @@ internal sealed class PassazhBossFloors : MonoBehaviour
 
         public Guard(BotOwner bot,bool up) {
             Bot=bot; upper=up; anchors=up?Upper:Lower;
-            safe=Allowed(bot.Position,up)?bot.Position:anchors[0];
+            Actor=bot.GetPlayer.Pointer;
+            safe=CanRecover(bot.Position,up)?bot.Position:anchors[0];
+        }
+
+        // First treads of basement flights 1–7, in placement.json order by ID.
+        // Only arm a diversion at the foot of a flight, before the first riser.
+        static readonly Vector2[] Entries={
+            new(-50.169f,-.199f),new(-32.524f,-25.952f),new(4.006f,-25.025f),
+            new(-18.018f,20.751f),new(6.528f,14.746f),new(37.528f,6.946f),Stair161.BasementFoot
+        };
+        V[] route;
+        int corner;
+        float plannedAt, nextPlan;
+        V progress;
+        public bool Rerouting => route!=null;
+
+        public void Release() { route=null; }
+
+        static bool AtStairs(V here)
+        {
+            var xz=new Vector2(here.x,here.z);
+            foreach(var s in Entries)if((s-xz).sqrMagnitude<2.1f*2.1f)return true;
+            return false;
+        }
+
+        bool Above()
+        {
+            var target=Bot.Memory?.GoalEnemy?.Person;
+            return target!=null && target.Position.y>BasementTop;
+        }
+
+        void KeepInBasement(V here)
+        {
+            if(!Rerouting && !AtStairs(here))return;
+            if(!Above()){Release();return;}
+            if(Rerouting) {
+                while(corner<route.Length && (route[corner]-here).sqrMagnitude<.36f)corner++;
+                if((progress-here).sqrMagnitude>.36f) {
+                    progress=here;
+                    plannedAt=Time.time;
+                }
+                if(corner<route.Length && Time.time-plannedAt<2f)return;
+                Release();
+            }
+            if(Time.time<nextPlan)return;
+            nextPlan=Time.time+.5f;
+            if(!NavMesh.SamplePosition(here,out var start,.65f,NavMesh.AllAreas))return;
+            for(int i=0;i<anchors.Length;i++){
+                var seed=anchors[next++%anchors.Length];
+                if((seed-here).sqrMagnitude<16f || !Sample(seed,false,out V end))continue;
+                if(!NavMesh.CalculatePath(start.position,end,NavMesh.AllAreas,patrol) ||
+                   patrol.status!=NavMeshPathStatus.PathComplete)continue;
+                var path=patrol.corners;
+                if(path.Length<2 || !Accept(path))continue;
+                route=path;
+                corner=1;
+                progress=here;
+                plannedAt=Time.time;
+                break;
+            }
+        }
+
+        public void Steer(Player actor,ref Vector2 input)
+        {
+            if(input.sqrMagnitude<.0001f)return;
+            if(!Above()){Release();return;}
+            var offset=route[corner]-actor.Position;
+            offset.y=0f;
+            if(offset.sqrMagnitude<.01f){input=Vector2.zero;return;}
+            Vector3 direction=offset.normalized;
+            actor.CharacterController.SetSteerDirection(direction);
+            var local=Quaternion.Euler(0,0,actor.Rotation.x)*new Vector3(direction.x,direction.z,0);
+            input=new Vector2(local.x,local.y)*input.magnitude;
         }
 
         public bool Accept(V[] corners)
@@ -387,10 +489,15 @@ internal sealed class PassazhBossFloors : MonoBehaviour
                 Bot.Mover.Teleport(safe);
                 NeedsPatrol=true;
                 here=safe;
-            } else if((here-safe).sqrMagnitude>.36f &&
-                      NavMesh.SamplePosition(here,out var hit,.28f,NavMesh.AllAreas) &&
-                      Allowed(hit.position,upper))safe=hit.position+.035f*V.up;
-            if(!NeedsPatrol || Time.time<retry)return;
+            } else if((here-safe).sqrMagnitude>.36f && CanRecover(here,upper) &&
+                      NavMesh.SamplePosition(here,out var hit,.28f,NavMesh.AllAreas)) {
+                // Validate the actual teleport target. Adding the foot clearance
+                // after the check could return the boss outside his own floor.
+                V feet=hit.position+FeetOffset*V.up;
+                if(CanRecover(feet,upper))safe=feet;
+            }
+            if(!upper)KeepInBasement(here);
+            if(Rerouting || !NeedsPatrol || Time.time<retry)return;
             NeedsPatrol=false;
             retry=Time.time+1.5f;
             if(Bot.Mover.HasPathAndNoComplete)return;

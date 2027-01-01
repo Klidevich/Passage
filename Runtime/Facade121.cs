@@ -169,7 +169,10 @@ internal sealed class Facade121 : MonoBehaviour {
    if(!src)continue;
    string key=src.name;
    bool board=key.StartsWith("48|glass-",StringComparison.Ordinal)&&key.EndsWith("|board",StringComparison.Ordinal);
-   if(!board&&!Relief(key))continue;
+   bool westBrick=key=="48|arch-1|brick";
+   bool westSpall=key=="48|arch-1|cement"||key=="63|edge-arch-1|cement"||
+                  key=="73|failure-south-corner|cement";
+   if(!board&&!westBrick&&!westSpall&&!Relief(key))continue;
    if(!filter.TryGetComponent<MeshRenderer>(out var r)||!r.enabled||r.isPartOfStaticBatch||
       !r.sharedMaterial||r.sharedMaterial.shader.name!="Passage/Faceted"||filter.GetComponent<Collider>()){
     skipped++;continue;
@@ -193,10 +196,16 @@ internal sealed class Facade121 : MonoBehaviour {
     if(w.x< -34.5f||w.x> -2.5f||w.z> -31f||w.y<.4f||w.y>8.7f)continue;
     Vector2 radial=new Vector2(w.x+15f,w.z-5f);
     float radius=radial.magnitude;
-    if(radius<=42.012f||radius>42.45f)continue;
+    // At the west opening the outer brick faces and three independent
+    // layers of broken render stood proud of the wall. Seat just those
+    // skins against the same arc, leaving the jamb and reinforcement alone.
+    bool seat=westBrick||westSpall;
+    float lip=seat?(westBrick?.002f:.005f):.012f;
+    if(radius<=42f+lip||radius>42.45f)continue;
     // The broken rods project a little past the masonry. Do not flatten
     // the ties at their attachment or change the silhouette of the hole.
-    float offset=wire?Mathf.Max(0f,radius-42.052f)*.53f:(radius-42.012f)*.72f;
+    float offset=seat?(radius-42f-lip)*(westBrick?.82f:.936f):
+                 wire?Mathf.Max(0f,radius-42.052f)*.53f:(radius-42.012f)*.72f;
     if(offset<=0f)continue;
     peak=Mathf.Max(peak,offset);
     w.x-=radial.x*(offset/radius);

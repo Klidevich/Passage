@@ -225,31 +225,6 @@ internal static partial class LocalLibrary {
    return id[0]=='2'?Shade130.Grid:Shade130.Linear;
   }
 
-  Mesh stem130;
-  void Stems130(Transform mount,float cap,Vector3 size,Material steel) {
-   float distance=cap-size.y;
-   if(distance<.01f||!steel)return;
-   if(!stem130){
-    var cylinder=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-    cylinder.SetActive(false);
-    stem130=cylinder.GetComponent<MeshFilter>().sharedMesh;
-    UnityEngine.Object.Destroy(cylinder);
-   }
-   // The two wires are pinned inside the fixture end caps. A short
-   // central spigot carries small globes and the club pendant.
-   int count=size.x>.58f&&size.y<.2f?2:1;
-   float gauge=count==2?.013f:.023f;
-   for(int i=0;i<count;i++){
-    var wire=Node("Fixture stem",mount);
-    wire.transform.localPosition=new Vector3(count==1?0f:(i==0?-1f:1f)*size.x*.345f,
-                                             size.y+distance*.5f,0f);
-    wire.transform.localScale=new Vector3(gauge,(distance+.014f)*.5f,gauge);
-    wire.AddComponent<MeshFilter>().sharedMesh=stem130;
-    var rr=wire.AddComponent<MeshRenderer>();
-    rr.sharedMaterial=steel;rr.shadowCastingMode=ShadowCastingMode.Off;
-   }
-  }
-
   bool Replace130(Transform parent,string room,Vector3 basePoint,float cap,bool compact,Light main,Material steel) {
    var type=InteriorShade130(room,compact);
    if(!styles130.TryGetValue(type,out var source)||source.Count==0)return false;
@@ -262,7 +237,10 @@ internal static partial class LocalLibrary {
    if(size.y>cap-basePoint.y+.01f)size.y=Mathf.Max(.045f,cap-basePoint.y);
    var frame=source[0].source.transform.parent;
    var mounting=Node("Fixture130 "+room+" "+type,parent);
-   mounting.transform.position=basePoint;
+   // Mount the stock canopy against its actual soffit. The model
+    // includes the shade and neck. Keep the beam independent of the mesh.
+    basePoint.y=cap-size.y;
+    mounting.transform.position=basePoint;
    var body=Node("Body",mounting.transform);
    body.transform.localScale=Vector3.Scale(frame.parent.localScale,
              new Vector3(size.x/spec.size.x,size.y/spec.size.y,size.z/spec.size.z));
@@ -282,7 +260,6 @@ internal static partial class LocalLibrary {
     else mesh.sharedMaterials=item.off;
     mesh.shadowCastingMode=main&&item.diffuser&&item.on.Length==1?ShadowCastingMode.Off:ShadowCastingMode.TwoSided;
    }
-   Stems130(mounting.transform,cap-basePoint.y,size,steel);
    return true;
   }
 
@@ -383,6 +360,23 @@ internal static partial class LocalLibrary {
     var top=holder.position.y;
     foreach(var part in holder.GetComponentsInChildren<MeshRenderer>())top=Mathf.Max(top,part.bounds.max.y);
     Fit(id,holder.position,top,false,null,holder);
+   }
+   // Three early emergency fixtures never went through the service lamp
+   // path. Preserve the existing light, switch and beam direction.
+   foreach(var main in lamps){
+    if(main.name!="b:01-cold"&&main.name!="b:01-warm"&&main.name!="b:27-10")continue;
+    var lens=main.transform.Find("Светильник");
+    if(!lens||!lens.TryGetComponent<MeshRenderer>(out var old)||old.forceRenderingOff)continue;
+    bool tunnel=main.name=="b:27-10";
+    var p=old.bounds.center;p.y=tunnel?-.46f:-.345f;
+    if(!Replace130(parent,tunnel?"b:27":"b:01",p,-.16f,main.name!="b:01-cold",main,steel)){missing++;continue;}
+    Hide(old);
+    var housing=main.transform.Find("Корпус светильника");
+    if(housing)Hide(housing.GetComponent<MeshRenderer>());
+    if(tunnel)foreach(var panel in receivers)
+     if(panel&&panel.TryGetComponent<MeshFilter>(out var f)&&f.sharedMesh&&
+        f.sharedMesh.name=="b:27-10|b:27|top")Hide(panel);
+    replaced++;
    }
    int emissive=0;
    foreach(var entry in styles130)if(entry.Value.Exists(x=>x.diffuser))emissive++;

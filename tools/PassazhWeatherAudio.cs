@@ -30,8 +30,11 @@ internal static class PassazhWeatherAudio
     // EFT overwrites AudioSource.volume during crossfades. Trim the map's
     // disposable import copies instead, preserving their GUIDs and importer
     // settings. Always derive them from the originals, even on a repeated build.
-    static void TrimOutdoor(string clip)
+    internal static readonly string[] OutdoorBeds =
+        { "Day", "Night", "WindOutdoor", "RainOutdoorLight", "RainOutdoorMedium", "RainOutdoorHeavy" };
+    internal static void TrimOutdoor(string clip)
     {
+        if (Array.IndexOf(OutdoorBeds, clip) < 0) throw new ArgumentOutOfRangeException(nameof(clip));
         string file = "Assets/Passage/Sound/" + clip + ".wav";
         string source = Path.GetFullPath(Path.Combine(Application.dataPath, "../../..", file));
         string target = Path.GetFullPath(Path.Combine(Application.dataPath, "..", file));
@@ -47,9 +50,9 @@ internal static class PassazhWeatherAudio
             BitConverter.ToInt16(wav, 34) != 16 || BitConverter.ToInt32(wav, 36) != 0x61746164 ||
             BitConverter.ToInt32(wav, 40) != wav.Length - 44)
             throw new InvalidDataException("Unexpected Passazh WAV layout " + file);
-        // Only the outdoor wind loop needs an extra 6 dB of headroom.
-        // Do not change indoor weather, rain, or the user's environment mixer.
-        double gainDb = clip == "WindOutdoor" ? -9.0 : -3.0;
+        // Lower the complete outdoor bed by 6 dB relative to the previous
+        // mix, retaining the existing 6 dB offset for high wind.
+        double gainDb = clip == "WindOutdoor" ? -15.0 : -9.0;
         double gain = Math.Pow(10, gainDb / 20);
         for (int i = 44; i < wav.Length; i += 2)
         {
@@ -77,9 +80,8 @@ internal static class PassazhWeatherAudio
             indoor++;
         }
         if (indoor == 0) throw new InvalidDataException("Missing Passazh indoor acoustic rooms");
-        foreach (string clip in new[] { "Day", "Night", "WindOutdoor", "RainOutdoorLight",
-                                      "RainOutdoorMedium", "RainOutdoorHeavy" })
+        foreach (string clip in OutdoorBeds)
             TrimOutdoor(clip);
-        Debug.Log($"PASSAZH WEATHER indoorRanges={indoor} outdoorClips=6 outdoorGainDb=-3 windOutdoorDb=-9");
+        Debug.Log($"PASSAZH WEATHER indoorRanges={indoor} outdoorClips=6 outdoorGainDb=-9 windOutdoorDb=-15");
     }
 }

@@ -266,9 +266,9 @@ internal sealed class Bounce129 : IDisposable {
    light=l;samples=data;nominalPower=l.intensity;nominalRange=l.range;
   }
   internal bool Sync(Bounce129 volume){
-   // Transport weights already include authored power. Quantise the live
-   // fraction so small distance fades do not dirty the 3D texture each tick.
-   float gain=Mathf.Round(District93.RelativePower(light,nominalPower,nominalRange)*16f)/16f;
+   // Only real power changes update the volume. A render mask is camera
+   // specific and must never extinguish reflected light on visible surfaces.
+   float gain=District93.RelativePower(light,nominalPower,nominalRange);
    Color value=gain>0f?light.color*gain:Color.clear;
    if(value.r==applied.r&&value.g==applied.g&&value.b==applied.b)return false;
    foreach(var s in samples)volume.active[s.id].Change(volume,s.weight,applied,value);
@@ -407,7 +407,32 @@ internal sealed class Bounce129 : IDisposable {
   Sweep(src,walls,lit,0,-1,.037f);
  }
 
- static void FixtureReturn(Transport src,Light l,int mask){
+  // The direct sweep leaves a visibility bit for each cell. Reuse its
+  // receiver buffer to protect the edge of the trilinear footprint, then
+  // vary the return with the sky already visible from the shaded side.
+  void OutdoorShade(bool[] sunlit,bool[] closed,byte[] footprint){
+   const int ground=5*Plane; // First cell centre above grade (+0.10 m).
+   Array.Clear(footprint,0,Count);
+   for(int n=ground+W+1;n<Count-Plane-W-1;n++){
+    if(sunlit[n]||closed[n]||pixels[n].a<6)continue;
+    if(sunlit[n-1]||sunlit[n+1]||sunlit[n-W]||sunlit[n+W]||
+       sunlit[n-Plane]||sunlit[n+Plane])continue;
+    int x=n%W,z=n/W%W;
+    if(x<1||z<1||x>=W-1||z>=W-1)continue;
+    var centre=new Vector3((x+.5f)*Step-80f,(n/Plane+.5f)*Rise+Bottom,(z+.5f)*Step-80f);
+    if(!Roof92.Dry(centre))footprint[n]=1;
+   }
+   for(int n=ground+W+1;n<Count-Plane-W-1;n++){
+    if(footprint[n]==0)continue;
+    int neighbours=footprint[n-1]+footprint[n+1]+footprint[n-W]+footprint[n+W]+
+                   footprint[n+Plane]+(n<ground+Plane?1:footprint[n-Plane]);
+    float sky=pixels[n].a/255f;
+    float gain=1.75f*Mathf.SmoothStep(0f,1f,neighbours/5f)*Mathf.InverseLerp(.02f,.075f,sky);
+    pixels[n].a=Pack(sky*(1f+gain));
+   }
+  }
+
+  static void FixtureReturn(Transport src,Light l,int mask){
    var t=l.transform;
    float power=Mathf.Min(1f,l.intensity*.5f);
    // Frosted shades spill onto the surface behind the fitting. Require a
@@ -453,6 +478,7 @@ internal sealed class Bounce129 : IDisposable {
   var local=new Transport();
   var sun=FixedSky100.Direction;
   Sweep(local.src,walls,lit,sun.x*Rise/(Step*sun.y),sun.z*Rise/(Step*sun.y),1f,receiver);
+   OutdoorShade(lit,closed,receiver);
   local.Spread(walls,true);
   solar=new byte[Count];
   int reflected=0;

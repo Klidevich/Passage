@@ -30,8 +30,10 @@ internal sealed partial class Visibility97 {
  void BetweenFloors(Vector3 eye,float near,float margin){
   if(gates.Count!=clearGate.Length||near>.45f)return;
   bool upstairs=eye.y-margin>=.74f;
-  bool inside=eye.y+margin<=-.74f&&eye.y-margin>=-2.85f;
-  if(!upstairs&&!inside||ShadowCells131.Shaft(eye,margin+1.65f,margin+1.65f))return;
+  bool inside=eye.y+margin<=-.50f&&eye.y-margin>=-2.85f;
+  // A roof eye above a basement stair footprint is still outside its
+  // volume. Below ground, keep the full movement ball below the header.
+  if((!upstairs&&!inside)||(eye.y-margin<4.2f&&ShadowCells131.Shaft(eye,margin+1.65f,margin+1.65f)))return;
   int count=0;
   foreach(int i in gates)if(!result[i])clearGate[count++]=i;
   for(int j=0;j<items.Length;j++){

@@ -8,6 +8,9 @@ using V=UnityEngine.Vector3;
 internal sealed partial class Models126 : MonoBehaviour {
  public Models126(System.IntPtr ptr) : base(ptr) { }
  readonly List<UnityEngine.Object> owned=new List<UnityEngine.Object>();
+ // The garage-sized opening at D057 was infilled down to the actual frame.
+ // Use its larger baked opening for visibility. It can only admit extra rays.
+ internal readonly Dictionary<Mesh,Mesh> originalOpening160=new Dictionary<Mesh,Mesh>();
  void OnDestroy(){foreach(var o in owned)if(o)Destroy(o);}
  internal T Own<T>(T o) where T:UnityEngine.Object {o.hideFlags=HideFlags.DontSave;owned.Add(o);return o;}
  readonly struct Mount {

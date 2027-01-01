@@ -484,11 +484,9 @@ internal sealed class Actor127 {
    targetBounce=ReturnLight(sample);
    targetHeld=!remote&&(gun!=null||drawnKnife)&&view?HeldLight(sample,view,lamps):Vector3.zero;
    if(switched)heldLight=targetHeld;
-   if(current<0||outside!=wasOutside){bounce=targetBounce;heldLight=targetHeld;}
-   // Entry used to initialise a fresh actor. Do not carry daylight into
-   // an unlit room while the normal exposure smoothing catches up.
-   if(wasOutside&&!outside)current=target;
-   if(current<0||outside!=wasOutside){upperLight=targetUpper;lowerLight=targetLower;faceLight=targetFace;footLight=targetFoot;}
+   // Blend across the map cell boundary as well as within a room.
+   if(current<0){bounce=targetBounce;heldLight=targetHeld;}
+   if(current<0){upperLight=targetUpper;lowerLight=targetLower;faceLight=targetFace;footLight=targetFoot;}
    wasOutside=outside;
    nextSample=now+(remote?.16f:.055f);
   }
@@ -512,6 +510,14 @@ internal sealed class Actor127 {
     diffuse+=y<.39f?Vector3.Lerp(footLight,lowerLight,Mathf.InverseLerp(.13f,.39f,y)):
              y<.93f?Vector3.Lerp(lowerLight,upperLight,Mathf.InverseLerp(.39f,.93f,y)):
                     Vector3.Lerp(upperLight,faceLight,Mathf.InverseLerp(.93f,1.1f,y));
+   }
+   // The clothing shader receives the actual shadowed key and practicals
+   // already. A second linear attenuation of the sRGB tint compounded
+   // those shadows. Restore diffuse reflectance with a soft shoulder,
+   // keeping hue, gear variation and genuinely unlit rooms intact.
+   if(remote){
+    float energy=Mathf.Max(diffuse.x,Mathf.Max(diffuse.y,diffuse.z));
+    if(energy>.0001f)diffuse*=Mathf.Min(.99f,1.31f*energy/(.285f+energy))/energy;
    }
    // The specular lobe is independent of the diffuse fill above.
    float spec=blade?Mathf.Min(.46f,current):firstPersonGun?Mathf.Min(.32f,current):current;

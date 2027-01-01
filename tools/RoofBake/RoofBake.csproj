@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>Exe</OutputType>
+  <TargetFramework>net10.0</TargetFramework>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <NuGetAudit>false</NuGetAudit>
+ </PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../Runtime/Deck155.cs"/>
+  <Compile Include="../../Runtime/Portals151.cs"/>
+  <Compile Include="../../Runtime/Facades151.cs"/>
+  <Compile Include="../../Runtime/Seams151.cs"/>
+ </ItemGroup>
+</Project>

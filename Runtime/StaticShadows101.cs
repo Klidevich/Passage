@@ -60,6 +60,9 @@ internal sealed class StaticShadows101 : IDisposable {
  readonly List<ShadowCastingMode> modes=new List<ShadowCastingMode>();
  readonly List<MeshRenderer> combined=new List<MeshRenderer>();
  readonly List<(MeshRenderer renderer, Mesh mesh)> immutable=new();
+ // These depth meshes can change indices with local lights. They can still
+ // share the opaque caster pass but must never enter a static batch.
+ readonly List<MeshRenderer> switching152=new();
  Material solidDepth;
  // Only depth renderers with a constant index buffer can be batched.
  // The smaller solar mesh is still swappable whenever a local light moves.
@@ -72,6 +75,8 @@ internal sealed class StaticShadows101 : IDisposable {
    solidDepth.DisableKeyword("PASSAGE_SIMPLE108");
    solidDepth.DisableKeyword("PASSAGE_DRY109");
    solidDepth.EnableKeyword("PASSAGE_SOLID102");
+   foreach(var renderer in switching152)renderer.sharedMaterial=solidDepth;
+   switching152.Clear();
    foreach(var (renderer,mesh) in immutable){
     renderer.sharedMaterial=solidDepth;
     if(mesh.vertexCount<65000)objects.Add(renderer.gameObject);
@@ -193,10 +198,13 @@ internal sealed class StaticShadows101 : IDisposable {
     caster.reflectionProbeUsage=ReflectionProbeUsage.Off;
     caster.allowOcclusionWhenDynamic=false;
     // Keep the van's world-space cut and any non-default shadow layers.
-    if(before==owned.Count&&(go.layer==0||go.layer==11)&&
-       !box.Intersects(new Bounds(new Vector3(14.68f,1.52f,-10.77f),new Vector3(.65f,1.2f,2.1f))))
-     immutable.Add((caster,mesh));
-    else mesh.UploadMeshData(true);
+    bool opaque=(go.layer==0||go.layer==11)&&
+       !box.Intersects(new Bounds(new Vector3(14.68f,1.52f,-10.77f),new Vector3(.65f,1.2f,2.1f)));
+    if(opaque&&before==owned.Count)immutable.Add((caster,mesh));
+    else{
+     if(opaque)switching152.Add(caster);
+     mesh.UploadMeshData(true);
+    }
     outputIndices+=b.indices.Count;Output+=b.coords.Count;
    }
 #if PASSAGE_BAKE145

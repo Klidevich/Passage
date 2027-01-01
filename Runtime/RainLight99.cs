@@ -148,7 +148,9 @@ public sealed class RainLight99:MonoBehaviour {
   // Only the isolated review observer sets a nonzero probe.
   sun.shadows=Probe==6?LightShadows.Hard:Probe==7?LightShadows.None:LightShadows.Soft;
   sun.shadowResolution=LightShadowResolution.VeryHigh;
-  sun.shadowBias=.02f;sun.shadowNormalBias=0;sun.shadowNearPlane=.2f;
+  // Keep the solar projection fixed. A small depth offset limits self
+  // shadowing on flat paving without moving wall silhouettes sideways.
+  sun.shadowBias=.095f;sun.shadowNormalBias=0;sun.shadowNearPlane=.2f;
   sun.shadowStrength=.97f;
   sun.intensity=Probe==2?0f:Probe==1?.226f:1.2f;
   Bounce129.Daylight(sun.isActiveAndEnabled?sun.intensity:0f);

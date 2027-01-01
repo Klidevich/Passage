@@ -176,8 +176,15 @@ internal static partial class LocalLibrary {
   public void Attach(PassageRoot root,string path,string linkFile){
    byId=root.GetComponentsInChildren<MeshRenderer>().Where(m=>m.GetComponent<MeshFilter>() && m.GetComponent<MeshFilter>().sharedMesh).GroupBy(m=>m.GetComponent<MeshFilter>().sharedMesh.name.Split('|')[0]).ToDictionary(g=>g.Key,g=>g.ToArray());
    var rows=File.ReadAllLines(linkFile).Where(l=>l.Length>0).Select(l=>l.Split('\t')).ToArray();
-   rows=rows.Where(r=>!IsLoot104(r[2]))
-    .Concat(anchors63.Where(r=>r[0]!="bundle")).Concat(YardRows(root)).ToArray();
+   // The service-yard table includes the live views for loot containers as
+   // well as loose decoration. Do not apply the old container blacklist to it.
+   anchors63=anchors63.Where(PropsFit160.Keep).ToArray();
+   rows=rows.Where(r=>!IsLoot104(r[2])&&PropsFit160.Keep(r))
+    .Concat(anchors63.Where(r=>r[0]!="bundle"))
+    .Concat(YardRows(root).Where(r=>{
+     if(PropsFit160.Keep(r))return true;
+     yardCount--;return false;
+    })).Concat(PropsFit160.Sources()).ToArray();
    // Resolve only the marker children for removable containers in this map.
    var views = new Dictionary<string,Transform>(StringComparer.Ordinal);
    var markers = GameObject.Find("Passazh_SearchBindings");

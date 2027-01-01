@@ -37,6 +37,10 @@ internal sealed class Ground126 : MonoBehaviour {
   foreach(var r in root.GetComponentsInChildren<MeshRenderer>()){
    if(!r.enabled||r.forceRenderingOff||!r.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh||!r.sharedMaterial)continue;
    string key=f.sharedMesh.name;
+   var film=r.sharedMaterial;
+   if(film.shader && film.shader.name=="Passage/Residue27" && film.HasProperty("_FilmSrc") &&
+      film.GetFloat("_Gloss")>.5f && film.GetFloat("_FilmSrc")!=(float)UnityEngine.Rendering.BlendMode.DstColor)
+    film.SetFloat("_FilmSrc",(float)UnityEngine.Rendering.BlendMode.DstColor);
    bool street=key.Contains("|s:");
    bool upperDeck=key.Contains("|2:")||key.Contains("|r:");
    if((upperDeck&&(key.EndsWith("|flood")||key.EndsWith("|stain")))||

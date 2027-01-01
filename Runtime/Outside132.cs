@@ -207,10 +207,6 @@ internal static partial class LocalLibrary {
    Grit(17061,30.11f,.005f,-24.86f,.29f,.41f,247,.76f,-16);
    Grit(17062,30.72f,.005f,-26.18f,.31f,.53f,362,.82f,21);
    Grit(17063,36.22f,.005f,-7.12f,.29f,.41f,198,.67f,57);
-   // L7. Keep each brush several centimetres inside its own tread.
-   Grit(17051,-49.36f,.005f,51.25f,.76f,.53f,945,.85f);
-   Grit(17052,-49.27f,-.158f,51.797f,.53f,.21f,309,.71f);
-   Grit(17053,-49.42f,-.3205f,52.13f,.46f,.19f,121,.58f);
    // The narrow end starts below the low bevel of kerb 10. Run out
    // onto the apron, away from the riser. Keep the remnant on slab 10
    // under the bench in Transit_003, clear of the baggage to the west.

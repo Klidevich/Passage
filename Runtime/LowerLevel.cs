@@ -166,15 +166,7 @@ internal static partial class LocalLibrary {
    var amber=Luminous("Amber lens",new Color(1,.51f,.212f),.52f);
    var red=Luminous("Ruby lens",new Color(1,.099f,.028f),.39f);
    var white=Luminous("Cold lens",new Color(.77f,.85f,.71f),.41f);
-   var fire=Luminous("Пламя",new Color(1,.63f,.19f),1.71f);
    int lamps=0,fitted=0,sticks=0;
-   MeshRenderer Part(Transform holder,PrimitiveType shape,Material m,P3 xyz,P3 sz){
-    var go=Temp(GameObject.CreatePrimitive(shape));go.name=m.name;
-    var col=go.GetComponent<Collider>();col.enabled=false;UnityEngine.Object.Destroy(col);
-    go.transform.SetParent(holder,false);go.transform.localPosition=xyz;go.transform.localScale=sz;
-    var mr=go.GetComponent<MeshRenderer>();mr.sharedMaterial=m;mr.shadowCastingMode=ShadowCastingMode.Off;
-    return mr;
-   }
    Light Beam(string id,P3 at,P3 dir,Color tint,float power,float radius,float angle){
     var l=Node("Passage120 "+id,service).AddComponent<Light>();
     l.transform.localPosition=at;l.color=tint;l.intensity=power;l.range=radius;
@@ -264,14 +256,11 @@ internal static partial class LocalLibrary {
    // Each end of the service bypass has a light visible through the opening.
    Cage(-8.1f,33.57f,2,24,-.16f,.61f);
    Cage(29.35f,16.33f,1,-153,-.16f,.63f);
-   // The placed wax references have irregular heights. Small emissive tips share
-   // local pools of light instead of adding a shadow map for each wick.
+   // Use the original wax props and their local light pools.
+   // Opaque spheres at wick height looked like beads in the dark.
    int wick=0;
-   foreach(var row in anchors63){
-    if(row.Length<12||!row[3].StartsWith("Rite_Lit_",StringComparison.Ordinal))continue;
-    var point=new P3(Num(row[5]),Num(row[6])+Num(row[11])+.013f,Num(row[7]));
-    Part(service,PrimitiveType.Sphere,fire,point,new P3(.011f,.027f,.011f));wick++;
-   }
+   foreach(var row in anchors63)
+    if(row.Length>=12&&row[3].StartsWith("Rite_Lit_",StringComparison.Ordinal))wick++;
    var mint=new Color(.097f,.974f,.55f);
    var electric=new Color(.16f,.61f,1f);
    var orange=new Color(1f,.409f,.081f);

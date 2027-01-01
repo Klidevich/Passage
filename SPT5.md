@@ -1,4 +1,4 @@
-# Passage 0.8.4 on SPT 5.0.1
+# Passage 0.8.5 on SPT 5.0.1
 
 This branch builds the client and the loot server mod for the Windows x64, IL2CPP version of SPT. The map uses the original internal ID `passazh` and the existing mod GUID `com.klidedemana.passage`. Keep your 4.x installation separate.
 
@@ -19,7 +19,7 @@ python -m venv .build/venv
 
 Substitute your paths in the commands below. Build the Unity 6 bundles first. Then `build501.py` generates the scene readers in `.build/readers`, compiles both .NET projects, stages the map in `.build/spt501` and checks each payload file after packing. Use `--stage-only` for local tests. Use `--reuse-readers` only after a full build with unchanged reader inputs.
 
-The output is `dist/Passage-0.8.4-SPT-5.0.1.zip` and a matching `.sha256` file. Follow [Installation](README.md#installation) to deploy. The build leaves the game folder untouched.
+The output is `dist/Passage-0.8.5-SPT-5.0.1.zip` and a matching `.sha256` file. Follow [Installation](README.md#installation) to deploy. The build leaves the game folder untouched.
 
 ## Build the Unity 6 scene from source
 
@@ -45,6 +45,10 @@ The runtime registers local volumetric lights with the active camera's RenderSta
 
 ## What changes during the build
 
+The client embeds the street and rooftop visibility data from `Data/street.bin` and `Data/roof155.bin`. See [StreetBake](tools/StreetBake/README.md) and [RoofBake](tools/RoofBake/README.md) for regeneration instructions.
+
+The packager applies three navigation tiles from `Data/yard160.bin` for stairwell S7 and the bus stop. It checks each original tile before replacement. If the navigation geometry changes, rebuild the affected tiles before packaging. The window check also requires both mesh variants for ОК049, ОК053 and ОК121. The scene keeps its original broken panes and collider bindings.
+
 Passage uses the Factory Day render profile and real-time shadows on SPT 5.0.1. Staging disconnects the old lighting asset in a disposable copy before Unity imports it. The original Unity 2022 source stays intact. The SDK keeps the spatial audio bake and the map's visibility data. The game supplies the sun.
 
 The packager requires `--unity6-bundles` and reads the serialized scene. It rejects a missing Factory Day marker, duplicate sun, mixed or baked lamps, lightmaps, shadow masks and legacy probe data. A successful export still needs an in-game check at the basement stairs and through the windows.
@@ -52,5 +56,7 @@ The packager requires `--unity6-bundles` and reads the serialized scene. It reje
 At runtime the mod resolves the original assets from the player's installed game. `Data/sources501.tsv` binds the previous map references to the new levels, object IDs and names. The placement corrections in `PassagePose501.cs` account for differences in donor orientation. For another game build, revalidate these bindings, shaders and interop signatures before distributing any changes.
 
 ## Smoke test
+
+Check the warehouse steps, the two S7 landings and the bus stop. Look through the broken windows at the tailor's shop, the photo studio and the upstairs office lobby. Walk from the yard to the roof, watching the edge of the shadow as you cross each threshold.
 
 Use a disposable solo profile. Choose Passage at 15:28, deploy, check the selected search locations, inspect a door from both sides, and return to the menu. Check the game output, BepInEx log and server log for exceptions, missing scripts, patrol linkage, audio initialization and loot reconciliation. Run a second raid before testing unrelated maps. The number of active containers and loose items varies by raid.

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework><LangVersion>latest</LangVersion>
-    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.4</Version>
+    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.5</Version>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <GameRoot Condition="'$(GameRoot)'==''">$(SPT_ROOT)</GameRoot>
@@ -37,4 +37,6 @@
   <ItemGroup><EmbeddedResource Include="../Data/cells131.bin" LogicalName="Passage.Cells131"/></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../Data/solar145.bin" LogicalName="Passage.Solar145"/></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../Data/sources501.tsv" LogicalName="Passage.Sources501"/></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../Data/street.bin" LogicalName="Passage.Street"/></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../Data/roof155.bin" LogicalName="Passage.Roof155"/></ItemGroup>
 </Project>

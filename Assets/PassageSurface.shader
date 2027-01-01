@@ -77,6 +77,49 @@ Shader "Passage/Faceted"
   float band126(float2 p,float span,float hz){
    return lerp(noiseP(p*hz),.5,smoothstep(.32,1.14,span*hz));
   }
+  // Use metres along the wall and metres above ground. A height offset
+  // added to XZ collapses to a diagonal line on some of the curved bays.
+  float2 wallMetres159(float3 w,float3 normal,out bool curved){
+   curved=false;
+   float2 d=w.xz-float2(-15.,5.);
+   float r=length(d);
+   if(d.y<0 && (abs(r-42.)<.6 || abs(r-27.)<.6) &&
+      abs(dot(normal.xz,d))>.96*r*length(normal.xz)){
+    curved=true;
+    return float2((r>35.?42.:27.)*atan2(d.x,-d.y),w.y);
+   }
+   float u=w.x-w.z;
+   if(abs(normal.x*normal.z)>.35*dot(normal.xz,normal.xz))
+    u=(normal.x*normal.z<0?w.x+w.z:u)*.70710678;
+   return float2(u,w.y);
+  }
+  // Old strikes on rendered masonry. Fixed seed per site. The radius is
+  // measured from the impact, never from a texture level or camera.
+  void strike159(float2 m,float2 cell,float amount,float span,inout SurfaceOutputStandard o){
+   UNITY_BRANCH if(amount>.001 && dot(m,m)<.0064 && span<.095){
+    float2 s=cell*13.7+float2(7.23,29.8);
+    float size=.79+.46*noiseP(s);
+    float2 v=m/size;
+    float a=max(.00065,.48*span/size);
+    float2 dir=v*rsqrt(max(1.e-9,dot(v,v)));
+    float chips=noiseP(s+dir*3.27+v*74.);
+    float grit=noiseP(s.yx+v*186.);
+    float d=length(v);
+    float lip=.031+.023*(chips-.5)+.011*(grit-.5);
+    float broken=1.-smoothstep(lip-a,lip+a,d);
+    float bore=.010+.005*(grit-.5)+.004*(chips-.5);
+    float core=1.-smoothstep(bore-a,bore+a,d);
+    float weight=smoothstep(.035,.65,amount)*(1.-smoothstep(.021,.095,span));
+    float slope=dot(dir,float2(.38,.93));
+    float bevel=smoothstep(.003,.012,d)*(1.-smoothstep(.013,.029,d));
+    half3 rock=lerp(o.Albedo,half3(.33,.282,.214),.63);
+    rock*=.62+.48*grit+.18*chips+.43*slope*bevel;
+    half3 pit=lerp(rock,half3(.017,.012,.008)*(.53+.54*grit),core);
+    o.Albedo=lerp(o.Albedo,pit,broken*weight);
+    o.Normal=normalize(o.Normal-half3(dir,0)*(.36*bevel*weight*broken*(1.-smoothstep(.004,.016,span))));
+    o.Smoothness=lerp(o.Smoothness,.066,weight*broken);
+   }
+  }
   // Local coordinates match the three shaded sitting areas in PassazhCourt.
   // Gradually lose grass colour towards seats and footsteps on the SAME surface.
   float gardenTread(float2 rel,float2 axis,float4 bay,float shoulder){
@@ -223,7 +266,25 @@ Shader "Passage/Faceted"
       _Role28>2.5 && _Role28<3.5) ceiling92=-5.;
    half localRain92=_PassazhRain*lerp(1.,step(ceiling92,i.worldPos.y+.12),saturate(_PassazhResponse92.x));
 
-   float2 uv=i.uv_MainTex;
+   float3 plane126=cross(ddy(i.worldPos),ddx(i.worldPos));
+   float span126=max(length(ddx(i.worldPos.xz)),length(ddy(i.worldPos.xz)));
+   float filter126=max(length(ddx(i.worldPos)),length(ddy(i.worldPos)));
+   float wallFacing108=abs(plane126.y)*rsqrt(max(dot(plane126,plane126),1.e-20));
+   bool wall159=_Role28>2.5 && _Role28<3.5 && wallFacing108<.43;
+   bool shell159=wall159 && _Role28>3.2 && _Role28<3.3;
+   float2 metres159=float2(i.worldPos.x-i.worldPos.z,i.worldPos.y);
+   bool curved=false;
+   UNITY_BRANCH if(wall159)metres159=wallMetres159(i.worldPos,plane126,curved);
+   // Keep the continuous 161 finish on the radial gallery. On flat walls
+   // the worn areas reveal the authored plaster, including its local tint.
+   bool solidArc=shell159 && curved;
+   bool flatShell=shell159 && !curved;
+   o.Metallic=_Metal*.6;
+   o.Normal=half3(0,0,i.facing>0?1:-1);
+   o.Albedo=0;
+   o.Smoothness=.092;
+   UNITY_BRANCH if(!solidArc || i.worldPos.y<.414){
+   float2 uv=wall159 && !flatShell?metres159*.25:i.uv_MainTex;
    // Each physical brick has one clay face. The atlas also contains
    // mortar lines which must not repeat inside a single brick.
    float2 sample119=uv;
@@ -253,16 +314,13 @@ Shader "Passage/Faceted"
    // Recover a small part of the detail lost at scaled render resolution.
    // Albedo only. Do not bias coverage, specular or normal maps.
    half enabled110=saturate(_PassazhResponse92.x);
-   float span126=max(length(ddx(i.worldPos.xz)),length(ddy(i.worldPos.xz)));
    // Filter wall grain in three dimensions. At grazing angles even a
    // horizontal motion can put several centimetres inside one pixel.
-   float filter126=max(length(ddx(i.worldPos)),length(ddy(i.worldPos)));
    enabled110*=1.-smoothstep(.004,.032,filter126);
    // Avoid pumping the wall's local contrast as the texel footprint changes.
    // Keep the existing horizontal surface response and close brick detail.
-   float3 plane126=cross(ddy(i.worldPos),ddx(i.worldPos));
-   float wall126=1.-saturate(abs(plane126.y)*rsqrt(max(dot(plane126,plane126),1.e-20)));
-   enabled110*=1.-wall126*lerp(.28,.92,smoothstep(.002,.016,filter126));
+   float wall126=1.-saturate(wallFacing108);
+   enabled110*=wall159?0.:1.-wall126*lerp(.28,.92,smoothstep(.002,.016,filter126));
    // Back off texture sharpening only on unresolved metalwork.
    if(_Role28>3.5)enabled110*=1.-.84*smoothstep(.011,.046,length(fwidth(i.worldPos)));
    // The isolated atlas cores are just 6 and 28 texels high. Do not
@@ -271,14 +329,15 @@ Shader "Passage/Faceted"
    half3 sharp110=tex2Dbias(_MainTex,float4(sample119,0.,(atlas122?-.38:-.24)*enabled110)).rgb;
    half3 local110=tex2Dbias(_MainTex,float4(sample119,0.,atlas122?.80:1.65)).rgb;
    o.Albedo=Detail110(sharp110,local110,enabled110)*i.color.rgb;
-   o.Metallic=_Metal*.6;
    half g=tex2D(_Rough,sample119).g;
    o.Smoothness=clamp(1-g,.08,.56);
    UNITY_BRANCH if (_Patina>.2) {
     float2 w=i.worldPos.xz + i.worldPos.y*float2(.496,.726);
+    if(wall159 && curved)w=metres159;
     w=mul(float2x2(.8,.6,-.6,.8),w);
     float broad=noiseP(w*.758);
-    float n=.52*broad+.27*band126(w,filter126,3.23)+.14*band126(w,filter126,9.41)+.07*band126(w,filter126,36.33);
+    // Patina also drives wetness. Projected texel size must never move its edge.
+    float n=.52*broad+.27*noiseP(w*3.23)+.14*noiseP(w*9.41)+.035;
     half wear=smoothstep(.43,.74,n);
     half water=smoothstep(.637,.725,n)*step(.96,_Patina);
     o.Albedo*=lerp(half3(1,1,1),half3(.674,.645,.59),wear*_Patina);
@@ -305,7 +364,9 @@ Shader "Passage/Faceted"
     float2 front=site.xz;
     float2 p=float2(site.x+.71*site.y,site.z);
     float span127=max(length(ddx(p)),length(ddy(p)));
-    float grain=.53*band126(p,span127,3.1)+.27*band126(p,span127,9.35)+.14*band126(p,span127,26.2)+.06*band126(p,span127,80.);
+    // This field controls both the missing render and the damaged rim.
+    // Its high bands must not disappear as the camera travels.
+    float grain=.53*noiseP(p*3.1)+.27*noiseP(p*9.35)+.10;
     float scar=min(length((front-float2(49.48,5.75))/float2(1.43,2.4)),
                    length((front-float2(65.05,6.42))/float2(.85,1.13)));
     scar=min(scar,length((front-float2(69.7,1.31))/float2(1.31,.88)));
@@ -341,10 +402,9 @@ Shader "Passage/Faceted"
         rim127*half2(.45*(grain-.5),.29*sign(.69-chipped))),0));
     float2 cell=floor(p*1.65);
     float2 pin=frac(p*1.65)-.16-.68*float2(noiseP(cell+5.1),noiseP(cell.yx+19.2));
-    float hole=length(pin)*4.+.55*grain;
     float cluster=smoothstep(.68,.81,noiseP(cell*1.11))*(1-smoothstep(1.39,4.7,d));
     o.Albedo*=1.-.277*(1.-smoothstep(.72,1.93,chipped));
-    o.Albedo*=1.-.92*cluster*(1-smoothstep(.42,.85,hole));
+    strike159(pin/1.65,cell,cluster,filter126,o);
     o.Smoothness=lerp(o.Smoothness,.094,outline);
    }
    half exposed=smoothstep(-.86,.12,i.worldPos.y)*max(smoothstep(42.,43.,length(i.worldPos.xz-float2(-15.,5.)))*step(i.worldPos.z,4.),smoothstep(8.15,9.1,i.worldPos.y));
@@ -365,8 +425,14 @@ Shader "Passage/Faceted"
     float3 q=i.worldPos;
     float2 g=q.xz+q.y*float2(.416,.85);
     float2 plane=float2(.78*q.x+.57*q.z,q.y);
-    float2 gravel=(g+.07*plane)*.682+float2(noiseP(g*1.63),noiseP(g*1.74))*.06;
+    if(wall159 && curved){g=metres159;plane=g;}
+    float2 gravel=(g+.07*plane)*.682;
+    if(!wall159&&_Slab126<.5&&_Role28<3.5)gravel+=float2(noiseP(g*1.63),noiseP(g*1.74))*.06;
     if(_Slab126>.5)gravel=(g+.07*plane)*.682;
+    // Sample the fine relief in wall metres even on returns. The low
+    // frequency damp and flake fields above use their original coordinates.
+    if(wall159)gravel=metres159*.682;
+    if(_Role28>=3.5&&wallFacing108<.43)gravel=float2(q.x-q.z,q.y)*.71;
     // Project the unwarped stock detail in facade metres. The old oblique
     // XZ projection coupled height to clay grain, including on vertical cuts.
     if(masonry121)gravel=float2(q.x+.34*q.z,q.y)*.37;
@@ -400,10 +466,11 @@ Shader "Passage/Faceted"
     }else if(_Role28>1.5&&_Role28<3.5){
      float floorLevel=q.y<-.01?-2.6:(q.y<4.2?0.:4.2);
      float e=q.y-floorLevel;
-     float s=noiseP(plane*float2(7.21,.92))*.35+noiseP(plane*float2(21.3,1.43))*.3+.35*k;
+     float baseGrain=wall159 && curved?noiseP(plane*5.61):k;
+     float s=noiseP(plane*float2(7.21,.92))*.35+noiseP(plane*float2(21.3,1.43))*.3+.35*baseGrain;
      float damp=(1.-smoothstep(.03,.2+.71*s,e))*smoothstep(-.05,.006,e);
      float streak=smoothstep(.44,.77,s)*smoothstep(.07,.97,noiseP(plane*.84));
-     float mottling=smoothstep(.417,.795,noiseP(g*1.234)*.58+k*.42);
+     float mottling=smoothstep(.417,.795,noiseP(g*1.234)*.58+baseGrain*.42);
      // Mineral rings collect along leaking slab joints. Stable world-space marks, softened at distance.
      if(_Role28<2.5){
        float2 top63=i.worldPos.xz+float2(7.46,14.33)*floor(i.worldPos.y*.26);
@@ -512,15 +579,9 @@ Shader "Passage/Faceted"
     float2 cell73=pp*float2(2.45,2.52);
     float2 id73=floor(cell73);
     float2 d73=frac(cell73)-.17-float2(noiseP(id73+2),noiseP(id73+58))*.66;
-    // The chip radius is fixed as well. Only its fine relief loses
-    // contrast when the camera can no longer resolve the grain.
-    float radial=length(d73)+.048*grain47;
     float cluster73=smoothstep(.48,.71,noiseP(pp*.212)+noiseP(id73*1.1)*.159)*smoothstep(.48,.73,noiseP(id73));
-    // The local radius wraps abruptly at a cell edge. Its derivative was
-    // toggling the entire worn patch on camera motion. Filter by metres.
-    float alias73=1.-smoothstep(.10,.30,filter126*2.52);
-    float lip73=(1.-smoothstep(.024,.084,abs(radial-.138)))*cluster73*alias73;
-    o.Albedo*=1.+lip73*(.28+.17*fine47)-.877*cluster73*alias73*(1.-smoothstep(.041,.131,radial));
+    // Retain authored centres across all annexes, including plinths.
+    strike159(d73/float2(2.45,2.52),id73,cluster73,filter126,o);
   }
   UNITY_BRANCH if(_Finish47>3.5 && _Finish47<4.5){
     float2 q=float2(i.worldPos.x+i.worldPos.z*.971,i.worldPos.y);
@@ -545,12 +606,9 @@ Shader "Passage/Faceted"
   float3 at48=i.worldPos;
   UNITY_BRANCH if(abs(at48.y)<.009 && at48.x>-5. && at48.x<40. && at48.z>18. && at48.z<38.){
     float2 p=at48.xz;
-    float2 arc=p-float2(6.39,24.78);
     float broken=.39*noiseP(p*1.04)+.31*noiseP(p*3.47)+.18*noiseP(p*14.23)+.12*noiseP(p*43.2);
-    float r=length(arc)+.118*(broken-.5);
-    float travel=smoothstep(-6.,-1.,arc.x)*smoothstep(-2.,3.8,arc.y);
-    float second=smoothstep(-2.,.5,arc.x)*smoothstep(-5.4,1.3,arc.y);
-    float d=min(abs(abs(r-8.78)-.85)+1.-travel,abs(abs(r-7.9+arc.x*.057)-.847)+1.-second);
+    float d=abs(abs(p.x-16.13+.14*(p.y-25.)+.06*(broken-.5))-.85);
+    d+=1.-smoothstep(20.,27.,p.y);
     float rim=(1.-smoothstep(.03,.63,d))*smoothstep(.16,.67,broken);
     float tread=(1.-smoothstep(.078,.202,d))*smoothstep(.215,.51,broken);
     float grime=smoothstep(.33,.773,broken+.081*rim)*(.84+.16*noiseP(p*4.3));
@@ -569,7 +627,7 @@ Shader "Passage/Faceted"
     float damp=smoothstep(.343,.69,grit);
     float dirt=(.29+damp*.46+.25*grit)*(north48+rock48*.49);
     o.Albedo*=lerp(half3(1,1,1),half3(.185,.222,.261),dirt);
-    o.Albedo*=1.-north48*(.17+.27*damp);
+    o.Albedo*=1.-north48*(.065+.11*damp);
     o.Smoothness=lerp(o.Smoothness,.51,dirt*.88);
   }
   // Water infiltration from the roof follows the soffit above the stage and the karaoke windows.
@@ -633,11 +691,9 @@ Shader "Passage/Faceted"
    UNITY_BRANCH if(w78.y>-.025 && w78.y<.021 && (w78.z>18.||w78.z< -36.||length(w78.xz-float2(16.6,-12.91))<5.9)){
      float2 p=w78.xz;
      float grit=.43*band126(p,span126,.89)+.34*band126(p,span126,6.4)+.23*band126(p,span126,28.7);
-     float2 arc=p-float2(5.89,21.5);
-     float trackD=abs(abs(length(arc)-9.21)-.881);
-     float bend=abs(abs(length((p-float2(-22.04,-54.12))*float2(1.,.98))-10.95)-.762);
+     // No concentric wheel-ring decal in front of the loading platform.
      float straight=abs(abs(p.y+12.88+.113*(p.x-15))-.791);
-     float path=min(bend,min(trackD,straight))+.16*(grit-.5);
+     float path=straight+.16*(grit-.5);
      float muddy=1.-smoothstep(.053,.44,path);
      float lug=1.-smoothstep(.052,.126,path);
      float garage=saturate(6.-length(p-float2(16.6,-12.91)));
@@ -647,11 +703,8 @@ Shader "Passage/Faceted"
      float damp=smoothstep(.28,.65,grit);
      float trail=saturate((.27+.54*grit)*muddy+.41*lug*damp);
      o.Albedo*=1.-zone*(.047+.126*damp+.241*trail+.162*garage);
-     float k84=length(p-float2(7.91,22.26));
-     float tread84=abs(abs(k84-9.14)-.991);
-     float arc84=(1.-smoothstep(.071,.23,tread84+.152*(grit-.5)))*apron;
      float dual84=abs(abs(p.x+24.93+.422*(p.y+45.)+.011*(p.y+45.)*(p.y+45.))-.71);
-     arc84=max(arc84,(1.-smoothstep(.067,.181,dual84+.165*(grit-.55)))*yard);
+     float arc84=(1.-smoothstep(.067,.181,dual84+.165*(grit-.55)))*yard;
      float pooled=garage*(1.-smoothstep(.59,1.46,abs(p.y+12.91)+.83*(grit-.5)));
      o.Albedo=lerp(o.Albedo,half3(.114,.077,.055),arc84*(.55+.25*grit));
      o.Albedo*=1.-pooled*.32;
@@ -671,7 +724,7 @@ Shader "Passage/Faceted"
      float weight=saturate(court+dock+wing);
      if(weight>.01){
       float2 f=float2(w.x+.827*w.z,w.y);
-      float grain=.41*noiseP(f*1.3)+.26*noiseP(f*4.2)+.18*noiseP(f*12.23)+.15*noiseP(f*45.53);
+      float grain=.44*noiseP(f*1.3)+.29*noiseP(f*4.2)+.17*noiseP(f*10.23)+.05;
       float down=.75*noiseP(f*float2(6.11,.647))+.25*noiseP(f*float2(29,1.55));
       float toe=1.-smoothstep(.28,1.44,w.y+.73*(grain-.5));
       float salt=smoothstep(.562,.71,grain+.094*toe+.046*down);
@@ -682,7 +735,7 @@ Shader "Passage/Faceted"
       float run=smoothstep(.36,.86,down)*(1.-smoothstep(.17,1.9,abs(frac((w.y-.76)/4.2)*4.2-2.85)));
       o.Albedo*=1.-weight*(.22*toe+.146*run+.101*soot);
       // Old lime cure, fresh spalls, and water streaks under cap flashing.
-      float pock=noiseP(f*3.67)*.54+.26*noiseP(f*14.5)+.2*noiseP(f*37.1);
+      float pock=noiseP(f*3.67)*.59+.27*noiseP(f*10.5)+.07;
       float wash=smoothstep(.22,.62,pock);
       float melt=1.-smoothstep(.41,.84,pock+.22*down);
       float bare=smoothstep(.63,.732,pock+.065*down+.037*toe);
@@ -804,15 +857,16 @@ Shader "Passage/Faceted"
      o.Albedo*=.61+.28*f;
    }
    // Runoff collects below sill lips, around the bottom course and on vertical plaster.
-   float wallFacing108=abs(normalize(cross(ddx(site84),ddy(site84))+float3(0.,1e-12,0.)).y);
    UNITY_BRANCH if(!letter113 && site84.y>-.11 && site84.y<8.76 && wallFacing108<.43 && (_Finish47<2.5||_Finish47>3.5)){
     float2 patch92=float2(site84.x+.733*site84.z,site84.y);
+    if(wall159 && curved)patch92=metres159;
     float base92=site84.y>4.18?4.2:0.;
     float rise92=site84.y-base92;
     float rain92=.47*noiseP(patch92*float2(7.7,.67))+.33*noiseP(patch92*float2(23.4,1.3))+.2*noiseP(patch92*float2(161,16));
     float low92=1.-smoothstep(.07,.53,rise92+.52*(rain92-.5));
     float wall92=1.-smoothstep(.76,1.11,abs(site84.y-base92-.53));
-    float flakes92=noiseP(patch92*5.87)*.57+.32*noiseP(patch92*39.4)+.11*noiseP(patch92*159.);
+    float flakes92=noiseP(patch92*5.87)*.57+.32*noiseP(patch92*12.4)+.055;
+    if(wall159 && !curved)flakes92=.57*noiseP(patch92*5.87)+.32*band126(patch92,filter126,39.4)+.11*band126(patch92,filter126,159.);
     float face92=1.-smoothstep(.15,.43,wallFacing108);
     float chalk92=smoothstep(.57,.631,flakes92+.14*low92)*face92;
     if(_Finish47<2.5||_Finish47>3.5){
@@ -836,14 +890,15 @@ Shader "Passage/Faceted"
     half3 clay=half3(.48,.271,.162)*(.49+.55*dust+.46*grit);
     o.Albedo=lerp(o.Albedo,clay,.23);
     if(_Role28< -1.12){
-     // Keep a single continuous lime bed on the west arch, with a thin
-     // clay lip. Use the same footprint for the shoulder and the bed.
-     float2 lip124=saturate((.014-uv)/footprint+.5)-saturate(-uv/footprint+.5);
-     float2 edge124=saturate((.020-uv)/footprint+.5)-saturate((.014-uv)/footprint+.5);
+     // Narrow, weathered mortar on the west reveal. The aggregate on the
+     // clay continues into the joint instead of outlining every face in white.
+     float2 lip124=saturate((.006-uv)/footprint+.5)-saturate(-uv/footprint+.5);
+     float2 edge124=saturate((.009-uv)/footprint+.5)-saturate((.006-uv)/footprint+.5);
      float2 fade124=1.-smoothstep(.021,.055,footprint);
      lip124*=fade124;edge124*=fade124;
-     o.Albedo*=1.-.33*max(edge124.x,edge124.y);
-     o.Albedo=lerp(o.Albedo,half3(.91,.855,.745),max(lip124.x,lip124.y)*(.9+.1*grit));
+     o.Albedo*=1.-.085*max(edge124.x,edge124.y);
+     half3 mortar124=half3(.31,.245,.176)*(.65+.26*dust+.24*grit);
+     o.Albedo=lerp(o.Albedo,mortar124,max(lip124.x,lip124.y)*.65);
     }else o.Albedo=lerp(o.Albedo,half3(.755,.682,.572),joint);
     o.Smoothness=.093;
    }else UNITY_BRANCH if(plank121){
@@ -860,39 +915,69 @@ Shader "Passage/Faceted"
               (1.-smoothstep(.025,.065,width122))*((grain122-.5)*.37+(split121-.5)*.30);
     o.Smoothness=min(o.Smoothness,.175);
    }
-   // Lay one continuous bond around the long curved frontage and gallery.
-   // A diagonal world projection collapses the bond on the west return.
-   UNITY_BRANCH if(_Role28>3.2 && _Role28<3.3 && wallFacing108<.43){
-    float2 radial=site84.xz-float2(-15.,5.);
-    float radius=length(radial);
-    float u=site84.x-site84.z;
-    if(radial.y<.03 && (abs(radius-42.)<.08 || abs(radius-27.)<.08))
-     u=(radius>35.?42.:27.)*atan2(radial.x,-radial.y);
-    float2 face=float2(u,site84.y);
-    float scale=max(length(ddx(face)),length(ddy(face)));
-    float grain=.53*band126(face,scale,3.8)+.31*band126(face,scale,17.)+.16*band126(face,scale,92.);
+   }
+   UNITY_BRANCH if(shell159){
+    float2 face=metres159;
+    // Full footprint of a pixel along each wall axis, including rolled views.
+    float2 pixel=abs(ddx(face))+abs(ddy(face));
+    // Keep material coverage and course positions fixed in metres. Only
+    // filter contrast within the plaster and brick, never their boundary.
+    float grainShape=.53*noiseP(face*3.8)+.31*noiseP(face*8.5)+.08;
+    // Original whitewash on the straight elevations. Resolve the 17 and
+    // 92 cycles/m components only where the pixel footprint supports them.
+    float grain=curved?grainShape:.53*noiseP(face*3.8)+.31*band126(face,filter126,17.)+.16*band126(face,filter126,92.);
     float2 bed=face*float2(1./.26,1./.076);
-    bed+=.052*(grain-.5);
+    bed+=.052*(grainShape-.5);
     bed.x+=.5*floor(bed.y);
     float clay=noiseP(floor(bed)*8.71+3.33);
     float2 rim=frac(bed)-.5;
     float2 gap=(.5-abs(rim))*float2(.26,.076);
-    float jointWidth=.002+scale*.37;
-    float dist=min(gap.x,gap.y);
-    float joint=1.-smoothstep(.004-jointWidth,.004+jointWidth,dist);
-    float resolve=1.-smoothstep(.013,.052,scale);
-    float bloom=band126(face+2.74,scale,.65);
-    float rain=band126(face*float2(4.,.21),scale,1.);
-    float toe=1.-smoothstep(.5,1.8,site84.y+.4*grain);
+    // Integrate the two mortar strips separately. The mean is invariant
+    // as a joint becomes narrower than one pixel, including at a grazing view.
+    float2 width=max(pixel,.0014);
+    float2 halfWidth=.5*width;
+    float2 cycle=float2(.26,.076);
+    float2 lo=(gap-halfWidth+.004)/cycle,hi=(gap+halfWidth+.004)/cycle;
+    float2 mortar=(.008*(floor(hi)-floor(lo))+
+                   min(frac(hi)*cycle,.008)-min(frac(lo)*cycle,.008))/width;
+    float joint=saturate(mortar.x+mortar.y-mortar.x*mortar.y);
+    // Remove energy above the Nyquist limit gradually, with no change in
+    // average radiance at the boundary between resolved and distant masonry.
+    float cover161=max(pixel.y,pixel.x*.31);
+    float resolve=exp2(-750.*cover161*cover161);
+    float bloom=noiseP((face+2.74)*.65);
+    float rain=noiseP(face*float2(4.,.21));
+    float toe=1.-smoothstep(.5,1.8,face.y+.4*grainShape);
     float soot=(.83+.28*rain-.16*toe)*(.78+.36*grain);
-    half3 fire=lerp(half3(.184,.063,.029),half3(.469,.216,.096),.47+resolve*(clay-.47));
-    half3 bond=lerp(fire,half3(.333,.293,.236),lerp(.151,joint,resolve))*soot;
-    float whitewash=smoothstep(.651,.745,.67*bloom+.33*grain+.07*rain);
-    float weight=(1.-.77*whitewash)*smoothstep(.39,.414,site84.y);
-    o.Albedo=lerp(o.Albedo*lerp(.58,1.,step(.398,site84.y)),bond,weight);
-    half2 bevel=sign(rim)*(1.-smoothstep(.004,.012,gap))*resolve;
-    o.Normal=normalize(half3(o.Normal.xy*.69+weight*bevel*.38,o.Normal.z));
-    o.Smoothness=lerp(o.Smoothness,.092+.147*localRain92,weight);
+    half3 fire=lerp(half3(.184,.063,.029),half3(.469,.216,.096),.5+resolve*(clay-.5));
+    half3 bond=lerp(fire,half3(.333,.293,.236),joint)*soot;
+    // Fixed coverage. The large islands and broken edges are driven only by
+    // the site coordinates, including when a camera zooms or turns.
+    float coat=smoothstep(.39,.414,face.y);
+    float fissure=noiseP(face*17.64);
+    float field=.67*bloom+.33*grainShape+.07*rain+.044*(fissure-.5);
+    float edge161=min(.040,.38*fwidth(field));
+    float lime=.86*smoothstep(.681-edge161,.708+edge161,field);
+    float lip=(1.-smoothstep(.002,.013+edge161,abs(field-.686)))*.013/(.013+edge161);
+    half3 chalk=half3(.579,.493,.385)*(.77+.21*grainShape+.13*rain+.095*fissure);
+    half3 painted=lerp(bond,chalk,lime)*(1.-.145*lip);
+    if(!curved){
+     float whitewash=smoothstep(.651,.745,.67*bloom+.33*grain+.07*rain);
+     coat*=1.-.77*whitewash;
+     painted=bond;
+    }
+    o.Albedo=lerp(o.Albedo*lerp(.58,1.,step(.398,face.y)),painted,coat);
+    // Integrate opposing bevels as one signed slope. The subpixel
+    // contributions cancel across mortar instead of alternating every frame.
+    float2 sz161=max(pixel,.0008);
+    float2 offset161=rim*cycle-sign(rim)*.5*cycle;
+    float2 left161=saturate((.012-abs(offset161-.5*sz161))/.008);
+    float2 right161=saturate((.012-abs(offset161+.5*sz161))/.008);
+    half2 bevel=(right161-left161)*(.008/sz161)*resolve;
+    half2 relief=lerp(bevel*.26,half2(grainShape-.5,rain-.5)*.064,lime);
+    half2 slope=curved?lerp(o.Normal.xy,relief,coat):o.Normal.xy*.69+coat*bevel*.38;
+    o.Normal=normalize(half3(slope,i.facing>0?1:-1));
+    o.Smoothness=lerp(o.Smoothness,.092+.147*localRain92,coat);
    }
    o.Emission=0;
    o.Alpha=1;
@@ -982,7 +1067,7 @@ Shader "Passage/Faceted"
       // Discolour the actual floor. The old stage used transparent
       // water quads on top of a second, reflective wet mesh.
       float2 slab=i.worldPos.xz;
-      float warp=.58*band126(slab,span126,1.08)+.29*band126(slab,span126,4.7)+.13*band126(slab,span126,21.);
+      float warp=.58*noiseP(slab*1.08)+.29*noiseP(slab*4.7)+.13*noiseP(slab*21.);
       float patch127=length((slab-float2(-46.2,-17.8))/float2(3.9,1.65))+.89*(warp-.5);
       half stain=(1.-smoothstep(.58,1.13,patch127))*smoothstep(.22,.62,warp);
       o.Albedo*=1.-.21*stain;
@@ -990,7 +1075,7 @@ Shader "Passage/Faceted"
      }else if(_Slab126>1.5&&_Slab126<2.5){
       float2 slab=i.worldPos.xz;
       float2 d=(slab-float2(16.33,-12.97))/float2(2.94,.634);
-      float warp=.56*band126(slab,span126,1.12)+.28*band126(slab,span126,4.66)+.16*band126(slab,span126,19.);
+      float warp=.56*noiseP(slab*1.12)+.28*noiseP(slab*4.66)+.16*noiseP(slab*19.);
       float stain=length(d)+.82*(warp-.5);
       half core=1.-smoothstep(.69,.86,stain);
       half film=1.-smoothstep(.81,1.16,stain);

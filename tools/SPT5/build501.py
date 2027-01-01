@@ -1,14 +1,15 @@
-"""Build the Passage 0.8.4 SPT 5 port from the original release assets and local references."""
+"""Build the Passage 0.8.5 SPT 5 port from the original release assets and local references."""
 import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from trees import generate
 from lighting501 import verify_lighting
+from yard160 import package as package_yard
 
 ROOT=Path(__file__).resolve().parents[2]
 BASE_SHA="5e6bd6b5ad8ad70bdf0057b4f3ca260c0d72a552dce02ca28825a23f973a0750"
 RUNTIME='BepInEx/plugins/Passage/'
 SERVER='SPT_Runtime/user/mods/PassazhLoot/'
-NAME='Passage-0.8.4-SPT-5.0.1'
+NAME='Passage-0.8.5-SPT-5.0.1'
 def sha(path):
     with open(path,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def run(*cmd,cwd=ROOT):
@@ -67,7 +68,10 @@ def stage(archive,dest,bundles):
             f=dest/key
             if not f.resolve().is_relative_to(dest.resolve()): raise ValueError(key)
             f.parent.mkdir(parents=True,exist_ok=True)
-            if key in replacements:
+            if key == prefix+'passazh_scenes.bundle':
+                package_yard(replacements[key],f)
+                verify_lighting(f)
+            elif key in replacements:
                 shutil.copyfile(replacements[key],f)
             elif key==export:
                 f.write_text(json.dumps(fresh,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

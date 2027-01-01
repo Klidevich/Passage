@@ -25,10 +25,41 @@ internal sealed partial class Visibility97 {
      f.sharedMesh.subMeshCount!=1||r.sharedMaterials.Length!=1)return false;
   return true;
  }
+ // Retain every original renderer and its mask slot. Static batching
+ // only shares the vertex buffers of immutable, compatible neighbours.
+ static bool More156(in Item it){
+  var r=it.renderer;
+  if(!r||it.detail||r.isPartOfStaticBatch||!r.enabled||r.forceRenderingOff||
+     !r.sharedMaterial||!r.sharedMaterial.shader||r.HasPropertyBlock())return false;
+  bool residue=r.sharedMaterial.shader.name=="Passage/Residue27"&&
+      it.shadows==ShadowCastingMode.Off&&r.name.EndsWith("/soil",StringComparison.Ordinal);
+  if(!residue&&(!(it.crown||it.fixed145)||!r.transform.parent||r.transform.parent.name!="pose"))return false;
+  if(r.localToWorldMatrix.determinant<=0||r.GetComponentInParent<Light>()||
+     r.GetComponentInParent<WorldInteractiveObject>()||r.GetComponentInParent<Rigidbody>()||
+     !r.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh)return false;
+  var mesh=f.sharedMesh;
+  if(!mesh.isReadable||mesh.vertexCount<3||mesh.vertexCount>16000)return false;
+  var slots=r.sharedMaterials;
+  if(mesh.subMeshCount!=slots.Length||slots.Length==0)return false;
+  for(int i=0;i<slots.Length;i++){
+   var m=slots[i];
+   if(!m||!m.shader||mesh.GetTopology(i)!=MeshTopology.Triangles||mesh.GetIndexCount(i)==0)return false;
+   if(residue){
+    if(m.shader.name!="Passage/Residue27"||m.GetFloat("_Gloss")>.01f)return false;
+   }else if(m.shader.name!="Passage/Local09"||m.renderQueue>2450||m.GetFloat("_ParkSurface")!=0||
+      m.GetFloat("_Fleet78")!=0||(!it.crown&&!m.IsKeywordEnabled("PASSAGE_RIGID102")))return false;
+  }
+  return true;
+ }
  internal string BatchColour(GameObject root){
+  int multi=0,stains=0,trees=0,verts=0;
   var byMaterial=new Dictionary<Material,List<GameObject>>();
   foreach(ref readonly var item in items.AsSpan()){
-   if(item.group145==null&&(!item.crown||!TreeBatch(item.renderer)))continue;
+   if(item.group145==null&&(!item.crown||!TreeBatch(item.renderer))){
+    if(!More156(item))continue;
+    if(item.crown)trees++;else if(item.fixed145)multi++;else stains++;
+    verts+=item.renderer.GetComponent<MeshFilter>().sharedMesh.vertexCount;
+   }
    var r=item.renderer;
    if(!r||r.isPartOfStaticBatch||r.forceRenderingOff||!r.enabled)continue;
    var material=r.sharedMaterial;
@@ -52,7 +83,7 @@ internal sealed partial class Visibility97 {
   }finally{
    foreach(var g in groups145)if(g.mesh&&g.mesh.isReadable)g.mesh.UploadMeshData(true);
   }
-  return $"Passage static props batched={batched}/{objects.Count} materials={byMaterial.Count} prop depth batch={depthCount}/{depth.Count}"+depth145?.BatchDepth(root);
+  return $"Passage static props batched={batched}/{objects.Count} materials={byMaterial.Count} prop depth batch={depthCount}/{depth.Count}"+depth145?.BatchDepth(root)+$" extra156={multi}/{stains}/{trees} vertices={verts}";
  }
  void Join145(GameObject root){
   var bins=new Dictionary<(int x,int y,int z,int room),List<int>>();

@@ -53,6 +53,7 @@ internal static partial class LocalLibrary {
    block.SetTexture("_MainTex",tx);mr.SetPropertyBlock(block);
    counts[tx.name]=counts.TryGetValue(tx.name,out var n)?n+1:1;
   }
+  ServiceFinishes160(view,mats);
   DetailSources28(view,mats);
   Pool97(view,previous);
   if(Diagnostics){
@@ -75,6 +76,27 @@ internal static partial class LocalLibrary {
    File.WriteAllLines(auditDir+"/reused46.tsv",counts.Select(pair=>pair.Key+"\t"+pair.Value));
   }
   Debug.Log("P46_LOCAL sets="+mats.Length+" physical="+counts.Values.Sum()+" normal="+report.Count(l=>l.Split('\t')[3]!="-")+" spec="+report.Count(l=>l.Split('\t')[4]!="-"));
+ }
+ // Keep the original hardware, paint bands and rust on the dock steelwork.
+ // The flat returns elsewhere must not repeat the large flange on the atlas.
+ static void ServiceFinishes160(PassageRoot view,Material[] mats){
+  Material Tile(string id)=>mats.FirstOrDefault(x=>x&&x.name==id&&x.shader&&x.shader.name=="Passage/Local09"&&x.mainTexture);
+  var tile=Tile("Factory_painted_metal_VP_Grey")??Tile("City_Metal_Rust_Gray");
+  if(!tile){PassageClimate.Log.LogWarning("P160 no continuous metal source");return;}
+  int rebuilt=0;
+  foreach(var m in mats){
+   if(!m||!m.name.StartsWith("Plant ",System.StringComparison.Ordinal)||
+      m.name.StartsWith("Plant dock_",System.StringComparison.Ordinal)||!m.mainTexture||
+      m.mainTexture.name!="Factory_paint_metal_pipe_01_Rust"||m.shader!=tile.shader)continue;
+   foreach(var tex in new[]{"_MainTex","_SurfaceN","_SurfaceS"})
+    if(m.HasProperty(tex)&&tile.HasProperty(tex))m.SetTexture(tex,tile.GetTexture(tex));
+   m.SetFloat("_Body",0f);
+   m.SetFloat("_Veil",0f);
+   foreach(var slot in new[]{"_Depth27","_Channel27","_Mix"})
+    if(m.HasProperty(slot)&&tile.HasProperty(slot))m.SetFloat(slot,tile.GetFloat(slot));
+   rebuilt++;
+  }
+  PassageClimate.Log.LogInfo("P160 yard finishes="+rebuilt+" tile="+tile.mainTexture.name);
  }
  static void DetailSources28(PassageRoot view,Material[] mats){
   Material Find(string name)=>mats.FirstOrDefault(m=>m&&m.name==name&&m.HasProperty("_MainTex")&&m.mainTexture);
