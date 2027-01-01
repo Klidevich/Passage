@@ -78,6 +78,14 @@ internal sealed class DoorFinish161 {
 
  // Stable by opening, including the paired leaves whose hinges are under
  // separate roots. Keep some original off-white and mustard service doors.
+ internal static bool DarkTimber(int id){
+  var finish=Schedule(id);
+  return finish==walnut||finish==chestnut;
+ }
+ internal static bool PaintedEntry(int id){
+  var finish=Schedule(id);
+  return finish==entryBlue||finish==entryGreen;
+ }
  static Finish Schedule(int id)=>id switch {
   // Basement workshops, auxiliary buildings and post office
   3 or 9 or 15 or 20 or 24 or 30 or 37 or 75 or 178 or 184 or 190 => navy,

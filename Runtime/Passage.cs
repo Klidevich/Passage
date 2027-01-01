@@ -65,7 +65,7 @@ internal static partial class LocalLibrary {
   CloseStockArchives();
  }
 }
-[BepInPlugin("com.klidedemana.passage","Passage Runtime","0.8.5")]
+[BepInPlugin("com.klidedemana.passage","Passage Runtime","0.8.6")]
 public sealed class PassagePlugin : BasePlugin {
  BepInEx.Logging.ManualLogSource Logger => Log;
  readonly HarmonyLib.Harmony climate=new HarmonyLib.Harmony("local.passage.runtime.climate92");
@@ -165,7 +165,7 @@ public sealed class PassagePlugin : BasePlugin {
    visibility97=new Visibility97(root,shadow101?.Sources102(),shadow101,district93);
    district93.Sight=visibility97;
    Logger.LogInfo("Passage108 simple="+(solid102?.Count(m=>m.IsKeywordEnabled("PASSAGE_SIMPLE108"))??0)+" rooms146="+shadow101?.RoomBins146+" "+visibility97.Summary+" "+shadow101?.SunStats);
-   Plugin.Attach<PassageSound99>(root).Setup();
+   Logger.LogInfo(Plugin.Attach<PassageSound99>(root).Setup());
    rainLight99.Setup();
    Logger.LogInfo("Passage109 "+Render97.Opaque?.Summary);
    PassagePane99.Register(root);

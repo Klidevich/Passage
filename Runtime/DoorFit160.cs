@@ -25,6 +25,11 @@ internal static partial class DoorFit160 {
   new Bay(192,22,48.5f,51,.7f,.15f),new Bay(197,24,-13,55,.65f,.05f)
  };
 
+ internal static bool IsGate(int id){
+  foreach(var bay in bays)if(bay.id==id)return bay.gate;
+  return false;
+ }
+
  static int Number(string name,int start){
   int value=0;
   while(start<name.Length&&name[start]>='0'&&name[start]<='9'){

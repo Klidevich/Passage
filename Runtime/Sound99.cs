@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using System.Collections.Generic;
 
-// Supplements the SDK's Day/Night, Wind and Rain beds. Never changes the
+// Local points supplement EFT's day/night, wind and rain. Never changes the
 // listener, global mixer or other maps. All sources die with this scene.
 public sealed class PassageSound99 : MonoBehaviour {
     public PassageSound99(IntPtr pointer) : base(pointer) { }
@@ -10,50 +10,17 @@ public sealed class PassageSound99 : MonoBehaviour {
   public AudioSource src;
   public AudioLowPassFilter filter;
   public float cutoff=20000;
-  public float gain, target, retry;
+  public float gain, target, retry, offset;
   public int family;
   public Audio.SpatialSystem.ISpatialAudioRoom room;
  }
  readonly List<Point99> points=new List<Point99>();
- readonly List<AudioClip> made=new List<AudioClip>();
+ readonly PassageAudio bank=new PassageAudio();
  readonly System.Random random=new System.Random(234177);
  AudioSource[] glass;
  int channel;
  float next;
- double Noise()=>random.NextDouble()*2-1;
- AudioClip Make(string name,int family,float seconds){
-  const int hz=24000;
-  var samples=new float[(int)(hz*seconds)];
-  double low=0,slow=0,last=0;
-  if(family==1||family==2){
-   for(int i=0;i<samples.Length;i++){
-    double t=(double)i/hz;
-    double x=Noise();
-    low=low*.932+x*.068;slow=slow*.991+low*.009;
-    double wave=(.65+.21*Math.Sin(2*Math.PI*t/seconds)+.14*Math.Sin(4*Math.PI*t/seconds));
-    samples[i]=(float)((family==1?(low-slow)*1.46:(x-last)*.047+low*.19)*wave);
-    last=x;
-   }
-  }
-  int pulses=family==0?36:family==2?465:family==3?11:family==4?3:0;
-  for(int j=0;j<pulses;j++){
-   var start=family==0?(int)(Math.Pow(random.NextDouble(),2)*hz*.48):random.Next(samples.Length);
-   double pitch=family==0?1900+2700*random.NextDouble():family==4?102+61*random.NextDouble():490+random.NextDouble()*870;
-   double decay=family==0?34:family==2?111:family==4?4.7:24;
-   double strength=(family==0?.165:family==2?.048:.26)*(.51+random.NextDouble()*.49);
-   int ticks=Math.Min((int)(7*hz/decay),samples.Length);
-   for(int n=0;n<ticks;n++){
-    double t=(double)n/hz;
-    double phase=2*Math.PI*pitch*t*(family==4?1+.047*Math.Sin(t*19):family==3?1+2.7*t:1);
-    double y=Math.Sin(phase)+.39*Math.Sin(phase*1.78)+.17*Noise();
-    int k=(start+n)%samples.Length;
-    samples[k]+=(float)(y*Math.Min(1,t*900)*Math.Exp(-decay*t)*strength);
-   }
-  }
-  for(int i=0;i<samples.Length;i++)samples[i]=Mathf.Clamp(samples[i],-.94f,.94f);
-  var clip=AudioClip.Create("Passage99 "+name,samples.Length,1,hz,false);
-  clip.SetData(samples,0);made.Add(clip);return clip;
- }
+ AudioClip[] breaking;
  AudioSource Source(AudioClip clip,Vector3 position,float max){
   var obj=new GameObject(clip.name);obj.transform.SetParent(transform,false);obj.transform.position=position;
   var src=obj.AddComponent<AudioSource>();src.clip=clip;src.playOnAwake=false;src.volume=0;
@@ -65,9 +32,10 @@ public sealed class PassageSound99 : MonoBehaviour {
  int lastFrame=-1;
  public Vector3 Ear99 {get; private set;}
  Camera.CameraCallback preCull;
-    public void Setup(){
+ public string Setup(){
         preCull = (Action<Camera>)Before99;
   Camera.onPreCull+=preCull;
+  return bank.Install(gameObject);
  }
  void Update(){
   if(!PassageClimate.Ready93||AudioListener.pause||!Camera.main)return;
@@ -80,26 +48,34 @@ public sealed class PassageSound99 : MonoBehaviour {
    if(Mathf.Abs(p.cutoff-p.filter.cutoffFrequency)>4)
     p.filter.cutoffFrequency=Mathf.Exp(Mathf.Lerp(Mathf.Log(p.filter.cutoffFrequency),Mathf.Log(p.cutoff),factor));
    if(p.target>0 && !s.isPlaying && Time.unscaledTime>=p.retry && s.clip && s.clip.loadState==AudioDataLoadState.Loaded){
-    p.retry=Time.unscaledTime+.8f;
-    s.time=Time.unscaledTime%s.clip.length;
+    // Creaks are one-shots. Do not retrigger every time a doorway comes into range.
+    if(s.loop){
+     p.retry=Time.unscaledTime+.8f;
+     s.time=(Time.unscaledTime+p.offset)%s.clip.length;
+    }else{
+     p.retry=Time.unscaledTime+s.clip.length+9f+(float)random.NextDouble()*18f;
+     s.time=0;
+    }
     s.Play();
    }
    if(p.target==0 && s.volume<.001f && s.isPlaying)s.Stop();
   }
  }
  void Build(){
-  var broken=Make("glass",0,.92f);glass=new AudioSource[3];
-  for(int i=0;i<glass.Length;i++)glass[i]=Source(broken,Vector3.zero,13);
-  var breeze=Make("draught",1,7.3f);
-  var drip=Make("drip",3,11.8f);var creak=Make("beam",4,15.3f);
+  breaking=bank.Get("glass_break_big1","glass_break_big2","glass_break_big3");
+  glass=new AudioSource[breaking.Length==0?0:3];
+  for(int i=0;i<glass.Length;i++)glass[i]=Source(breaking[i%breaking.Length],Vector3.zero,13);
+  var breeze=bank["amb_wind_from_glass_loop"];
+  var drip=bank["amb_water_drips_fast"];
   void Place(AudioClip clip,int type,float x,float y,float z,float level,float radius){
-   var s=Source(clip,new Vector3(x,y,z),radius);s.loop=true;
-   s.pitch=.956f+(float)random.NextDouble()*.088f;
-   points.Add(new Point99{src=s,gain=level,family=type,filter=s.GetComponent<AudioLowPassFilter>()});
+   if(!clip)return;
+   var s=Source(clip,new Vector3(x,y,z),radius);s.loop=type!=4;
+   points.Add(new Point99{src=s,gain=level,family=type,filter=s.GetComponent<AudioLowPassFilter>(),
+    offset=(float)random.NextDouble()*clip.length,retry=s.loop?0:Time.unscaledTime+2+(float)random.NextDouble()*10});
   }
-  Place(creak,4,-21.5f,7.6f,-7,.16f,10);
-  Place(creak,4,-37.4f,7.8f,-14.5f,.14f,12);
-  Place(creak,4,-57f,3.32f,51f,.18f,13);
+  Place(bank["small_metal_creak_2"],4,-21.5f,7.6f,-7,.16f,10);
+  Place(bank["small_metal_creak_5"],4,-37.4f,7.8f,-14.5f,.14f,12);
+  Place(bank["small_metal_creak_8"],4,-57f,3.32f,51f,.18f,13);
   Place(breeze,1,-26.8f,5.9f,-13.6f,.19f,9);
   Place(breeze,1,-8.4f,5.7f,-3.3f,.21f,11);
   Place(breeze,1,-29.3f,1.96f,-33.5f,.18f,10);
@@ -108,13 +84,14 @@ public sealed class PassageSound99 : MonoBehaviour {
   Place(drip,3,-39.2f,-1.77f,55.8f,.17f,11);
  }
  public void Shatter(Vector3 position){
-  if(glass==null)return;
+  if(glass==null)Build();
+  if(glass.Length==0)return;
   var s=glass[channel++%glass.Length];s.transform.position=position;
   float transmission=Path104(Ear99,position,out float cutoff);
   Audio.SpatialSystem.ISpatialAudioRoom room=null;
   PassazhAmbientPath.Resolve(Ear99,position,ref room,ref transmission,ref cutoff);
   s.GetComponent<AudioLowPassFilter>().cutoffFrequency=cutoff;
-  s.pitch=.9f+(float)random.NextDouble()*.2f;s.volume=.42f*transmission;s.Play();
+  s.clip=breaking[random.Next(breaking.Length)];s.volume=.42f*transmission;s.Play();
  }
  int obstacleMask;
  readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<RaycastHit> hits104=new(16);
@@ -151,16 +128,15 @@ public sealed class PassageSound99 : MonoBehaviour {
    next=Time.unscaledTime+.10f;
    var ear=cam.transform.position;Ear99=ear;
    var wet=Mathf.Clamp01(Shader.GetGlobalFloat("_PassazhRain")*2.35f);
-   var dry=Roof92.Dry(ear);
    foreach(var p in points){
     var delta=p.src.transform.position-ear;
     var d=delta.magnitude;
     if(d>=p.src.maxDistance){p.target=0;continue;}
     float transmission=Path104(ear,p.src.transform.position,out p.cutoff);
     PassazhAmbientPath.Resolve(ear,p.src.transform.position,ref p.room,ref transmission,ref p.cutoff);
-    p.target=p.gain*transmission*(p.family==2?wet*(dry?.37f:1f):p.family==3?.6f+.4f*wet:1f);
+    p.target=p.gain*transmission*(p.family==3?.6f+.4f*wet:1f);
    }
   }
  } 
- void OnDestroy(){if(preCull!=null)Camera.onPreCull-=preCull;foreach(var c in made)if(c)Destroy(c);}
+ void OnDestroy(){if(preCull!=null)Camera.onPreCull-=preCull;bank.Dispose();}
 }

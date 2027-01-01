@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework><LangVersion>latest</LangVersion>
-    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.5</Version>
+    <AssemblyName>Passage.Runtime</AssemblyName><Version>0.8.6</Version>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <GameRoot Condition="'$(GameRoot)'==''">$(SPT_ROOT)</GameRoot>
