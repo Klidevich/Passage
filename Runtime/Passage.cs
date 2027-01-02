@@ -65,7 +65,7 @@ internal static partial class LocalLibrary {
   CloseStockArchives();
  }
 }
-[BepInPlugin("com.klidedemana.passage","Passage Runtime","0.8.6")]
+[BepInPlugin("com.klidedemana.passage","Passage Runtime","0.8.7")]
 public sealed class PassagePlugin : BasePlugin {
  BepInEx.Logging.ManualLogSource Logger => Log;
  readonly HarmonyLib.Harmony climate=new HarmonyLib.Harmony("local.passage.runtime.climate92");
@@ -76,6 +76,8 @@ public sealed class PassagePlugin : BasePlugin {
  public static float SurfaceScale92=.415f, CellarScale92=.222f, FillScale92=1f;
  static readonly int Response92=Shader.PropertyToID("_PassazhResponse92");
  public override void Load(){
+  climate.CreateClassProcessor(typeof(Interaction164.Cursor)).Patch();
+  climate.CreateClassProcessor(typeof(Interaction164.Actions)).Patch();
   climate.CreateClassProcessor(typeof(PassageDoorways128.Binding)).Patch();
   climate.CreateClassProcessor(typeof(PassageClimate.Season)).Patch();
   climate.CreateClassProcessor(typeof(PassageClimate.Clock)).Patch();
@@ -150,6 +152,9 @@ public sealed class PassagePlugin : BasePlugin {
    Logger.LogInfo(PropsFit160.Install(root));
    Logger.LogInfo(Wheels160.Install(root));
    LocalLibrary.EmergencyLighting(root);
+   Logger.LogInfo(Architecture164.Install(root));
+   Logger.LogInfo(Interiors165.Install(root));
+   Logger.LogInfo(Plugin.Attach<Power164>(root).Bind(root));
    district93=new District93(root);Logger.LogInfo("Passazh local objects loaded, faded lights "+district93.FadedCount);
    beforeCull=(System.Action<Camera>)BeforeDistrict98;
    Camera.onPreCull=Il2CppSystem.Delegate.Combine(Camera.onPreCull,beforeCull).Cast<Camera.CameraCallback>();
@@ -230,6 +235,8 @@ public sealed class PassagePlugin : BasePlugin {
    Rect120.Tick(eye);
    Volume120.Tick(eye);
    if(rainLight99)rainLight99.UpdateActor(eye);
+  }else if(Visibility97.Optic164(eye)){
+   district93?.Tick(eye);
   }else if(eye && (eye.cullingMask&((1<<11)|1))!=0)district93?.Restore142();
  }
  internal void Refresh92(){
@@ -238,6 +245,7 @@ public sealed class PassagePlugin : BasePlugin {
   UpdateStorageView(cam);
   if(Time.realtimeSinceStartupAsDouble<refresh)return;
   refresh=Time.realtimeSinceStartupAsDouble+.26;
+  if(PassageClimate.Ready93)Interiors165.EnableNavigation();
   Shader.SetGlobalVector(Response92,new Vector4(1f,SurfaceScale92,CellarScale92,FillScale92));
   var status116=lens116.Apply(PassageClimate.Ready93?cam:null);
   if(status116!=null)Logger.LogInfo(status116);
@@ -256,6 +264,7 @@ public sealed class PassagePlugin : BasePlugin {
  }
  void Unloaded(Scene sc){if(attached.HasValue && sc==attached.Value)Detach();}
  void Detach(){if(!attached.HasValue)return;if(driver){driver.owner=null;Object.Destroy(driver);}driver=null;refresh=0;
+  Interiors165.Reset();
  if(beforeCull!=null){
    Camera.onPreCull=Il2CppSystem.Delegate.Remove(Camera.onPreCull,beforeCull)?.Cast<Camera.CameraCallback>();
    beforeCull=null;

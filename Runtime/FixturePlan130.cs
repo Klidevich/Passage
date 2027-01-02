@@ -361,6 +361,29 @@ internal static partial class LocalLibrary {
     foreach(var part in holder.GetComponentsInChildren<MeshRenderer>())top=Mathf.Max(top,part.bounds.max.y);
     Fit(id,holder.position,top,false,null,holder);
    }
+   // The long gallery previously had one source for 70 m. Pool light over
+   // the decision points and leave the thresholds between them in shade.
+   // Every beam has a real ceiling fixture and a switchable diffuser.
+   foreach(var seed in lamps){
+    if(seed.name!="Passage120 2:01 MainSpot"&&seed.name!="Passage120 2:02 MainSpot")continue;
+    if(!seed.enabled||seed.type!=LightType.Spot||seed.intensity<=0)continue;
+    string room=FixturePlan130.Room(seed.name);
+    bool along=room=="2:01";
+    foreach(var axis in along?new[]{-11.9f,.25f,26.8f,39.6f}:new[]{16.65f,33.6f}){
+     var point=along?new Vector3(axis,seed.transform.position.y,11.5f):new Vector3(-15,seed.transform.position.y,axis);
+     var g=UnityEngine.Object.Instantiate(seed.gameObject,seed.transform.parent);
+     g.name="Passage120 "+room+" service "+axis.ToString(System.Globalization.CultureInfo.InvariantCulture);
+     g.transform.position=point;
+     var l=g.GetComponent<Light>();
+     foreach(var lamp in g.GetComponentsInChildren<Light>(true))lamp.intensity*=along?.45f:.39f;
+     l.range=Mathf.Min(l.range,5.25f);
+     l.spotAngle=Mathf.Min(l.spotAngle,78f);
+     l.innerSpotAngle=Mathf.Min(l.innerSpotAngle,46f);
+     foreach(var part in g.GetComponentsInChildren<MeshRenderer>(true))part.enabled=false;
+     if(Replace130(parent,room,point,8.74f,false,l,steel)){replaced++;lit++;}
+     else {g.SetActive(false);missing++;}
+    }
+   }
    // Three early emergency fixtures never went through the service lamp
    // path. Preserve the existing light, switch and beam direction.
    foreach(var main in lamps){

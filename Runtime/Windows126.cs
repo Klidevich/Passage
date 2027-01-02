@@ -64,7 +64,7 @@ internal sealed partial class Windows126 : MonoBehaviour {
   new Bay(41,-55.26200f,1.89150f,-6.92700f,0.95829f,0.28579f,2.20404f,State.Open),
   new Bay(42,11.00000f,1.89150f,5.00000f,-0.00000f,1.00000f,3.20000f,State.Glazed),
   new Bay(44,21.00000f,1.89150f,5.00000f,-0.00000f,1.00000f,3.20000f,State.Open),
-  new Bay(46,31.00000f,1.89150f,5.00000f,-0.00000f,1.00000f,3.20000f,State.Glazed),
+  new Bay(46,31.00000f,1.89150f,5.00000f,-0.00000f,1.00000f,3.20000f,State.Open),
   new Bay(48,12.00000f,1.89150f,18.00000f,0.00000f,-1.00000f,2.50000f,State.Open),
   new Bay(50,22.00000f,1.89150f,18.00000f,0.00000f,-1.00000f,2.50000f,State.Open),
   new Bay(52,32.00000f,1.89150f,18.00000f,0.00000f,-1.00000f,2.50000f,State.Open),
@@ -223,13 +223,17 @@ internal sealed partial class Windows126 : MonoBehaviour {
     steel.Bar(x-.009f,x+.009f,y-.007f,y+.122f,.092f,.111f,141);
    }
   }
-  steel.Bar(l,r,-1.017f,bottom,-.21f,-.13f,154);
-  steel.Bar(l,r,-1.017f,bottom,.13f,.21f,154);
-  steel.Bar(l,r,-1.059f,-1.017f,-.21f,-.193f,132);
-  steel.Bar(l,r,-1.059f,-1.017f,.193f,.21f,132);
+  float lip=SillHalfDepth(b);
+  steel.Bar(l,r,-1.017f,bottom,-lip,-.13f,154);
+  steel.Bar(l,r,-1.017f,bottom,.13f,lip,154);
+  steel.Bar(l,r,-1.059f,-1.017f,-lip,.017f-lip,132);
+  steel.Bar(l,r,-1.059f,-1.017f,lip-.017f,lip,132);
   if(b.state==State.Glazed)glass.Pane(l,r,bottom,head);
  }
 
+ // Keep both the folded frame mesh and the vault collider inside the
+ // native probe's 0.41 m limit at the pharmacy's open sash.
+ static float SillHalfDepth(Bay b)=>b.id==46?.15f:.21f;
  static bool Ready(MeshFilter f){
   return f && f.sharedMesh && f.sharedMesh.isReadable && f.sharedMesh.subMeshCount==1 &&
    f.TryGetComponent<MeshRenderer>(out var r)&&r.enabled&&!r.forceRenderingOff&&!r.isPartOfStaticBatch&&r.sharedMaterial;
@@ -332,7 +336,7 @@ internal sealed partial class Windows126 : MonoBehaviour {
   foot.y=floor+.455f;
   existing.transform.SetPositionAndRotation(foot,Quaternion.LookRotation(n));
   existing.center=V.zero;
-  existing.size=new V(2f*half,.91f,.42f);
+  existing.size=new V(2f*half,.91f,2f*SillHalfDepth(b));
   foot.y=floor;
   checks.Add(()=>Check(b,foot,half,plateShape));
  }

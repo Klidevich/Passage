@@ -8,8 +8,8 @@ using V=UnityEngine.Vector3;
 // the very same slab cut, handrails, supports and smooth ramps for navigation.
 internal static class Stair161 {
  internal static readonly V Origin=new V(-50,0,54);
- const float Half=.68f,Run=1.70f,End=Half+Run,Rise=1.30f,Offset=2.50f;
- const float Head=2.16f,Deck=.16f,Lo=Offset-Half,Hi=Offset+Half;
+ const float Half=.68f,Run=1.54f,End=Half+Run,Rise=1.30f,Offset=2.50f;
+ const float Head=2.00f,Deck=.16f,Lo=Offset-Half,Hi=Offset+Half;
  const int Steps=8;
  // Same landing for walking, navigation and basement boss steering.
  internal static Vector2 BasementFoot=>new Vector2(Origin.x+End,Origin.z+Offset);

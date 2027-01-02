@@ -64,6 +64,6 @@ public static partial class PassazhBuild
 #if UNITY_6000_0_OR_NEWER
         CheckFactoryScene(EditorSceneManager.OpenScene(ScenePath), "built", true);
 #endif
-        Debug.Log("PASSAZH 0.8.6 BUILT");
+        Debug.Log("PASSAZH 0.8.7 BUILT");
     }
 }

@@ -466,11 +466,21 @@ internal sealed class Bounce129 : IDisposable {
   pixels=new Color32[Count];
   var closed=new bool[Count];
   int day=0;
+  // The blind returns at the service hall and the north dead end are narrower
+  // than one light cell. Keep a daylight texel behind the wall from bleeding
+  // into the return. Deliberately leave switchable lamp energy untouched.
+  var reveals=new List<int>();
   for(int n=0;n<Count;n++){
    float sky=daylight.src[n];
    if(sky>.03f)day++;
    var p=new Vector3((n%W+.5f)*Step-80f,(n/Plane+.5f)*Rise+Bottom,(n/W%W+.5f)*Step-80f);
    closed[n]=Interior108.Closed(p);
+   if(p.y>4.1f&&p.y<8.05f&&
+       ((p.z>35.95f&&p.z<37.65f&&Mathf.Abs(p.x+15)<2.06f)||
+        (p.z>4f&&p.z<5.55f&&p.x>-43.95f&&p.x<-41.55f))){
+    reveals.Add(n);
+    sky*=.08f;
+   }
    pixels[n].a=Pack(sky*(closed[n]?.055f:1f)*.56f);
   }
   // Reuse both diffusion buffers. Sunlight can enter via open windows
@@ -481,6 +491,7 @@ internal sealed class Bounce129 : IDisposable {
    OutdoorShade(lit,closed,receiver);
   local.Spread(walls,true);
   solar=new byte[Count];
+  foreach(var n in reveals)local.src[n]*=.08f;
   int reflected=0;
   for(int n=0;n<Count;n++){
    solar[n]=Pack(local.src[n]*(closed[n]?.027f:.49f));

@@ -6,8 +6,8 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Passage's authored DoorForward is the face normal. CML treats it as the
-// length of the leaf. Keep DoorForward unchanged for EFT's player interactions.
+// The navigation link follows the physical span even on leaves whose authored
+// DoorForward is the normal. EFT also needs the span for its breach-side test.
 internal sealed class PassageDoorways128 : MonoBehaviour
 {
     public PassageDoorways128(IntPtr pointer) : base(pointer) { }

@@ -90,7 +90,8 @@ internal sealed class DoorFinish161 {
   // Basement workshops, auxiliary buildings and post office
   3 or 9 or 15 or 20 or 24 or 30 or 37 or 75 or 178 or 184 or 190 => navy,
   4 or 10 or 13 or 17 or 22 or 26 or 33 or 40 or 176 or 185 or 198 => iron,
-  5 or 12 or 16 or 21 or 28 or 35 or 42 or 175 or 188 or 195 => moss,
+  12 => new Finish("Cellar iron",.56f,.44f,.37f,.85f,.08f,.65f),
+  5 or 16 or 21 or 28 or 35 or 42 or 175 or 188 or 195 => moss,
   6 or 14 or 18 or 25 or 36 or 41 or 181 or 194 => jade,
   7 or 19 or 31 or 38 or 177 or 189 or 199 => brick,
   8 or 23 or 32 or 39 or 183 => pewter,

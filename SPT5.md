@@ -1,4 +1,4 @@
-# Passage 0.8.6 on SPT 5.0.1
+# Passage 0.8.7 on SPT 5.0.1
 
 This branch builds the client and the loot server mod for the Windows x64, IL2CPP version of SPT. The map uses the original internal ID `passazh` and the existing mod GUID `com.klidedemana.passage`. Keep your 4.x installation separate.
 
@@ -9,6 +9,12 @@ This branch builds the client and the loot server mod for the Windows x64, IL2CP
 - .NET 10 SDK, Git, Python 3.11 or newer and `UnityPy==1.25.4`.
 - A clean [TushonkaMappingSDK checkout](https://github.com/ReplayDEVYT/TushonkaMappingSDK/tree/033b527ba28908ae962da89d72622154215090f1) at `033b527ba28908ae962da89d72622154215090f1` for the reader source files. This is separate from the loader port.
 - The original [Passage-0.8.3.zip](https://github.com/Klidevich/Passage/releases/download/v0.8.3-beta/Passage-0.8.3.zip) release with SHA-256 `5e6bd6b5ad8ad70bdf0057b4f3ca260c0d72a552dce02ca28825a23f973a0750` for the map assets, audio, metadata and plans.
+
+## Interior placement and visibility
+
+The client loads the 434 new interior placements from the `P165_` rows in `Data/scene-links.tsv`. Each row references an asset in the local EFT installation. Keep this table and `Data/anchors63.tsv` in sync with the runtime DLL when testing or updating the map.
+
+On the supported client, search the raid log for `P165 placed=434/434`, `failed=0` and `interiors=484/484`. The placement count includes multipart models, so the renderer count is higher. The middle skybridge should have a clear central lane in both directions. Check that the closed cabinets on the west bridge are still visible through a magnified optic.
 
 ## Game audio
 
@@ -25,7 +31,7 @@ python -m venv .build/venv
 
 Substitute your paths in the commands below. Build the Unity 6 bundles first. Then `build501.py` generates the scene readers in `.build/readers`, compiles both .NET projects, stages the map in `.build/spt501` and checks each payload file after packing. Use `--stage-only` for local tests. Use `--reuse-readers` only after a full build with unchanged reader inputs.
 
-The output is `dist/Passage-0.8.6-SPT-5.0.1.zip` and a matching `.sha256` file. Follow [Installation](README.md#installation) to deploy. The build leaves the game folder untouched.
+The output is `dist/Passage-0.8.7-SPT-5.0.1.zip` and a matching `.sha256` file. Follow [Installation](README.md#installation) to deploy. The build leaves the game folder untouched.
 
 ## Build the Unity 6 scene from source
 

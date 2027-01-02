@@ -75,6 +75,7 @@ internal sealed class District93 {
   readonly bool fill,chemical,passage;
   readonly bool fixedSpot,window144,club155;
   readonly bool window;
+  readonly bool mains164;
   readonly float fillEnd;
   float sheen155=-1;
   void ClubPower155(float amount){
@@ -97,6 +98,7 @@ internal sealed class District93 {
    club155=source.name=="2:33-19"&&source.type==LightType.Spot;
    light=source;intensity=light.intensity;strength=light.shadowStrength;shadows=light.shadows;
    window=source.name.StartsWith("Window120 ",StringComparison.Ordinal);
+   mains164=Power164.Electric(primary?primary:source);
    radius=light.range;
    lampSide=Subgrade132.LampSide(position,radius);
    if(shadows!=LightShadows.None && light.type==LightType.Spot && light.spotAngle>0f && light.spotAngle<179f){
@@ -168,6 +170,7 @@ internal sealed class District93 {
    masked=hide;
   }
   public void Restore(){
+   if(mains164&&Power164.Blackout)return;
    Mask(false);
    if(dim144){
     if(light)light.intensity=intensity*prior;
@@ -179,6 +182,11 @@ internal sealed class District93 {
    }
   }
   public void Tick(Vector3 eye,Plane[] planes,List<Lamp119> skipped,Subgrade132 under,int eyeSide,bool useSpill){
+   if(mains164&&Power164.Blackout){
+    if(light&&light.enabled){light.intensity=0;light.enabled=false;}
+    if(!interrupted){interrupted=true;PowerRevision++;lens?.Show(false);if(club155)ClubPower155(0);}
+    return;
+   }
    // The map owns hundreds of lights. Do the early-out in managed
    // arithmetic before consulting any Unity object through IL2CPP.
    float dx=eye.x-position.x,dy=eye.y-position.y,dz=eye.z-position.z;
@@ -186,7 +194,7 @@ internal sealed class District93 {
    // Static skylight from every window is already stored by Bounce129.
    // The extra near-field projection must have a shadow. Beyond its shadow
    // range an unshadowed cone would project through walls and ceilings.
-   float local=window?Fade(distance,6.5f,12f):
+   float local=window?Fade(distance,9f,15f):
     dependent?Fade(distance,fillEnd*.55f,fillEnd):1f;
    if(local<=0&&prior==0&&!masked&&!dim144)return;
    // Evaluate visibility before doing per-light native calls. Plane 4 is
@@ -203,7 +211,7 @@ internal sealed class District93 {
    if(!obscured&&lampSide*eyeSide<0&&Subgrade132.HiddenLamp(eye,position,radius,planes)&&
       light&&light.range<=radius)obscured=true;
    if(obscured&&masked&&!window&&priorShadow<=0&&!dim144&&!club155&&lens==null&&!dependent&&!interrupted){
-    uncut=shadows==LightShadows.None?0:chemical?Fade(distance,4f,7f):passage?Fade(distance,9f,18f):Fade(distance,ShadowStart,ShadowEnd);
+    uncut=shadows==LightShadows.None?0:chemical?Fade(distance,4f,7f):passage?Fade(distance,14f,23f):Fade(distance,ShadowStart,ShadowEnd);
     skipped.Add(this);
     return;
    }
@@ -243,7 +251,7 @@ internal sealed class District93 {
     return;
    }
    // A shadowed point renders six faces. Only nearby tubes need them.
-   float shade=window?(value>0f?1f:0f):chemical?Fade(distance,4f,7f):passage?Fade(distance,9f,18f):Fade(distance,ShadowStart,ShadowEnd);
+   float shade=window?(value>0f?1f:0f):chemical?Fade(distance,4f,7f):passage?Fade(distance,14f,23f):Fade(distance,ShadowStart,ShadowEnd);
    // Exclude the direct term together with its shadow. Keep source power,
    // linked fills and the indirect transport independent of the viewpoint.
    // The fallback stays visible if any part of the footprint is in view.
@@ -413,6 +421,14 @@ internal sealed class District93 {
       l.range*=Mathf.Lerp(1.075f,1.04f,Mathf.InverseLerp(2f,4.6f,l.intensity));
       l.intensity*=.90f;
       l.spotAngle=Mathf.Min(l.spotAngle+4f,150f);
+      // Pick out the staggered work stations and the ends of the side hall.
+      // Reuse switched ceiling lights so a blackout still cuts every pool.
+      if(l.name.StartsWith("Passage120 2:01 service ",StringComparison.Ordinal)||
+         l.name.StartsWith("Passage120 2:02 service ",StringComparison.Ordinal)){
+       l.intensity*=1.44f;
+       l.spotAngle=Mathf.Min(148f,l.spotAngle+13f);
+      }
+      if(l.name=="2:33-19")l.intensity*=1.17f;
      }
      direct.Add(l);
     }else if(l.type==LightType.Point&&IsChemical(l)){

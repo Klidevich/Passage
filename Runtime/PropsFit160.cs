@@ -69,6 +69,22 @@ internal static class PropsFit160
 
     internal static IEnumerable<string[]> Sources()
     {
+        // Same panel next to toggle_light_001 in the installed Laboratory.
+        // The serialized button on the Passage roof is centred at y=10.557.
+        yield return Put("r:02-04",108,995,"Boiler_Control_Panel_A",-16.716f,10.189f,16.375f,90,.559f,.213f,.736f);
+        yield return Put("2:38-16",9,28543,"debris_rubble_pile_01_a",-49.63f,4.2f,-14.1f,147,2.1f,1.28f,.315f);
+        // Small, non-searchable dressing beside existing furniture. Keep the
+        // centre, all door sweeps, landing pads and the broken glass open.
+        yield return Put("index164",5,67652,"Folders_01",-6.53f,4.205f,12.41f,171,.47f,.38f,.09f);
+        yield return Put("spill164",11,25248,"Folder_01",-6.95f,4.207f,12.08f,42,.56f,.37f,.03f);
+        yield return Put("ledger164",199,43793,"BooksFall_1",22.13f,4.204f,10.72f,175,.82f,.61f,.247f);
+        yield return Put("sheets164",5,98315,"Paper_stack_02",22.81f,4.204f,10.56f,19,.34f,.24f,.04f);
+        yield return Put("brief164",199,39319,"book_open_01",32.96f,4.207f,12.36f,11,.44f,.29f,.06f);
+        yield return Put("news164",11,17484,"newspaper_1",-16.02f,4.206f,31.12f,78,.69f,.5f,.03f);
+        yield return Put("pack164",297,25228,"paper_box_musor4",-15.97f,4.208f,30.47f,148,.52f,.43f,.003f);
+        yield return Put("return164",529,71148,"Box_opened_07",-32.91f,4.204f,1.69f,99,.69f,.63f,.34f);
+        yield return Put("crease164",297,25228,"paper_box_musor4",-32.3f,4.208f,1.92f,28,.52f,.43f,.003f);
+        yield return Put("leaf164",11,17484,"newspaper_1",-27.32f,4.206f,4.57f,152,.69f,.5f,.03f);
         // A03. Keep both ends of the bench free for a:03-01 and a:03-N2.
         // The clamp and travelling jaw share a pivot and retain both slots.
         yield return Put("a:03-02",9,25056,"Vise",-41.38f,.760f,59.70f,90,.298f,.185f,.134f);

@@ -22,7 +22,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "Passage Loot";
     public string Author { get; init; } = "Klidevich";
     public List<string>? Contributors { get; init; }
-    public Version Version { get; init; } = new("0.8.6");
+    public Version Version { get; init; } = new("0.8.7");
     public Range SptVersion { get; init; } = new("~5.0.1");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }

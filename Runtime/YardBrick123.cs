@@ -194,7 +194,7 @@ internal sealed class YardBrick123 : MonoBehaviour {
     // 48 has 124-148 mm deep individual units. Sink the back into
     // the joint bed, leave the clay 6-24 mm behind intact plaster.
     // 47 is the shallower underlying course visible through lost pieces.
-    if(brick)z=primary?z*.20f-.042f:z*.31f-.043f;
+    if(brick)z=primary?z*.28f-.046f:z*.35f-.044f;
     else if(crack)z=.0008f+.054f*z-.024f*cut;
     else z=.15f*z-.013f-.012f*cut;
     w=bed.Shift(w,z-original);
@@ -202,12 +202,20 @@ internal sealed class YardBrick123 : MonoBehaviour {
    }
    var copy=Instantiate(src);owned.Add(copy);
    copy.name=src.name;copy.vertices=p;
+    if(key.EndsWith("|cement",StringComparison.Ordinal)){
+     var colors=copy.colors32;
+     for(int i=0;i<colors.Length;i++){
+      var c=colors[i];
+      colors[i]=new Color32((byte)(c.r*.61f),(byte)(c.g*.55f),(byte)(c.b*.49f),c.a);
+     }
+     if(colors.Length==p.Length)copy.colors32=colors;
+    }
    copy.RecalculateNormals();copy.RecalculateTangents();copy.RecalculateBounds();
    f.sharedMesh=copy;
    if(brick){
     var r=f.GetComponent<MeshRenderer>();var b=new MaterialPropertyBlock();
     r.GetPropertyBlock(b);
-    b.SetFloat("_Role28",-1f);b.SetFloat("_Wear28",.4f);
+    b.SetFloat("_Role28",-1f);b.SetFloat("_Wear28",.23f);
     r.SetPropertyBlock(b);
    }
    changed++;

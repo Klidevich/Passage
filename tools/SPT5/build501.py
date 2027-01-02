@@ -1,4 +1,4 @@
-"""Build the Passage 0.8.6 SPT 5 port from the original release assets and local references."""
+"""Build the Passage 0.8.7 SPT 5 port from the original release assets and local references."""
 import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from trees import generate
@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 BASE_SHA="5e6bd6b5ad8ad70bdf0057b4f3ca260c0d72a552dce02ca28825a23f973a0750"
 RUNTIME='BepInEx/plugins/Passage/'
 SERVER='SPT_Runtime/user/mods/PassazhLoot/'
-NAME='Passage-0.8.6-SPT-5.0.1'
+NAME='Passage-0.8.7-SPT-5.0.1'
 def sha(path):
     with open(path,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def run(*cmd,cwd=ROOT):

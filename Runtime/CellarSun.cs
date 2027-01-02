@@ -116,12 +116,16 @@ internal sealed partial class Visibility97 {
   muted.shadows=LightShadows.None;
  }
  float priorDistance153,activeDistance153;
+ bool stable164;
  // The roof gallery has a 64.4 m sightline. Changing the projection on
  // every step through a doorway made the cascade texels swim and the
  // far fade intersected the opposite sheds. Keep the receiver range
  // fixed across floors, with room for Unity's fade beyond the gallery.
  void Corridor153(Camera cam,Vector3 p){
   if(cam.stereoEnabled)return;
+  if(QualitySettings.shadowProjection==ShadowProjection.CloseFit){
+   QualitySettings.shadowProjection=ShadowProjection.StableFit;stable164=true;
+  }
   const float wanted=82f;
   float current=QualitySettings.shadowDistance;
   if(current<=0f||current>=wanted)return;
@@ -130,6 +134,11 @@ internal sealed partial class Visibility97 {
   QualitySettings.shadowDistance=activeDistance153;
  }
  void RestoreSun(Camera unused){
+  if(stable164){
+   if(QualitySettings.shadowProjection==ShadowProjection.StableFit)
+    QualitySettings.shadowProjection=ShadowProjection.CloseFit;
+   stable164=false;
+  }
   if(activeDistance153>0f){
    if(Mathf.Approximately(QualitySettings.shadowDistance,activeDistance153))
     QualitySettings.shadowDistance=priorDistance153;

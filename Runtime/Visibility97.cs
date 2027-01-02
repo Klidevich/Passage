@@ -310,6 +310,8 @@ internal sealed partial class Visibility97 : IDisposable {
   int crowns=0,spans=0,wood=0,wet=0,notices156=0;
   var wetMaterials154=new HashSet<Material>();
   var detailed=root.GetComponent<Props122>()?.Details();
+  var interiors=Interiors165.TakeVisuals();
+  int interiorCount=interiors?.Count??0;
   var infills=root.GetComponent<Models126>()?.originalOpening160;
   var l7=l7Sources;l7Sources=null;
   var revised=new L7Charts();var original=new L7Charts();
@@ -320,6 +322,15 @@ internal sealed partial class Visibility97 : IDisposable {
       !r.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh||!r.sharedMaterial||
       r.GetComponentInParent<Door>()||r.GetComponentInParent<Animator>()||r.GetComponentInParent<LODGroup>())continue;
    var mat=r.sharedMaterial;
+   if(interiors!=null&&interiors.Remove(r)){
+    // The room layout is loaded from scene-links after the cell bake. Use the
+    // live wall tests with current, padded world bounds. Never use these
+    // movable placements as occluders or let them inherit a stale baked box.
+    var bounds=r.bounds;
+    entries.Add(new Item{renderer=r,c=bounds.center,h=bounds.extents+Vector3.one*.06f,
+                         shadows=r.shadowCastingMode,cellId=-1,detail=true});
+    continue;
+   }
 #if !PASSAGE_CAPTURE
    // The map's floor stains use Unity Standard transparency, so they
    // weren't in the shader-filtered bake. Every stain is fixed to a floor.
@@ -507,7 +518,7 @@ internal sealed partial class Visibility97 : IDisposable {
   broad154=solids.Count;
   solids.AddRange(trim);
   faces=solids.ToArray();ranking=new Candidate[faces.Length];
-  Summary+=" narrow="+trim.Count+" notices156="+notices156;
+  Summary+=" narrow="+trim.Count+" notices156="+notices156+" interiors="+(interiorCount-(interiors?.Count??0))+"/"+interiorCount;
   // The dense table uses the narrow wall strips as well. Bind only after
   // computing their fingerprint and leave missing or duplicate boxes visible.
   ulong layout155=LayoutHash(faces);
@@ -820,6 +831,20 @@ internal sealed partial class Visibility97 : IDisposable {
   }
  }
  Camera.CameraCallback beforeCull;
+ // Both raid views use the same direction-independent occlusion proof. A scope
+ // renders from its lens, not from Camera.main. Test the actual eye on each
+ // draw and solve for the neighbourhood of BOTH eyes while ADS is active.
+ int opticFrame164=-10;
+ Vector3 opticOffset164;
+ float opticNear164;
+ internal static bool Optic164(Camera cam){
+  return cam && cam.cameraType==CameraType.Game && !cam.orthographic && !cam.stereoEnabled
+   && cam.targetTexture && (cam.cullingMask&((1<<11)|1))!=0
+   && cam.name.StartsWith("GameplayCameraOptic",StringComparison.Ordinal)
+   && Camera.main && !Camera.main.stereoEnabled
+   && (cam.transform.position-Camera.main.transform.position).sqrMagnitude<.64f
+   && Vector3.Dot(cam.transform.forward,Camera.main.transform.forward)>.94f;
+ }
  void Before(Camera cam){
   RestoreSun(null);
   if(failed||!cam)return;
@@ -827,7 +852,9 @@ internal sealed partial class Visibility97 : IDisposable {
    if(Bypass||!PassageClimate.Ready93){Clear();return;}
    var pos=cam.transform.position;
    bool haveMask=Cell>=0||streetCell>=0||shadowMask!=0;
-   if(cam.cameraType!=CameraType.Game||cam.orthographic||cam!=Camera.main){
+   var main164=Camera.main;
+   bool optic164=cam!=main164&&Optic164(cam);
+   if(cam.cameraType!=CameraType.Game||cam.orthographic||(cam!=main164&&!optic164)){
     if((cam.cullingMask&((1<<11)|1))!=0)RearOff();
    if((valid||haveMask||active145)&&(cam.cullingMask&((1<<11)|1))!=0&&(active145||cam.orthographic||streetCell>=0||
        (valid&&(cam.nearClipPlane>lastNear||!Within156(pos-last,lastTravel)))||
@@ -836,7 +863,14 @@ internal sealed partial class Visibility97 : IDisposable {
    }
    GroupOpaque(cam);
    Corridor153(cam,pos);
-   float near=cam.nearClipPlane;
+   if(optic164){
+    opticFrame164=Time.frameCount;
+    opticOffset164=pos-main164.transform.position;
+    opticNear164=cam.nearClipPlane;
+   }
+   bool pair164=Time.frameCount-opticFrame164<=1;
+   var center164=pair164?main164.transform.position+opticOffset164*.5f:pos;
+   float near=pair164?Mathf.Max(main164.nearClipPlane,opticNear164):cam.nearClipPlane;
    int grid=cells!=null&&(UseCells||UseShadowCut)?cells.Find(pos,near):-1;
    int next=UseCells?grid:-1;
    byte shade=UseShadowCut&&grid>=0?ShadowCells131.Mask(pos):(byte)0;
@@ -868,16 +902,16 @@ internal sealed partial class Visibility97 : IDisposable {
    double now=Time.realtimeSinceStartupAsDouble;
    // Predict the centre, never visibility. The same neighbourhood check
    // below rejects the result after a sudden reverse, teleport or near-clip change.
-   var delta154=pos-motionAnchor;
+   var delta154=center164-motionAnchor;
    if(delta154.sqrMagnitude>.0016f){
      // Predict only horizontal travel. The sprint bob reverses every step.
     var elapsed=now-movedAt;
     advect154=elapsed>0&&elapsed<.10&&delta154.sqrMagnitude<.25f
       ?Vector3.ClampMagnitude(new Vector3(delta154.x,0f,delta154.z)*(float)(.052/elapsed),.26f):Vector3.zero;
     if(pending&&pendingTravel==StillTravel&&(pos-pendingEye).sqrMagnitude>=StillTravel*StillTravel)interrupt154=true;
-    motionAnchor=pos;movedAt=now;
+    motionAnchor=center164;movedAt=now;
    }
-   bool refine=now-movedAt>.30;
+   bool refine=!pair164&&now-movedAt>.30;
    if(pending&&published155){
     pending=false;
     if(fault155!=null)throw fault155;
@@ -885,17 +919,17 @@ internal sealed partial class Visibility97 : IDisposable {
        Within156(pendingEye-pos,pendingTravel)){
      Array.Copy(result,hidden,hidden.Length);
      Array.Copy(next145,swept145,next145.Length);
-     Publish151(ready151);SaveMotion151(cam);
+     Publish151(ready151);SaveMotion151(main164);
      lastTravel=pendingTravel;
-     last=pendingEye;lastNear=pendingNear;eyeCamera=cam;valid=true;
+     last=pendingEye;lastNear=pendingNear;eyeCamera=main164;valid=true;
      WorkerMs=backgroundMs;dirty=true;
     }
    }
    // Retire only the precise overlay on movement. The whole-cell mask is
    // already valid at the new viewpoint, even before the worker completes.
-   if(valid&&(cam!=eyeCamera||near>lastNear||!Within156(pos-last,lastTravel))){
+   if(valid&&(main164!=eyeCamera||near>lastNear||!Within156(pos-last,lastTravel))){
     Publish151(false);
-    valid=Resume151(cam,pos,near);
+    valid=Resume151(main164,pos,near);
     if(!valid)Array.Clear(hidden,0,hidden.Length);
     dirty=true;
    }
@@ -917,12 +951,12 @@ internal sealed partial class Visibility97 : IDisposable {
    // Steady travel has room for fewer jobs. On an unexpected reversal
    // start earlier as the eye approaches the edge of the current proof.
    bool refresh=refine?(pos-last).sqrMagnitude>.0324f:
-    (pos-requested154).sqrMagnitude>.0576f||(pos-last).sqrMagnitude>.0961f||Math.Abs(pos.y-last.y)>.118f;
+    (center164-requested154).sqrMagnitude>.0576f||(center164-last).sqrMagnitude>.0961f||Math.Abs(center164.y-last.y)>.118f;
    if(!pending&&(!valid||lastTravel!=travel||refresh)){
-    requested154=pos;
+    requested154=center164;
     pendingTravel=travel;
     interrupt154=false;
-    pendingEye=pos+(!refine&&now-movedAt<.07?advect154:Vector3.zero);
+    pendingEye=center164+(!refine&&!pair164&&now-movedAt<.07?advect154:Vector3.zero);
     pendingNear=near;Schedule155();
    }
   }catch(Exception ex){RestoreSun(null);failed=true;Clear();Debug.LogWarning("P97 culling disabled "+ex);}

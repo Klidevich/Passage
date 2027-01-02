@@ -7,9 +7,40 @@ using UnityEngine.Rendering;
 internal sealed class Ground126 : MonoBehaviour {
  public Ground126(System.IntPtr ptr) : base(ptr) { }
  readonly Dictionary<(Material,int,int),Material> variants=new Dictionary<(Material,int,int),Material>();
+ Mesh galleryFloor;
  void OnDestroy(){
+  if(galleryFloor)Destroy(galleryFloor);
   foreach(var m in variants.Values)if(m)Destroy(m);
   variants.Clear();
+ }
+ // The west end of the gallery lies behind the window return. Its pale
+ // slab kept the same brightness with lamps and indirect transport off.
+ // Bake the falloff into the top surface's diffuse vertex tint before
+ // static batching. Leave the underside, east wing and collision intact.
+ int ShadeGallery(MeshFilter f){
+  var src=f.sharedMesh;
+  if(galleryFloor||!src.isReadable)return 0;
+  var points=src.vertices;
+  var normals=src.normals;
+  var tint=src.colors32;
+  var world=f.transform.localToWorldMatrix;
+  int changed=0;
+  if(tint.Length!=points.Length||normals.Length!=points.Length)return 0;
+  for(int i=0;i<points.Length;i++){
+   var p=world.MultiplyPoint3x4(points[i]);
+   if(normals[i].y<.99f||p.x>-41f||Mathf.Abs(p.y-4.2f)>.012f||p.z<.9f)continue;
+   float k=Mathf.SmoothStep(1f,.21f,Mathf.InverseLerp(.9f,4.35f,p.z));
+   var c=tint[i];
+   tint[i]=new Color32((byte)Mathf.RoundToInt(c.r*k),(byte)Mathf.RoundToInt(c.g*k),(byte)Mathf.RoundToInt(c.b*k),c.a);
+   changed++;
+  }
+  if(changed==0)return 0;
+  galleryFloor=Instantiate(src);
+  galleryFloor.name=src.name;
+  galleryFloor.hideFlags=HideFlags.DontSave;
+  galleryFloor.colors32=tint;
+  f.sharedMesh=galleryFloor;
+  return changed;
  }
  // Only the named street floors. The park, pedestrian paths, background
  // roads and interior slabs can all share the source material.
@@ -33,10 +64,11 @@ internal sealed class Ground126 : MonoBehaviour {
  }
  public static string Install(GameObject root){
   var owner=Plugin.Attach<Ground126>(root);
-  int pavement=0,garage=0,dry=0,shards=0,missing=0,upper=0;
+  int pavement=0,garage=0,dry=0,shards=0,missing=0,upper=0,shaded=0;
   foreach(var r in root.GetComponentsInChildren<MeshRenderer>()){
    if(!r.enabled||r.forceRenderingOff||!r.TryGetComponent<MeshFilter>(out var f)||!f.sharedMesh||!r.sharedMaterial)continue;
    string key=f.sharedMesh.name;
+   if(key=="2:26|2:26|floor")shaded+=owner.ShadeGallery(f);
    var film=r.sharedMaterial;
    if(film.shader && film.shader.name=="Passage/Residue27" && film.HasProperty("_FilmSrc") &&
       film.GetFloat("_Gloss")>.5f && film.GetFloat("_FilmSrc")!=(float)UnityEngine.Rendering.BlendMode.DstColor)
@@ -65,6 +97,6 @@ internal sealed class Ground126 : MonoBehaviour {
    r.reflectionProbeUsage=ReflectionProbeUsage.Off;
    if(kind==3)shards++;else if(kind==1)pavement++;else if(kind>=4)upper++;else garage++;
   }
-  return $"Ground126 pavement={pavement} garage={garage} dry={dry} shards={shards} upper={upper} missing={missing}";
+  return $"Ground126 pavement={pavement} garage={garage} dry={dry} shards={shards} upper={upper} missing={missing} shadedGalleryVertices={shaded}";
  }
 }

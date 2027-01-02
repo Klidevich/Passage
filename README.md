@@ -1,6 +1,6 @@
 # Passage
 
-**0.8.6 Beta source for SPT 5.0.1** · [Build guide](SPT5.md) · [Install](#installation)
+**0.8.7 Beta source for SPT 5.0.1** · [Build guide](SPT5.md) · [Install](#installation)
 
 Still playing on SPT 4.1.x? [Download 0.8.3 Beta](https://github.com/Klidevich/Passage/releases/download/v0.8.3-beta/Passage-0.8.3.zip) and follow [the 4.1 installation guide](https://github.com/Klidevich/Passage/blob/5f70c17ffaceac746d9525c495b648f9391aec24/README.md#installation). That build was tested on SPT 4.1.6 and 4.1.7.
 
@@ -8,13 +8,19 @@ Passage is a **150 × 150 m custom map for SPT**. I built it around a real Sovie
 
 I left the marked room unlocked for the beta. Tagilla handles access control. He has a **30%** chance of showing up for work.
 
+## What's new in 0.8.7
+
+The shops, offices and basement rooms have new furniture and props. You can vault through the pharmacy window in either direction. On the second floor, the middle skybridge has a clear line of sight. The west bridge still has cover.
+
+The main switch on the roof cuts power to the building for the rest of the raid. Daylight still comes through the windows.
+
 ## Installation
 
-Passage 0.8.6 targets **SPT 5.0.1** and EFT 1.3.5.1.48982. Tested in solo play. Fika is untested. Back up your profile before trying the beta.
+Passage 0.8.7 targets **SPT 5.0.1** and EFT 1.3.5.1.48982. Tested in solo play. Fika is untested. Back up your profile before trying the beta.
 
 1. Close the game and server. Open the SPT folder containing `EscapeFromTarkov.exe`, `BepInEx` and `SPT_Runtime`.
 2. Install both the client and the server from [CustomMapLoader 2.0.0](https://github.com/ReplayDEVYT/TushonkaMappingSDK/releases/tag/2.0.0). Use the same version on both sides.
-3. Extract the `BepInEx` and `SPT_Runtime` folders from `Passage-0.8.6-SPT-5.0.1.zip` into that same SPT folder.
+3. Extract the `BepInEx` and `SPT_Runtime` folders from `Passage-0.8.7-SPT-5.0.1.zip` into that same SPT folder. When updating, replace the Passage files in both folders, including the placement tables.
 4. Start SPT as usual. Look for **Passage** in the raid menu, or **Пассаж** if you play in Russian. Raids start at **15:28**.
 
 The third folder contains both plans, the file list and checksums. Keep it wherever you like.
